@@ -1,0 +1,179 @@
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import * as THREE from "three";
+import Cup, { inkLayout } from "../objects/Cup";
+import { CUP_POSE, deskToWorld } from "../bookPose.ts";
+import type { DeskAction } from "../deskState.ts";
+import { applyClip, clipOff, inClip, makeClip, spreadClip } from "./clip";
+import { CHAT_TILT_DEG, CHAT_YAW_DEG, chatCup, cupRef, sleeveInk } from "./cupState";
+import { isBlocked, useHit } from "./hit";
+import { opening } from "../opening/openingStore.ts";
+import { precompileLanded, setFade } from "./fade";
+
+/** The lid's (and cup's) white on the desk: off-white, so from above the lid's ring shades and it does not read as a flat sticker. */
+const DESK_WHITE = "#ECE8E1";
+const DESK_WHITE_GLOW = 0.04;
+
+/**
+ * Gives the cup its own off-white plastic and paper for the desk: clones of the cup's white ones (never the shared materials), one clone per original so meshes that shared a material still do. The white ones are the glowing, untextured
+ * ones (the sleeve is textured, the sip hole is grey). Returns the clones, to dispose.
+ */
+function toneWhites(root: THREE.Object3D): THREE.Material[] {
+  const made = new Map<THREE.Material, THREE.MeshPhysicalMaterial>();
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    const m = mesh.material;
+    if (!mesh.isMesh || Array.isArray(m)) return;
+    const p = m as THREE.MeshPhysicalMaterial;
+    if (!p.isMeshPhysicalMaterial || p.map || p.emissiveIntensity !== 0.14 || p.userData.deskTone) return;
+    let c = made.get(p);
+    if (!c) {
+      c = p.clone();
+      c.color.set(DESK_WHITE);
+      c.emissiveIntensity = DESK_WHITE_GLOW;
+      c.userData.deskTone = true;
+      made.set(p, c);
+    }
+    mesh.material = c;
+  });
+  return [...made.values()];
+}
+
+/** The widest the written name may be, as a share of the sleeve's full turn. */
+const NAME_MAX_FRAC = 0.26;
+
+/** No clipping at all (a fixed set, so switching to it never pops): in the chat the cup is never under the book. */
+const noClip = makeClip();
+clipOff(noClip);
+
+/**
+ * The cup on the desk, lid on all the time, coffee in. On the desk it rests at a slight fixed tilt toward the viewer (no cursor lean: the whole scene leans instead, elsewhere).
+ * In the contact chat `lift` (0..1, from `cupRef`, driven by the chat view) raises it toward the camera and stands it upright, seen
+ * from the side, at the panel's left edge, where `chatCup` says.
+ */
+export default function DeskCup({ dispatch, lift, spin }: { dispatch: (a: DeskAction) => void; lift: number; spin: number }) {
+  const hit = useHit();
+  const root = useRef<THREE.Group>(null);
+  const hov = useRef(false);
+  // If this unmounts while hovered, give the hover back so the canvas cannot stay pointer-events: auto.
+  useEffect(
+    () => () => {
+      if (hov.current) {
+        hov.current = false;
+        hit.leave();
+      }
+    },
+    [hit, hov],
+  );
+  const k = useRef(0);
+  const warm = useRef(0);
+  const primed = useRef(false);
+  const toned = useRef<THREE.Material[] | null>(null);
+  useEffect(
+    () => () => {
+      toned.current?.forEach((m) => m.dispose());
+      toned.current = null;
+    },
+    [],
+  );
+  const fading = useRef(false);
+  const p = deskToWorld(CUP_POSE.x, CUP_POSE.y);
+
+  // The visitor's name must fit the arc of the sleeve that faces the viewer in the chat (about 95 degrees of the 360), whatever its length.
+  useLayoutEffect(() => {
+    inkLayout.maxFrac = NAME_MAX_FRAC;
+    return () => {
+      inkLayout.maxFrac = 0;
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    // A name already written for a chat that opened before the cup finished loading must stay.
+    if (!chatCup.panel) Object.assign(sleeveInk, { p: 0, name: "" });
+  }, []);
+
+  useFrame((state, dt) => {
+    const g = root.current;
+    if (!g) return;
+    // The first frame the cup's meshes exist (it loads with the scene), before anything fades or clips them: its desk-only off-white.
+    if (!toned.current) {
+      const made = toneWhites(g);
+      if (made.length) toned.current = made;
+    }
+    // While the chat panel is up the cup is only to look at: it gives its hover back, and the pointer goes through it to the panel.
+    if (chatCup.panel && hov.current) {
+      hov.current = false;
+      hit.leave();
+    }
+    k.current += ((hov.current ? 1 : 0) - k.current) * (1 - Math.exp(-dt * 12));
+    // The open book lies over the cup on the desk: whatever is inside the spread's footprint is not drawn (spreadClip, set by the book). Never in the chat.
+    applyClip(g, chatCup.panel ? noClip : spreadClip);
+    const chat = deskToWorld(chatCup.x, chatCup.y);
+    const up = THREE.MathUtils.clamp(lift + cupRef.lift, 0, 1);
+    const to = THREE.MathUtils.smoothstep(up, 0, 1);
+    g.position.set(p.x + (chat.x - p.x) * to, 0.001 + 0.35 * up + 0.03 * k.current, p.z + (chat.z - p.z) * to);
+    // The opening sets the cup down (see DeskBook): a touch larger above the desk, landing at CUP_POSE; faded out until it arrives.
+    const L = opening.state.cup;
+    warm.current++;
+    if (!L.landed || fading.current) {
+      const a = warm.current < 4 ? 1 : L.alpha;
+      // Once the scene is ready and before this part shows, compile its landed look too, so landing never stalls a frame.
+      if (!primed.current && a === 0 && opening.sceneReady) {
+        primed.current = true;
+        precompileLanded(g, a, state.gl, state.scene, state.camera);
+      } else setFade(g, a);
+      fading.current = !(L.landed && warm.current >= 4);
+    }
+    g.scale.setScalar((CUP_POSE.scale + (chatCup.scale - CUP_POSE.scale) * to) * (1 + 0.02 * k.current) * L.scale);
+    // Turn about the cup's own axis first, then tip it in the world: the resting tilt toward the viewer on the desk, standing up
+    // (-90 degrees, its front toward the camera) in the chat.
+    g.rotation.order = "ZXY";
+    g.rotation.set(
+      THREE.MathUtils.degToRad(CUP_POSE.tiltDeg + (CHAT_TILT_DEG - CUP_POSE.tiltDeg) * to),
+      THREE.MathUtils.degToRad(CUP_POSE.lidAngleDeg + (CHAT_YAW_DEG - CUP_POSE.lidAngleDeg) * to),
+      0,
+    );
+  });
+
+  /** True where the cup must not take the pointer: in the chat, under an HTML view, where the open book lies over it (it is hidden there). */
+  const ignored = (e: ThreeEvent<PointerEvent> | ThreeEvent<MouseEvent>) =>
+    chatCup.panel !== null || isBlocked(e) || inClip(spreadClip, e.point);
+
+  return (
+    <group
+      ref={root}
+      onPointerOver={(e) => {
+        if (ignored(e)) return;
+        e.stopPropagation();
+        if (hov.current) return;
+        hov.current = true;
+        hit.enter();
+      }}
+      onPointerMove={(e) => {
+        // Over the part of the cup an HTML view covers, or the book lies over, it does not count as hovered; moving off onto the cup does.
+        if (ignored(e)) {
+          if (hov.current) {
+            hov.current = false;
+            hit.leave();
+          }
+        } else if (!hov.current) {
+          e.stopPropagation();
+          hov.current = true;
+          hit.enter();
+        }
+      }}
+      onPointerOut={() => {
+        if (!hov.current) return;
+        hov.current = false;
+        hit.leave();
+      }}
+      onClick={(e) => {
+        if (ignored(e)) return;
+        e.stopPropagation();
+        dispatch({ type: "openChat" });
+      }}
+    >
+      <Cup />
+    </group>
+  );
+}

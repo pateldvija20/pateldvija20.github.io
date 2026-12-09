@@ -1,0 +1,439 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap");
+
+/*
+ * The Work book's open spread: anacuna-style index rows on the right page, stacked up from the top rule of a plain footer strip at its bottom; the left page is plain paper with a fixed preview box at its top left. Authored in desk px and scaled by the frame.
+ * Type: Inter Tight 400, tight tracking (a free stand-in for anacuna's licensed ABC Monument Grotesk).
+ * Everything inside a row is in em of the row's font size (--f), which is a share of the spread's width (cqw).
+ */
+.ws-box {
+  position: absolute;
+  z-index: 10;
+  pointer-events: auto;
+  touch-action: manipulation;
+  animation: ws-in 220ms ease-out 520ms both;
+  --surface: #fdfeff;
+  --ink: #212121;
+  color: var(--ink);
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+}
+.ws-box.ws-box-return {
+  animation: ws-in 260ms ease-out both;
+}
+/* The index's own crease (Crease.tsx) comes in with its paper, so it never lies over the 3D pages' crease on its own. */
+.ws-crease {
+  animation: ws-in 220ms ease-out 520ms both;
+}
+.ws-crease.ws-box-return {
+  animation: ws-in 260ms ease-out both;
+}
+.ws-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  /* Paper behind both pages: the left page is plain paper (and the preview box), only the right page carries the index. */
+  background: #fdfeff;
+}
+.ws-right {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: 50%;
+}
+
+/* The index: one cool-white surface over the right page. The left page is plain paper (.ws-inner's background). */
+.ws-index {
+  --surface: #fdfeff;
+  --ink: #212121;
+  --f: 11.4cqw; /* a row's font size (titleSlide.ts TITLE_F): one size for every title; a long one slides while hovered (WorkSpread.tsx) */
+  --foot: calc(var(--f) * 0.48); /* the footer strip's height (titleSlide.ts FOOT_H: anacuna's .483 em of the type, rule included) */
+  /* anacuna's rows (measured at 1440 px: 94.3 px type, 110 px rows, 82.5 px apart, a 27.4 px lift). --m is the overlap: each row's
+     foot runs under the next row by --m, so the row below covers the lowest ninth of the title above's caps, and a hovered row lifts
+     by --m (covering about half the caps of the row above, as on anacuna). Inter Tight at line-height 1: cap top .137em, baseline
+     .864em into the line box; the line starts .105em under the 1px rule, so the baseline is about .984em down the row and the next
+     row starts at 1.2 - .3 = .9em. titleSlide.ts holds the same numbers (ROW_H, OVERLAP, TITLE_TOP, and the pill's) for the 3D page art. */
+  --row: 1.2em;
+  --m: 0.3em;
+  /* gsap's default ease, power1.out, which anacuna's tweens use. */
+  --ease: cubic-bezier(0.5, 1, 0.89, 1);
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+}
+/* The rows stack up from the page's bottom edge: the last row's foot is the page's foot. */
+.ws-index ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: calc(100% - var(--foot));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+/* The footer strip: a plain ruled band, no text (anacuna's footer without its words). The rows end on its top rule. */
+.ws-foot {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--foot);
+  box-sizing: border-box;
+  border-top: 1px solid var(--ink);
+  background: var(--surface);
+}
+
+.ws-item {
+  position: relative;
+  z-index: 1;
+  min-width: 100%;
+  font-size: var(--f);
+  line-height: 1;
+  height: var(--row);
+  flex: none;
+  margin-bottom: calc(var(--m) * -1);
+  background: var(--surface);
+  /* Leaving (anacuna's hoverDesktop): colour back to paper in .2s, then the row drops back in .4s after a .2s delay. Later rows
+     paint over earlier ones, so a lifted row covers the one above and its own foot stays under the next. */
+  transition:
+    transform 0.4s var(--ease) 0.2s,
+    background-color 0.2s var(--ease);
+}
+.ws-item:last-child {
+  margin-bottom: 0;
+}
+
+.ws-link {
+  all: unset;
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden; /* a title wider than the row is cut here; WorkSpread.tsx slides it while hot */
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ws-sheet .ws-item:last-child .ws-link {
+  border-bottom-color: var(--ink); /* on the phone there is no footer strip: the last row's own rule closes the list */
+}
+.ws-item:has(.ws-link[aria-disabled="true"]) .ws-link {
+  cursor: default;
+}
+/* The phone's armed row cuts its text --cut-shift short of the edge, where the arrow pushes it. */
+.ws-clip {
+  display: block;
+  height: 100%;
+  clip-path: inset(-2px var(--cut-shift, 0px) -2px 0);
+  transition: clip-path 0.3s ease;
+}
+.ws-line {
+  position: relative; /* the offset parent for IndexRow's measuring */
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0.105em 0.146em 0;
+  width: max-content;
+  min-width: 100%;
+  white-space: nowrap;
+}
+.ws-title {
+  font-weight: 400;
+  font-size: 1em;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+}
+.ws-pill {
+  flex: none;
+  /* Smaller than before (titleSlide.ts PILL_*): its top lines up with the caps' top (.137em of the row's size, in the pill's own em). */
+  margin: 0.72em 0 0 0.5em;
+  box-sizing: border-box;
+  padding: 0.42em 0.8em 0.34em;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-size: 0.19em;
+  line-height: 1.1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+/* While typing, the pill is already as wide as "coming soon" (the untyped rest is invisible), so it does not grow under a sliding title. */
+.ws-ci {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+.ws-ci::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: -0.83em;
+  width: 1px;
+  height: 0.95em;
+  background: currentColor;
+  animation: ws-blink 900ms steps(1) infinite;
+}
+.ws-rest {
+  visibility: hidden;
+}
+/* anacuna's .content-img: the emoji waits twice its own height below the row, hidden behind the rows under it (later rows paint over
+   earlier ones; the list clips the last ones). Hovered, it rises in .7s (CSS's default ease, as anacuna) to stand a little above the row's
+   top, over the foot of the row above; on leave it sinks the same way. It sits just after the pill (--emoji-x, set by IndexRow, so title,
+   pill and emoji side by side where they fit; pinned inside the page's edge where they do not). It is not inside the title's line, so it is
+   cut by nothing. Its size is 1.15em of the row's type (titleSlide.ts IMG_SIZE). */
+.ws-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.ws-img > span {
+  position: absolute;
+  top: 0;
+  left: var(--emoji-x, 100%);
+  font-size: 1.15em;
+  line-height: 1;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  transform: translateY(200%);
+  transition: transform 0.7s ease;
+}
+/* Hover (a real pointer only), keyboard focus, or (touch) the armed row: colour in .1s, lift by --m in .4s, the emoji in. */
+.ws-item[data-hot="true"],
+.ws-item[data-armed="true"] {
+  background: var(--band);
+  transform: translateY(calc(var(--m) * -1));
+  transition:
+    transform 0.4s var(--ease),
+    background-color 0.1s var(--ease);
+}
+/* anacuna lifts its illustration .34em of the row's type above the row's top (.296em of the emoji's own 1.15em). */
+.ws-item[data-hot="true"] .ws-img > span,
+.ws-item[data-armed="true"] .ws-img > span {
+  transform: translateY(-0.296em);
+}
+@media (hover: hover) {
+  .ws-item:hover {
+    background: var(--band);
+    transform: translateY(calc(var(--m) * -1));
+    transition:
+      transform 0.4s var(--ease),
+      background-color 0.1s var(--ease);
+  }
+  .ws-item:hover .ws-img > span {
+    transform: translateY(-0.296em);
+  }
+}
+/* The left page's fixed preview box (WorkSpread.tsx Preview), placed in desk px by the component. The box fades in .2s when a row turns hot and
+   out when none is; inside it, the hot row's layer shows at once (no cross-fade, so a fast sweep never shows paper through a half-faded
+   picture). The hairline frame belongs to the layers, so an empty box is plain paper. */
+.ws-pv {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+.ws-pv[data-any] {
+  opacity: 1;
+  transition-duration: 0.15s;
+}
+.ws-pv-art {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1px solid #212121;
+  overflow: hidden;
+  visibility: hidden;
+}
+.ws-pv-art[data-on] {
+  visibility: visible;
+}
+.ws-pv-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ws-pv-emoji {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 4.5em;
+  line-height: 1;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+.ws-link:focus-visible {
+  outline: none;
+}
+
+@keyframes ws-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ws-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: the colour changes at once. No lift, slide, caret blink or fade-in; the emoji
+   appears in place instead of rising, and the preview box swaps at once. */
+@media (prefers-reduced-motion: reduce) {
+  .ws-box,
+  .ws-box.ws-box-return,
+  .ws-crease,
+  .ws-crease.ws-box-return {
+    animation: none;
+  }
+  .ws-item,
+  .ws-item:hover,
+  .ws-item[data-hot="true"],
+  .ws-item[data-armed="true"] {
+    transform: none;
+    transition: none;
+  }
+  .ws-link,
+  .ws-sheet .ws-item[data-hot="true"] .ws-link,
+  .ws-sheet .ws-item[data-armed="true"] .ws-link {
+    transform: none;
+    transition: none;
+  }
+  .ws-clip,
+  .ws-sheet .ws-item[data-hot="true"] .ws-clip,
+  .ws-sheet .ws-item[data-armed="true"] .ws-clip {
+    --cut-shift: 0px;
+    transition: none;
+  }
+  .ws-img > span {
+    transition: none;
+  }
+  .ws-pv,
+  .ws-pv[data-any] {
+    transition: none;
+  }
+  .ws-ci::after {
+    animation: none;
+  }
+}
+
+/* Phone sheet (below 700 px): anacuna's mobile rows. No emoji, no hover; a tap arms the row, an arrow button slides in. The index is the
+   desktop one at the same share of its width (--f 11.4cqw of the sheet, as the desktop's of the page; the same row, overlap and pill ratios), so
+   it reads as a smaller version of it. A title wider than the sheet is cut at its edge and slides while its row is armed. */
+.ps-sheet.ws-sheet {
+  background: #fdfeff;
+  --page: #fdfeff;
+}
+.ws-sheet .ps-body {
+  padding: 0 0 calc(28px + env(safe-area-inset-bottom, 0px));
+}
+.ws-sheet .ps-body > * {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+.ws-sheet .ws-index {
+  --shift: 20cqw;
+  height: auto;
+  padding-top: 10cqw;
+}
+.ws-sheet .ws-index ol {
+  height: auto;
+  padding-top: calc(var(--f) * 0.46);
+  justify-content: flex-start;
+}
+.ws-sheet .ws-link {
+  transition: transform 0.3s var(--ease);
+}
+/* The pill keeps a 10 px floor on a small screen. */
+.ws-sheet .ws-pill {
+  font-size: max(0.19em, 10px);
+}
+/* Armed (tapped): the row's content moves right to make room for the arrow button, which slides in from the left. */
+.ws-sheet .ws-item[data-hot="true"] .ws-link,
+.ws-sheet .ws-item[data-armed="true"] .ws-link {
+  transform: translateX(var(--shift));
+}
+.ws-sheet .ws-item[data-hot="true"] .ws-clip,
+.ws-sheet .ws-item[data-armed="true"] .ws-clip {
+  --cut-shift: var(--shift);
+}
+/* An unavailable row has no arrow to make room for: armed, it takes its band, lifts and types "coming soon", but does not shift. */
+.ws-sheet .ws-item:has(.ws-link[aria-disabled="true"]) .ws-link {
+  transform: none;
+}
+.ws-sheet .ws-item:has(.ws-link[aria-disabled="true"]) .ws-clip {
+  --cut-shift: 0px;
+}
+/* anacuna's mobile tap: the tapped row takes its colour (.1s) and lifts (.4s) after a .2s pause, while the row armed before lets go. */
+.ws-sheet .ws-item[data-armed="true"] {
+  transition:
+    transform 0.4s var(--ease) 0.2s,
+    background-color 0.1s var(--ease) 0.2s;
+}
+.ws-sheet .ws-img {
+  display: none;
+}
+.ws-go {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  top: 0;
+  right: 100%;
+  z-index: 9;
+  width: 20cqw;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-top: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+  transition: transform 0.3s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ws-go > span {
+  display: grid;
+  place-items: center;
+  width: 8.9cqw;
+  height: 8.9cqw;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+}
+.ws-go svg {
+  width: 3.6cqw;
+  height: auto;
+  transform: rotate(-45deg);
+}
+.ws-go:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+.ws-item[data-armed="true"] .ws-go {
+  transform: translate3d(100%, 0, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-go {
+    transition: none;
+  }
+}

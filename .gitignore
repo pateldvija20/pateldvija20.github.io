@@ -23,8 +23,11 @@ docs/
 exports/
 new_assets/
 scripts/
-src/desk/pieces/diagrams/
+tests/
 src/dev/
+
+# Old versions and unused assets, waiting to be deleted by hand (cleanup, Dec 2026)
+_to-delete/
 
 # brainstorm mockups (local only)
 .superpowers/

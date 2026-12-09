@@ -1,0 +1,59 @@
+/* Desk-wide styles and palette. No pure black or white. */
+.desk {
+  --desk-bg: #141414;
+  --paper: #e9e4d8;
+  --ink: #212121;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--desk-bg);
+  color: var(--paper);
+}
+
+.desk .flat-resume:focus-visible {
+  outline: none;
+}
+
+.desk *:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk * {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+/* One container for the whole desk, so the pointer lean moves every layer together. */
+.desk-lean {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  /* The desk is revealed all at once once the 3D scene is drawn: see [data-opening-wait] below. */
+  transition: opacity 250ms ease-out;
+}
+
+/* While the desk waits for the 3D scene, nothing of it shows (it keeps drawing, just unseen), so it never appears half done. */
+.desk-lean[data-opening-wait] {
+  opacity: 0;
+  transition: none;
+}
+
+/* While a book waits, the bare desk is one click target that puts it back. */
+.desk-catch {
+  position: absolute;
+  inset: 0;
+  cursor: default;
+}
+
+/* ---------- The opening (opening/Opening.tsx): parts set down on the empty desk ---------- */
+
+/* A sheet over the whole desk while the opening plays: it takes every pointer, so nothing underneath acts. Bigger than the window, because the desk's lean shifts it a few px. */
+.desk-opening-block {
+  position: absolute;
+  inset: -24px;
+  z-index: 70;
+  cursor: default;
+}

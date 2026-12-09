@@ -1,0 +1,393 @@
+/* Playground: the scatter page on the open book, and the canvas it grows into. */
+.pg-box {
+  position: fixed;
+  z-index: 10;
+  overflow: hidden;
+  pointer-events: auto;
+  touch-action: none;
+  overscroll-behavior: none;
+  background: transparent; /* the book's own page shows through; the canvas mode gives it a colour below */
+  border: 0 solid #4a2a1c;
+  box-sizing: border-box;
+  --accent: #e2631b;
+  --ink: #212121;
+  color: var(--ink);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  animation: pg-in 220ms ease-out 520ms both;
+}
+.pg-box[data-flat] {
+  animation: none;
+}
+.pg-box[data-ready] {
+  transition:
+    left 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    top 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    width 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    height 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    transform 600ms cubic-bezier(0.65, 0, 0.35, 1),
+    background-color 400ms ease 100ms,
+    border-width 400ms ease 200ms;
+}
+.pg-box[data-mode="canvas"] {
+  background: #e8f1f8;
+  border-width: 10px;
+  animation: none;
+}
+
+.pg-page,
+.pg-surface {
+  position: absolute;
+  inset: 0;
+}
+.pg-page {
+  transition: opacity 220ms ease;
+}
+.pg-box[data-mode="canvas"] .pg-page {
+  opacity: 0;
+}
+.pg-surface {
+  opacity: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 300ms ease;
+}
+.pg-box[data-mode="canvas"] .pg-surface {
+  opacity: 1;
+  transition-delay: 320ms;
+}
+.pg-box[data-flat] .pg-surface,
+.pg-box[data-flat] .pg-page {
+  transition: none;
+}
+.pg-surface[data-dragging] {
+  cursor: grabbing;
+}
+
+/* The page. */
+.pg-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.pg-spine {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(90deg, rgba(33, 33, 33, 0.12), rgba(33, 33, 33, 0.04));
+}
+.pg-title {
+  position: absolute;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font: 700 104px/1 "Caveat", "Cabin Sketch", cursive;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.pg-tile {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  background: var(--ink);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: translate 150ms ease, box-shadow 150ms ease;
+}
+.pg-tile[data-hot] {
+  background: var(--accent);
+}
+.pg-tile:hover,
+.pg-tile:focus-visible {
+  translate: 0 -6px;
+  box-shadow: 0 10px 18px rgba(33, 33, 33, 0.25);
+}
+.pg-tile:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* The canvas. */
+.pg-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  /* a quiet dotted ground so panning reads as movement */
+  background-image: radial-gradient(rgba(74, 42, 28, 0.18) 2px, transparent 2.5px);
+  background-size: 120px 120px;
+}
+.pg-piece {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  display: block;
+  cursor: pointer;
+  transition: translate 150ms ease;
+}
+.pg-piece .art {
+  display: block;
+  width: 100%;
+  position: relative;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(33, 33, 33, 0.14);
+}
+.pg-piece .badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #FDFEFF;
+  font: 600 13px "DM Sans", sans-serif;
+}
+.pg-piece .ttl {
+  display: block;
+  margin-top: 12px;
+  font: 500 20px "DM Sans", sans-serif;
+}
+.pg-piece .tg {
+  display: block;
+  margin-top: 2px;
+  font: 500 14px "DM Mono", ui-monospace, monospace;
+  opacity: 0.6;
+}
+.pg-piece:hover,
+.pg-piece:focus-visible {
+  translate: 0 -8px;
+}
+.pg-piece:focus-visible .art,
+.pg-piece[data-pick] .art {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.pg-back {
+  all: unset;
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #FDFEFF;
+  font: 600 16px "DM Sans", sans-serif;
+  cursor: pointer;
+}
+.pg-back:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.pg-hint {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  margin: 0;
+  font: 700 26px "Caveat", cursive;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+/* An opened piece. */
+.pg-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  background: rgba(33, 33, 33, 0.35);
+  --accent: #e2631b;
+  --ink: #212121;
+  color: var(--ink);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  animation: pg-fade 200ms ease-out both;
+}
+.pg-open {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: #FDFEFF;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(33, 33, 33, 0.35);
+  transition:
+    left 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pg-open .stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.pg-open .stage p {
+  margin: 0;
+  max-width: 28ch;
+  text-align: center;
+  font: 600 22px "Caveat", cursive;
+}
+.pg-open .meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 70px;
+  padding: 0 18px;
+  flex: none;
+}
+.pg-open h3 {
+  margin: 0;
+  font: 500 20px "DM Sans", sans-serif;
+}
+.pg-open .meta p {
+  margin: 2px 0 0;
+  font: 500 13px "DM Mono", ui-monospace, monospace;
+  opacity: 0.6;
+}
+.pg-open .meta button {
+  all: unset;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #FDFEFF;
+  font: 600 15px "DM Sans", sans-serif;
+  cursor: pointer;
+}
+.pg-open .meta button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@keyframes pg-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pg-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-box,
+  .pg-box[data-ready],
+  .pg-page,
+  .pg-surface,
+  .pg-tile,
+  .pg-piece,
+  .pg-open {
+    transition: none !important;
+    animation: none !important;
+  }
+  .pg-scrim {
+    animation: none;
+  }
+}
+
+/* Phone (below 700 px): the page is a PhoneSheet (see .pg-sheet); the box is the full-window canvas only, hidden until then. */
+.pg-box[data-narrow] {
+  animation: none;
+  border-width: 0;
+  transition: opacity 250ms ease;
+}
+.pg-box[data-narrow][data-mode="page"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none !important;
+}
+.pg-box[data-narrow][data-mode="canvas"] {
+  opacity: 1;
+}
+.pg-box[data-narrow] .pg-piece .ttl {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.pg-box[data-narrow] .pg-piece .tg {
+  font-size: 12px;
+}
+.pg-box[data-narrow] .pg-piece .badge {
+  top: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  font-size: 12px;
+}
+.pg-box[data-narrow] .pg-back {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 44px;
+  left: max(14px, env(safe-area-inset-left, 0px));
+  top: calc(14px + env(safe-area-inset-top, 0px));
+}
+.pg-box[data-narrow] .pg-hint {
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  font-size: 22px;
+}
+@media (max-width: 699px) {
+  .pg-scrim .pg-open .meta button {
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+  }
+}
+.pg-sheet-h {
+  margin: 4px 0 18px;
+  font: 700 56px/1 "Caveat", "Cabin Sketch", cursive;
+  letter-spacing: 0.01em;
+  color: var(--accent);
+}
+.pg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
+  align-items: start;
+}
+.pg-gtile {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pg-gtile .art {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 3px;
+  background: var(--ink);
+  box-shadow: 0 6px 14px rgba(33, 33, 33, 0.18);
+}
+.pg-gtile .art[data-hot] {
+  background: var(--accent);
+}
+.pg-gtile .ttl {
+  font: 500 16px/1.25 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.pg-gtile:active .art {
+  translate: 0 -3px;
+}
+.pg-gtile:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}

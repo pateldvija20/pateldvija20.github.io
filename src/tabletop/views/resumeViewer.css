@@ -1,0 +1,63 @@
+/* Resume viewer: a full-window dark overlay. Colours come from the desk palette (no pure black or white). */
+.rv {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--desk-bg, #141414);
+  color: var(--paper, #e9e4d8);
+  font: 500 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  will-change: transform;
+}
+.rv-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  border-bottom: 1px solid rgba(233, 228, 216, 0.18);
+}
+.rv-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.8; }
+.rv-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid rgba(233, 228, 216, 0.55);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 120ms ease, color 120ms ease;
+}
+.rv-btn:hover { background: var(--paper, #e9e4d8); color: var(--ink, #212121); }
+.rv-btn:disabled { opacity: 0.35; cursor: default; background: transparent; color: inherit; }
+.rv-pct { min-width: 56px; font-variant-numeric: tabular-nums; }
+.rv-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y; /* the browser must not pinch-zoom the page: the viewer zooms the sheet */
+  cursor: grab;
+  outline-offset: -3px;
+}
+.rv-scroll.rv-grabbing { cursor: grabbing; user-select: none; }
+.rv-pages { padding: 20px 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 20px; min-width: max-content; }
+.rv-page { display: block; flex: none; height: auto; background: var(--paper, #e9e4d8); box-shadow: 0 6px 30px rgba(0, 0, 0, 0.45); user-select: none; -webkit-user-drag: none; }
+.rv-status { margin: auto; opacity: 0.7; }
+@media (max-width: 520px) {
+  .rv-bar { padding: 8px 10px; gap: 6px; }
+  .rv-title { display: none; }
+  .rv-bar .rv-spacer { flex: 1; }
+  .rv-btn { min-width: 44px; height: 44px; padding: 0 10px; }
+  .rv-pages { padding: 12px 12px 24px; }
+}

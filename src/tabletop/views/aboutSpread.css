@@ -1,0 +1,143 @@
+/* The About book's open spread. Authored in desk px (two pages 494 x 621), scaled by the frame. Same paper as the Work spread. */
+.ab-box {
+  --page: #FDFEFF;
+  --ink: #212121;
+  color: var(--ink);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.ab-box {
+  position: absolute;
+  z-index: 10;
+  pointer-events: auto;
+  animation: ab-in 220ms ease-out 520ms both;
+}
+.ab-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.ab-page {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  box-sizing: border-box;
+  padding: 34px 38px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  overflow: hidden;
+  user-select: text;
+}
+.ab-left {
+  left: 0;
+}
+.ab-right {
+  left: 50%;
+  padding-left: 40px;
+  /* Same outer margins as the left page (38 right, 34 top, from .ab-page): scene/caseHeroArt's AB_RIGHT_PAD and AB_RIGHT_TOP. */
+}
+.ab-h {
+  margin: 0;
+  font: 400 24px/1.15 "Roboto Slab", Georgia, serif;
+}
+.ab-intro,
+.ab-block p {
+  margin: 0;
+  font: 400 12.5px/1.5 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.ab-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ab-block h3 {
+  margin: 0;
+  font: 500 14px/1.2 "Roboto Slab", Georgia, serif;
+}
+.ab-row {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+.ab-l2 {
+  grid-template-columns: 138px 1fr;
+}
+.ab-l3 {
+  grid-template-columns: 1fr 1fr;
+}
+.ab-r2 {
+  grid-template-columns: 1fr 128px;
+}
+.ab-r3 {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.ab-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ab-photo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ab-img {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(33, 33, 33, 0.08);
+}
+.ab-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+.ab-photo figcaption {
+  font: 500 11px/1.2 "DM Mono", ui-monospace, monospace;
+  opacity: 0.65;
+}
+
+/* Phone (below 700 px): one column inside the PhoneSheet. */
+.ab-col {
+  box-sizing: border-box;
+  padding: 6px 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.ab-col .ab-h {
+  font-size: 30px;
+}
+.ab-col .ab-intro,
+.ab-col .ab-block p {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.ab-col .ab-block h3 {
+  font-size: 19px;
+}
+.ab-col .ab-photo figcaption {
+  font-size: 13px;
+}
+
+@keyframes ab-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ab-box {
+    animation: none;
+  }
+}

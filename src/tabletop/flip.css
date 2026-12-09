@@ -1,0 +1,42 @@
+/*
+ * The spread views (Work, Playground, About) sit in one wrapper so the page turn can hand over between them: the old section's HTML
+ * fades as the leaf lifts, the new one comes in as it lands. Under reduced motion (and behind the phone's sheets) this is the whole
+ * transition, a cross-fade.
+ */
+.tt-views .tt-crease {
+  z-index: 10;
+}
+.tt-views {
+  transition: opacity 260ms ease-out;
+}
+.tt-views[data-hidden] {
+  opacity: 0;
+  transition: opacity 170ms ease-out;
+}
+/* Nothing in the wrapper takes a click while a turn is under way (the views set pointer-events: auto on themselves). */
+.tt-views[data-busy] *,
+.tt-views[data-ghost] * {
+  pointer-events: none !important;
+}
+/* Work, going into a case: its index stays a moment over the case's hero pages and fades away. */
+.tt-views[data-ghost] {
+  animation: tt-ghost-out 220ms ease-out forwards;
+}
+@keyframes tt-ghost-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Once a page has been turned the book is already open: a view that mounts now shows at once, without its first-open entrance delay. */
+.tt-views[data-turned] :is(.ws-box, .ws-crease, .ab-box, .pg-box, .ps-sheet) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-views,
+  .tt-views[data-hidden] {
+    transition: opacity 120ms linear;
+  }
+  .tt-views[data-ghost] {
+    animation: none;
+  }
+}

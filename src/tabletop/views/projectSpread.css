@@ -1,0 +1,160 @@
+/*
+ * A Work project's spread. The pages are drawn on the 3D book; this file styles the real HTML over them: the "Read the case
+ * study" button at the lower right of the right-hand page (authored in desk px at scale 1, two pages 494 x 621, scaled by the
+ * frame) and the phone sheet's version.
+ */
+.pj-box {
+  position: absolute;
+  z-index: 10;
+  /* The box takes no click itself; only the button does. */
+  pointer-events: none;
+  animation: pj-in 220ms ease-out 520ms both;
+  --ink: #212121;
+  --paper: #fdfeff;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.pj-box.pj-box-return {
+  animation: pj-in 260ms ease-out both;
+}
+@keyframes pj-in {
+  from {
+    opacity: 0;
+  }
+}
+.pj-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.pj-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pj-read {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 15px/1 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s ease-out, background-color 0.18s;
+}
+/* Lower right of the right page, just left of the page-turn corner (104 px square). */
+.pj-box .pj-read {
+  position: absolute;
+  right: 118px;
+  bottom: 34px;
+}
+.pj-read:hover {
+  /* No lift: the same button is drawn on the book's page under it, and a lifted one would show it. */
+  background: #3a3a3a;
+}
+.pj-read:focus-visible {
+  outline: 3px solid #e2631b;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pj-box,
+  .pj-box.pj-box-return {
+    animation: none;
+  }
+  .pj-read {
+    transition: none;
+  }
+}
+/* Once a page has been turned the book is already open: no first-open delay. A turn brings the right page's words in under the lifting leaf,
+   so the button is there at once (it is drawn on the page the leaf carries). */
+.tt-views[data-turned] .pj-box {
+  animation: none !important;
+}
+/* The leaf has drawn the whole page (the button included), so the real HTML replaces it at once: a short fade only, no gap. */
+.desk .tt-views[data-turned]:not([data-hidden]) {
+  transition: opacity 90ms linear;
+}
+/* The old page's HTML (the index, a project's button) leaves as the leaf lifts it. Without a leaf (phone sheets) it holds a moment, then
+   fades. (Overrides the shorter fade in flip.css.) */
+.desk .tt-views[data-hidden] {
+  transition: opacity 220ms ease-in 70ms;
+}
+/* With the leaf, the leaf carries the same page drawn (caseHeroArt), so the HTML goes almost at once, before the leaf has moved: a held,
+   slower fade showed the HTML and the lifting drawn page one over the other, every line doubled, for a quarter of a second. */
+.desk .tt-views[data-hidden][data-leaf] {
+  transition: opacity 60ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-views[data-turned] .pj-box {
+    animation: none !important;
+  }
+  .desk .tt-views[data-hidden] {
+    transition: opacity 120ms linear;
+  }
+}
+
+/* The phone sheet: image, text, button. */
+.pj-sheet .ps-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pj-img {
+  position: relative;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg, #eceef2);
+}
+.pj-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pj-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 0;
+  font: 400 12px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.pj-pill {
+  padding: 6px 12px;
+  border: 1.2px solid var(--ink);
+  border-radius: 999px;
+}
+.pj-year {
+  color: #626262;
+}
+.pj-title {
+  margin: 0;
+  font: 400 30px/1.15 "Roboto Slab", Georgia, serif;
+  letter-spacing: 0.01em;
+}
+.pj-lede {
+  margin: 0;
+  font: 400 16px/1.5 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.pj-read-sheet {
+  align-self: flex-end;
+  height: 48px;
+  padding: 0 24px;
+  font-size: 16px;
+  margin-top: 6px;
+}

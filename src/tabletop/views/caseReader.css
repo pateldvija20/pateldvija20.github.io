@@ -1,0 +1,90 @@
+/*
+ * The case-study reader: the live case-study page, full window over the desk, with nothing restyled. The page paints its own
+ * colours (CaseStudy's inline face, ink and divider), so this file only places it and hides the hero's own art.
+ */
+.tt-case {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  animation: tt-case-in 220ms ease-out backwards;
+}
+@keyframes tt-case-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Leaving: the entrance run backwards, same length and easing family. */
+.tt-case.tt-case-out {
+  animation: none;
+  opacity: 0;
+  transition: opacity 220ms ease-in;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-case {
+    animation: none;
+  }
+  .tt-case.tt-case-out {
+    transition: none;
+  }
+}
+/* The hero is the book's place: its own art is hidden and so is the project's coloured band behind it (the book sits straight
+   on the page's own background, as on the shelf). Its box and size stay as the live page has them; the band is an inline style. */
+.tt-case [data-ui="Hero"] {
+  cursor: pointer;
+  background: transparent !important;
+}
+.tt-case [data-ui="Hero"] > * {
+  visibility: hidden;
+}
+/* Back: plain text over the page's top-left corner, as on the shelf. */
+.tt-case-back {
+  position: absolute;
+  z-index: 6;
+  top: 18px;
+  left: 22px;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  color: var(--cs-ink, #18191a);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.tt-case-back:hover,
+.tt-case-back:active,
+.tt-case-back:focus-visible {
+  color: var(--cs-muted, #626262);
+  text-decoration: none;
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-case {
+    animation: none !important;
+  }
+}
+
+/* Phone (below 700 px): a comfortable tap target for Back, over the section bar's reserved inset. */
+@media (max-width: 699px) {
+  .tt-case-back {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    top: env(safe-area-inset-top, 0px);
+    left: max(0px, env(safe-area-inset-left, 0px));
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Section rail: Dvija asked (6 Dec) for the list to start at the top, under Back, not pinned to the foot of the
+   column where the old site left room for its lamp. Inline style sets justify-content, hence !important. */
+.tt-case nav[data-ui="Side navigation"] {
+  justify-content: flex-start !important;
+  padding-top: 72px !important;
+}
