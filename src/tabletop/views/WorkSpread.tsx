@@ -17,6 +17,7 @@ import { leftHotAt } from "./spread/leftHot.ts";
 import "./workSpread.css";
 import SpreadTitle from "./SpreadTitle.tsx";
 import { WORK_LEFT_SRC } from "./workIndexArt.ts";
+import { useViewReady } from "../viewReady.ts";
 
 /**
  * The Work book, open: one spread that rotates through the projects (Dvija's Figma, 12 Dec: Index, Binddesk, Boeing, billy&buddy, greenera).
@@ -241,6 +242,7 @@ function Row({
 
 export default function WorkSpread({ view, dispatch, frame }: ViewProps) {
   const open = view.kind === "book" && view.slug ? view.slug : null; // the row a click opened
+  const readyRef = useViewReady<HTMLDivElement>("work");
   // The closed row under the pointer: it lifts so its whole title shows, and the left page plays its prototype.
   const [hover, setHover] = useState<string | null>(null);
   const peek = hover && hover !== open ? hover : null;
@@ -355,7 +357,7 @@ export default function WorkSpread({ view, dispatch, frame }: ViewProps) {
   // The index's paper is opaque, so it hides the 3D pages' crease: it lays the HTML crease (the same one) over itself.
   return (
     <>
-      <div className={returning ? "ws-box ws-box-return" : "ws-box"} data-blocks-scene style={boxStyle} role="region" aria-label="Work">
+      <div ref={readyRef} className={returning ? "ws-box ws-box-return" : "ws-box"} data-blocks-scene style={boxStyle} role="region" aria-label="Work">
         <div className="ws-inner" style={innerStyle}>
           {/* Clicking the left page closes the book (Dvija, 11 Dec). Under the left art, which lets clicks through. */}
           {/* Except over the shown thumbnail's own interaction (the jar, the bottles): there it keeps the click and shows no tooltip. */}
@@ -364,6 +366,7 @@ export default function WorkSpread({ view, dispatch, frame }: ViewProps) {
           <button
             type="button"
             className="ws-close"
+            data-cursor-close
             data-thumb={thumbUp || undefined}
             aria-label="Close the book"
             title="Close the book"
@@ -384,7 +387,7 @@ export default function WorkSpread({ view, dispatch, frame }: ViewProps) {
           <div className="ws-right">{index}</div>
         </div>
       </div>
-      <Crease frame={frame} className={returning ? "ws-crease ws-box-return" : "ws-crease"} />
+      <Crease frame={frame} pageKey={open ?? "section:work"} className={returning ? "ws-crease ws-box-return" : "ws-crease"} />
     </>
   );
 }

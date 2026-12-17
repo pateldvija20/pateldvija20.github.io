@@ -509,7 +509,8 @@ html[data-theme="dark"] {
 .pg-gallery > .pg-card:only-child {
   flex: 1 0 auto;
 }
-.pg-card img {
+/* Not inside a live tool card: a tool sizes its own pictures (the footer's bin circles were stretched to full width, off the strip). */
+.pg-card:not(.pg-card-tool) img {
   display: block;
   width: 100%;
   height: auto;
@@ -934,7 +935,8 @@ html[data-theme="dark"] {
 }
 .pgx-title {
   display: block;
-  font: 500 40px/52px "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Semibold 32 (Dvija, 16 Dec); playPage.ts PLAY_GRID.titleFont / titleLH say the same for the grid's layout and the drawn page. */
+  font: 600 32px/42px "DM Sans", ui-sans-serif, system-ui, sans-serif;
   font-optical-sizing: auto;
 }
 .pgx-line {

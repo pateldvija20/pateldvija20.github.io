@@ -10,7 +10,7 @@ import { backClose } from "./backClose.ts";
 import { FOLD_NX, FOLD_NY, dragPose, flipState, foldGrid, makeFoldGrid, turnCorner, type FoldGrid } from "../flip.ts";
 import { makeFoldUniforms, makeShadowMaterial, setFoldUniforms, shadeLeafFace } from "./foldShade.ts";
 import { isDarkPage, paperColor, type PageSide } from "../paper.ts";
-import { CREASE, CREASE_REACH, creaseAlpha } from "../crease.ts";
+import { CREASE, gutterParts, gutterRGBA } from "../crease.ts";
 import { heroFollow } from "./liftState.ts";
 import { anyReadyTexture, caseHeroTextures, preloadCaseHeroes, warmCaseHeroes } from "./caseHeroArt.ts";
 
@@ -52,31 +52,20 @@ function normaliseUV(g: THREE.BufferGeometry, flipU = false) {
 const noRaycast = () => null;
 
 /**
- * The gutter's shading as a texture, one per pairing of the two pages' papers (made once each). It runs from -2 to 2 gutter widths about the
- * spine: a warm shade (a multiply of the paper's own darker tone) that eases to nothing at the gutter's edge, and just outside it a very faint
- * highlight, so the page curves into the spine. Each half follows its own page: about 10% on light paper, about 15% on a dark page (deeper, warm black, with a warm sheen outside).
+ * The spread's light as a texture, one per pairing of the two pages' papers (made once each): it runs across both pages, edge to edge, from
+ * crease.ts `gutterRGBA` (the gutter's shade, the highlight outside it and the soft sheen), the same profile the HTML spreads lay over themselves.
  */
 function makeCreaseTexture(leftDark: boolean, rightDark: boolean) {
-  const W = 512;
+  const W = 2048;
   const c = document.createElement("canvas");
   c.width = W;
   c.height = 1;
   const ctx = c.getContext("2d")!;
   const img = ctx.createImageData(W, 1);
   for (let i = 0; i < W; i++) {
-    const u = (i + 0.5) / W;
-    const dd = Math.abs(u - 0.5) * 4;
-    const dark = u < 0.5 ? leftDark : rightDark;
-    const peak = dark ? 0.15 : CREASE.peak;
-    const k = Math.max(0, 1 - dd);
-    const sm = k * k * (3 - 2 * k);
-    const aS = peak * sm * sm;
-    const aH = (dark ? 0.05 : 0.035) * Math.exp(-(((dd - 1.4) / 0.3) ** 2));
-    const a = 1 - (1 - aS) * (1 - aH);
-    const sh = dark ? [4, 3, 2] : [58, 44, 32];
-    const hi = dark ? [186, 140, 102] : [255, 250, 240];
-    const rgb = sh.map((v, q) => (a > 0 ? (v * aS * (1 - aH) + hi[q] * aH) / a : v));
-    img.data.set([rgb[0], rgb[1], rgb[2], Math.round(a * 255)], i * 4);
+    const x = ((i + 0.5) / W) * 2 - 1;
+    const [r, g, b, a] = gutterRGBA(x, x < 0 ? leftDark : rightDark);
+    img.data.set([Math.round(r), Math.round(g), Math.round(b), Math.round(a * 255)], i * 4);
   }
   ctx.putImageData(img, 0, 0);
   const tex = new THREE.CanvasTexture(c);
@@ -451,18 +440,30 @@ export default function OpenBook({ read, plain }: { read: () => number; plain: (
       const pos = k.leafGeo.attributes.position as THREE.BufferAttribute;
       const col = k.leafGeo.attributes.color as THREE.BufferAttribute;
       const colBack = k.leafBackGeo.attributes.color as THREE.BufferAttribute;
+      // The spread's light (crease.ts): the gutter's shade always rides the leaf's spine edge; the highlight and sheen only while the leaf
+      // lies (nearly) flat, easing out as it lifts and back in as it lands, so a page goes from bent to flat with its light, not a pop.
+      const tt = flipState.pull ? 0 : flipState.t;
+      const ease = (a: number, b: number, v: number) => {
+        const u = Math.min(1, Math.max(0, (v - a) / (b - a)));
+        return u * u * (3 - 2 * u);
+      };
+      const flatW = Math.max(1 - ease(0, 0.22, tt), ease(0.78, 1, tt));
+      const darkF = isDarkPage(caseHero.frontSlug, dir === 1 ? "right" : "left");
+      const darkB = isDarkPage(caseHero.backSlug, dir === 1 ? "left" : "right");
       for (let j = 0; j <= FOLD_NY; j++) {
         for (let i = 0; i <= FOLD_NX; i++) {
           const q = j * LW + i;
           pos.setXYZ(q, grid.x[q], grid.y[q] - k.pageH / 2, grid.z[q]);
           // Near its spine edge the leaf carries the gutter's shade too (arc length from the spine, in the same units as the pages' shading).
           // The shade multiplies in warm: the paper's darker tone takes more from the blue, so a shaded page is warm, not grey.
-          const ga = creaseAlpha(((i / FOLD_NX) * k.pageW) / CREASE_REACH);
+          const x = i / FOLD_NX;
           const f = grid.front[q];
           const b = grid.back[q];
-          const [ir, ig, ib] = CREASE.inkRGB;
-          col.setXYZ(q, f * (1 - ga * (1 - ir)), f ** 1.08 * (1 - ga * (1 - ig)), f ** 1.2 * (1 - ga * (1 - ib)));
-          colBack.setXYZ(q, b * (1 - ga * (1 - ir)), b ** 1.08 * (1 - ga * (1 - ig)), b ** 1.2 * (1 - ga * (1 - ib)));
+          const light = (p: ReturnType<typeof gutterParts>, ch: 0 | 1 | 2) => (1 - p.aS * (1 - p.ink[ch] / 255)) * (1 + p.aH * flatW * 0.6 * (p.hi[ch] / 255));
+          const pf = gutterParts(x, darkF);
+          const pb = gutterParts(x, darkB);
+          col.setXYZ(q, f * light(pf, 0), f ** 1.08 * light(pf, 1), f ** 1.2 * light(pf, 2));
+          colBack.setXYZ(q, b * light(pb, 0), b ** 1.08 * light(pb, 1), b ** 1.2 * light(pb, 2));
         }
       }
       pos.needsUpdate = true;
@@ -482,7 +483,7 @@ export default function OpenBook({ read, plain }: { read: () => number; plain: (
       <mesh ref={leftCase} raycast={noRaycast} geometry={k.pageGeo} material={k.leftCaseMat} position={[hingeX - k.pageW / 2, h / 2, 0]} visible={false} renderOrder={2} />
       <mesh ref={rightCase} raycast={noRaycast} geometry={k.pageGeo} material={k.rightCaseMat} position={[hingeX + k.pageW / 2, h / 2, 0]} visible={false} renderOrder={2} />
       <mesh ref={creaseShade} raycast={noRaycast} material={k.creaseShadeMat} position={[hingeX, h / 2, 0]} visible={false} renderOrder={3}>
-        <planeGeometry args={[CREASE_REACH * 4, k.pageH]} />
+        <planeGeometry args={[k.pageW * 2, k.pageH]} />
       </mesh>
       <mesh ref={creaseLine} raycast={noRaycast} material={k.creaseLineMat} position={[hingeX, h / 2, 0]} visible={false} renderOrder={3}>
         <planeGeometry args={[CREASE.lineW, k.pageH]} />

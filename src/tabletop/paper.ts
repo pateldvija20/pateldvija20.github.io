@@ -56,6 +56,11 @@ export const SPREAD_PAPERS: Readonly<Record<string, { left: string; right: strin
   boeing: { left: BLUEPRINT_PAPER, right: EDITORIAL_LIGHT },
   // The Writing spread's art page is pink to its edges (Figma, 16 Dec), so blank paper and the leaf's back start pink, not white.
   "section:writing": { left: "#FF3BAA", right: LIGHT_PAPER },
+  // The other section spreads' art pages, so blank paper under them (a page turn's last frames, before the HTML is up) is the art's own
+  // colour, never a white flash (Dvija, 16 Dec): Work's CASE STUDIES blue, Playground's deep purple, About's orange.
+  "section:work": { left: "#0073FF", right: LIGHT_PAPER },
+  "section:playground": { left: "#0C0025", right: LIGHT_PAPER },
+  "section:about": { left: "#F6622D", right: LIGHT_PAPER },
 };
 
 export function isEditorialPage(key: string): boolean {
@@ -64,6 +69,8 @@ export function isEditorialPage(key: string): boolean {
 
 /** The paper colour of one page side of a spread. */
 export function paperColor(key: string, side: PageSide = "left"): string {
+  // Every section's right page follows the desk's theme, as its HTML does (#232323 on the dark desk).
+  if (side === "right" && key.startsWith("section:")) return rightPage().toUpperCase();
   const p = SPREAD_PAPERS[key];
   if (!p) return LIGHT_PAPER;
   return side === "left" ? p.left : p.right;

@@ -147,3 +147,47 @@ html[data-theme="dark"] {
     display: none;
   }
 }
+
+/* Where a click puts the book down: a cross in a circle, centred on the pointer, in place of the eyes and the hand (Dvija, 16 Dec). */
+.eye-cursor-close {
+  position: absolute;
+  left: 17px;
+  top: 8px;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  transform: scale(0.5);
+  opacity: 0;
+  transition:
+    transform 120ms ease-out,
+    opacity 100ms ease-out;
+}
+.eye-cursor-close svg {
+  display: block;
+  overflow: visible;
+}
+.eye-cursor-close circle {
+  fill: #e6e6e5;
+  filter: drop-shadow(0 1.5px 2px rgba(43, 39, 35, 0.18));
+}
+.eye-cursor-close path {
+  fill: none;
+  stroke: #8a8a89;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.eye-cursor[data-close] .eye-cursor-scale {
+  transform: scale(0.4);
+  opacity: 0;
+}
+.eye-cursor[data-close] .eye-cursor-close {
+  transform: scale(1);
+  opacity: 1;
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 100ms ease-out;
+}
+.eye-cursor[data-close][data-press] .eye-cursor-close {
+  transform: scale(0.9);
+  transition: transform 90ms ease-out;
+}

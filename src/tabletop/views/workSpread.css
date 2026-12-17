@@ -429,7 +429,7 @@
   padding: 0;
   border: 0;
   background: none;
-  cursor: pointer;
+  cursor: var(--close-cursor);
 }
 .ws-close[data-hot] {
   cursor: default;

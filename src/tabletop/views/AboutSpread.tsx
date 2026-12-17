@@ -8,6 +8,8 @@ import { ABOUT_FIG, ABOUT_FONT, ABOUT_PAGE_SRC, ABOUT_POLAROID, ABOUT_TEXT, abou
 import PhoneSheet from "./PhoneSheet.tsx"
 import { useNarrow } from "./useNarrow.ts"
 import "./aboutSpread.css"
+import Crease from "./Crease.tsx"
+import { useViewReady } from "../viewReady.ts"
 
 /**
  * The About book, open (Dvija, 16 Dec): on the left, the Figma "about thumbnail" (287:47732) as Figma renders it (orange refraction pattern, the
@@ -120,6 +122,7 @@ function Page({ side, w, h, children }: { side: "left" | "right"; w: number; h: 
 }
 
 export default function AboutSpread({ frame, dispatch }: ViewProps) {
+  const readyRef = useViewReady<HTMLDivElement>("about")
   const narrow = useNarrow()
   const box = useMemo(() => {
     const d = spreadDesk()
@@ -154,16 +157,19 @@ export default function AboutSpread({ frame, dispatch }: ViewProps) {
   const pw = box.d.w / 2
 
   return (
-    <div className="ab-box" data-blocks-scene style={boxStyle} role="region" aria-label="About">
-      <div className="ab-inner" style={innerStyle}>
-        <Page side="left" w={pw} h={box.d.h}>
-          <Art />
-        </Page>
-        <Page side="right" w={pw} h={box.d.h}>
-          <h2 className="t-sr">About</h2>
-          <Text dispatch={dispatch} />
-        </Page>
+    <>
+      <div ref={readyRef} className="ab-box" data-blocks-scene style={boxStyle} role="region" aria-label="About">
+        <div className="ab-inner" style={innerStyle}>
+          <Page side="left" w={pw} h={box.d.h}>
+            <Art />
+          </Page>
+          <Page side="right" w={pw} h={box.d.h}>
+            <h2 className="t-sr">About</h2>
+            <Text dispatch={dispatch} />
+          </Page>
+        </div>
       </div>
-    </div>
+      <Crease frame={frame} pageKey="section:about" className="ab-crease" />
+    </>
   )
 }

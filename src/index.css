@@ -674,3 +674,13 @@ html[data-inspect] [data-app-cursor] {
     translate: -50% -50%;
   }
 }
+
+/* Where a click puts the book down (the Work index's left page, the bare desk round a waiting book, the book's outer pages),
+   the cursor is a cross in a circle (Dvija, 16 Dec). The hotspot is its centre; a browser without SVG cursors falls back to the hand. */
+:root {
+  --close-cursor: url("/assets/cursors/close.svg") 24 24, pointer;
+}
+html[data-close-cursor],
+html[data-close-cursor] * {
+  cursor: var(--close-cursor) !important;
+}

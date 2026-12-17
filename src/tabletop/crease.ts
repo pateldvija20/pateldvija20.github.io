@@ -51,3 +51,66 @@ export function creaseGradient(): string {
   }
   return `linear-gradient(to right, ${stops.join(", ")})`;
 }
+
+/**
+ * The open spread's light across both pages (Dvija, 16 Dec): the gutter's shade falling into the spine, a faint highlight just outside it
+ * where the page curves up, and a soft sheen a little further out, as the bending leaf shows. One profile for the 3D book's gutter plane,
+ * the turning leaf (its flat moments) and the HTML spreads' overlay (views/Crease.tsx), so the light never changes when one hands over to another.
+ */
+export const SHEEN = {
+  /** Where the sheen peaks and how wide it is, in page widths from the spine. */
+  at: 0.2,
+  width: 0.16,
+  /** Its strength on light and on dark paper. */
+  light: 0.05,
+  dark: 0.06,
+};
+
+export type GutterParts = {
+  /** The shade's alpha and colour (0..255). */
+  aS: number;
+  ink: readonly [number, number, number];
+  /** The highlight's alpha (the near highlight and the sheen together) and colour. */
+  aH: number;
+  hi: readonly [number, number, number];
+};
+
+/** The light at `x` page widths from the spine (either side), on light or dark paper. */
+export function gutterParts(x: number, dark: boolean): GutterParts {
+  const ax = Math.abs(x);
+  const dd = (ax * PAGE_W) / CREASE_REACH; // in gutter reaches
+  const peak = dark ? 0.15 : CREASE.peak;
+  const k = Math.max(0, 1 - dd);
+  const sm = k * k * (3 - 2 * k);
+  const aS = peak * sm * sm;
+  const aNear = (dark ? 0.05 : 0.035) * Math.exp(-(((dd - 1.4) / 0.3) ** 2));
+  const aSheen = (dark ? SHEEN.dark : SHEEN.light) * Math.exp(-(((ax - SHEEN.at) / SHEEN.width) ** 2));
+  return {
+    aS,
+    ink: dark ? [4, 3, 2] : [58, 44, 32],
+    aH: 1 - (1 - aNear) * (1 - aSheen),
+    hi: dark ? [186, 140, 102] : [255, 250, 240],
+  };
+}
+
+/** The two parts as one colour over the page (straight alpha, 0..255 channels). */
+export function gutterRGBA(x: number, dark: boolean): [number, number, number, number] {
+  const p = gutterParts(x, dark);
+  const a = 1 - (1 - p.aS) * (1 - p.aH);
+  if (a <= 0) return [p.ink[0], p.ink[1], p.ink[2], 0];
+  const c = (q: 0 | 1 | 2) => (p.ink[q] * p.aS * (1 - p.aH) + p.hi[q] * p.aH) / a;
+  return [c(0), c(1), c(2), a];
+}
+
+/** The light across the whole spread (left page edge to right page edge) as a CSS gradient: dense stops by the spine, sparse further out. */
+export function gutterGradient(leftDark: boolean, rightDark: boolean): string {
+  const xs: number[] = [];
+  for (let x = -1; x < -0.14; x += 0.02) xs.push(x);
+  for (let x = -0.14; x <= 0.14 + 1e-9; x += 0.004) xs.push(x);
+  for (let x = 0.16; x <= 1 + 1e-9; x += 0.02) xs.push(x);
+  const stops = xs.map((x) => {
+    const [r, g, b, a] = gutterRGBA(x, x < 0 ? leftDark : rightDark);
+    return `rgba(${r.toFixed(0)}, ${g.toFixed(0)}, ${b.toFixed(0)}, ${a.toFixed(4)}) ${(((x + 1) / 2) * 100).toFixed(2)}%`;
+  });
+  return `linear-gradient(to right, ${stops.join(", ")})`;
+}

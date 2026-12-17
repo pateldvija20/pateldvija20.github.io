@@ -32,7 +32,7 @@
   }
 }
 /* Once a page has been turned the book is already open: a view that mounts now shows at once, without its first-open entrance delay. */
-.tt-views[data-turned] :is(.ws-box, .ws-crease, .ab-box, .pg-box, .wr-box, .ps-sheet) {
+.tt-views[data-turned] :is(.ws-box, .ws-crease, .ab-box, .ab-crease, .pg-box, .pgx-crease, .wr-box, .wr-crease, .ps-sheet) {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -43,4 +43,20 @@
   .tt-views[data-ghost] {
     animation: none;
   }
+}
+
+/* A spread view stays hidden until its pictures are decoded and its fonts are in (viewReady.ts); the book keeps drawing its pages under
+   it meanwhile, so a turn never ends on blank paper (Dvija, 16 Dec). */
+.tt-views :is(.ws-box, .ab-box, .pgx-box, .wr-box):not([data-ready]) {
+  visibility: hidden;
+}
+/* Each spread's light (Crease.tsx) comes in with its box, as Work's does. */
+.ab-crease {
+  animation: ab-in 240ms ease-out 800ms both;
+}
+.pgx-crease {
+  animation: pg-in 240ms ease-out 800ms both;
+}
+.wr-crease {
+  animation: wr-in 240ms ease-out 800ms both;
 }

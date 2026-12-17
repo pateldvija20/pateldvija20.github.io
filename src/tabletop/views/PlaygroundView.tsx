@@ -11,6 +11,8 @@ import HacksvitThumb from "../playground/HacksvitThumb.tsx";
 import { PLAY_FIG, PLAY_FONTS, PLAY_GRID, PLAY_HEAD, PLAY_LEFT_SRC, layoutPlayGrid, layoutPlayHead, playFiltered, playRatio as playRatioOf, type PlayFilter } from "./playPage.ts";
 import "./playgroundView.css";
 import SpreadTitle from "./SpreadTitle.tsx";
+import Crease from "./Crease.tsx";
+import { useViewReady } from "../viewReady.ts";
 
 /** The composed thumbnails, by the name a project gives in `thumb`. */
 const THUMBS = { hacksvit: HacksvitThumb };
@@ -472,6 +474,7 @@ function PhoneList({ list, onOpen }: { list: PlayProject[]; onOpen: (i: number) 
 }
 
 export default function PlaygroundView({ dispatch, frame }: ViewProps) {
+  const readyRef = useViewReady<HTMLDivElement>("playground");
   const narrow = useNarrow();
   const [filter, setFilter] = useState<PlayFilter>({ side: "Exploration", chip: null });
   const list = useMemo(() => playFiltered(filter), [filter]);
@@ -570,7 +573,7 @@ export default function PlaygroundView({ dispatch, frame }: ViewProps) {
 
   return (
     <>
-      <div className="pgx-box" data-blocks-scene style={boxStyle} role="region" aria-label="Playground" inert={open !== null ? true : undefined}>
+      <div ref={readyRef} className="pgx-box" data-blocks-scene style={boxStyle} role="region" aria-label="Playground" inert={open !== null ? true : undefined}>
         <div className="pgx-inner" style={innerStyle}>
           <Page side="left" w={pw} h={box.d.h}>
             <img className="pgx-art" src={PLAY_LEFT_SRC} alt="" draggable={false} />
@@ -588,6 +591,7 @@ export default function PlaygroundView({ dispatch, frame }: ViewProps) {
           </Page>
         </div>
       </div>
+      <Crease frame={frame} pageKey="section:playground" className="pgx-crease" />
       {sheet}
     </>
   );

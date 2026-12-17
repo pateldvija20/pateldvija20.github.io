@@ -380,6 +380,7 @@ export default function TabletopApp() {
           // A book is waiting: a click on the bare desk puts it back (the book, above, takes its own clicks).
           <div
             className="desk-catch"
+            data-cursor-close
             onClick={(e) => {
               // A click on the waiting book or its tabs is the scene's (R3F sees it on the page and opens the book): do nothing here, or the two would cancel out.
               const p = toDesk(frame, e.clientX, e.clientY);

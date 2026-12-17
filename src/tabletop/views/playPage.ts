@@ -28,8 +28,8 @@ export const PLAY_GRID = {
   colW: (1239 - 2 * PLAY_HEAD.pad - 32) / 2,
   radius: 24,
   titleGap: 20,
-  titleFont: '500 40px "DM Sans"',
-  titleLH: 52,
+  titleFont: '600 32px "DM Sans"',
+  titleLH: 42,
   rowGap: 56,
   bottom: 96,
 }

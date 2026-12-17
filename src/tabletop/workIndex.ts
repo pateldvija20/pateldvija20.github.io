@@ -71,7 +71,7 @@ export const WORK_ROWS: WorkRow[] = [
     protoInk: LIGHT,
     emoji: "✈️",
     tilt: 16,
-    icon: `${ICONS}/boeing.svg`, // Figma 191:32937
+    icon: `${ICONS}/boeing.svg`, // Figma 309:48379 (redrawn plane, 16 Dec)
   },
   {
     n: 3,
@@ -125,6 +125,7 @@ export const WORK_ROWS: WorkRow[] = [
     protoInk: LIGHT,
     emoji: "🧪",
     tilt: 14,
+    icon: `${ICONS}/oncore.svg`, // Figma 277:46347, the microscope (16 Dec)
   },
   {
     n: 6,

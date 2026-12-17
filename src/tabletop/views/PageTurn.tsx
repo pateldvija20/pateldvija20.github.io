@@ -268,8 +268,26 @@ export default function PageTurn({ stop: stopNow, frame: frameNow, dispatch, ins
       }
       dispatch({ type: "back" });
     };
+    // Over those same spots the cursor is the close one (index.css --close-cursor), so the page says what a click will do.
+    const root = document.documentElement;
+    const onMove = (e: PointerEvent) => {
+      const c = ends.current;
+      let on = e.pointerType === "mouse" && (c.first || c.last) && e.clientY >= c.y && e.clientY <= c.y + c.h;
+      if (on) {
+        const onLeft = e.clientX >= c.x && e.clientX < c.x + c.w;
+        const onRight = e.clientX >= c.x + c.w && e.clientX <= c.x + 2 * c.w;
+        on = (c.first && onLeft) || (c.last && onRight);
+      }
+      if (on && e.target instanceof Element && e.target.closest("a, button, input, textarea, select, [role='button'], [data-no-close]")) on = false;
+      if (on !== root.hasAttribute("data-close-cursor")) root.toggleAttribute("data-close-cursor", on);
+    };
     window.addEventListener("click", onClick);
-    return () => window.removeEventListener("click", onClick);
+    window.addEventListener("pointermove", onMove);
+    return () => {
+      window.removeEventListener("click", onClick);
+      window.removeEventListener("pointermove", onMove);
+      root.removeAttribute("data-close-cursor");
+    };
   }, [dispatch]);
 
   const peelOf = (side: Side, corner: Corner) => peels.current.find((q) => q.side === side && q.corner === corner)!;

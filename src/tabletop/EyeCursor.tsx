@@ -8,7 +8,10 @@ import "./EyeCursor.css";
  * clamped inside the eye) and settle low-right when it rests; over a link or button the eyes swap for a cartoon hand (pointing finger at the pointer) that presses with a small burst on click.
  * They blink now and then and on a click, and squint while something is grabbed. One rAF loop, refs only, transform/opacity only.
  * The native cursor is hidden by `html[data-eyes]` (index.css), which is set only while this is running (a mouse, not a touch screen).
+ * Where a click puts the book down (`[data-cursor-close]`, or `html[data-close-cursor]` that PageTurn sets over the book's outer pages),
+ * eyes and hand give way to a cross in a circle (Dvija, 16 Dec).
  */
+const CLOSE = "[data-cursor-close]:not([data-hot])";
 const INTERACTIVE = "a[href], button, [role='button'], [role='link'], [role='tab'], [role='menuitem'], summary, label[for], select, input, textarea, [data-cursor-frame]";
 const TEXT_FIELD = "textarea, [contenteditable=''], [contenteditable='true'], input:not([type]), input[type='text'], input[type='search'], input[type='email'], input[type='url'], input[type='tel'], input[type='password'], input[type='number']";
 // 16px eyes (smaller: Dvija, 14 Dec; were 21); keep in step with EyeCursor.css.
@@ -44,6 +47,7 @@ export default function EyeCursor() {
       let seen = false, inside = true, overText = false;
       let target: Element | null = null;
       let tcx = 0, tcy = 0, hover = false, squint = false;
+      let overClose = false, closing = false;
       // pupil spring state
       let ox = REST.x, oy = REST.y, ovx = 0, ovy = 0;
       let lastT = performance.now();
@@ -64,6 +68,7 @@ export default function EyeCursor() {
         // Not while something is being dragged (a Playground sticker, QA 15 Dec): the pointer would vanish mid-drag over a picture.
         const dragging = document.documentElement.hasAttribute("data-dragging");
         overText = !dragging && !!(t && t instanceof Element && (t.closest(TEXT_FIELD) || t.closest("[data-cursor-hide]")));
+        overClose = !!(t && t instanceof Element && t.closest(CLOSE));
         if (hit !== target) {
           target = hit;
           if (hit) {
@@ -87,7 +92,9 @@ export default function EyeCursor() {
       };
       const onDown = (e: PointerEvent) => {
         if (e.pointerType === "touch") return;
-        if (hover && !squint) {
+        if (closing) {
+          el.setAttribute("data-press", "");
+        } else if (hover && !squint) {
           // Over something clickable: the hand presses (frame swap, squash, burst at the fingertip).
           el.setAttribute("data-press", "");
           if (!reduced) {
@@ -127,7 +134,13 @@ export default function EyeCursor() {
         if (bc !== lastBody) lastBody = bc;
         const sceneHover = bc === "pointer";
         squint = bc === "grab" || bc === "grabbing";
-        const wantHover = (!!target && !overText) || sceneHover;
+        const wantClose = !overText && (overClose || html.hasAttribute("data-close-cursor"));
+        if (wantClose !== closing) {
+          closing = wantClose;
+          el.toggleAttribute("data-close", closing);
+          if (!closing) el.removeAttribute("data-press");
+        }
+        const wantHover = !closing && ((!!target && !overText) || sceneHover);
         if (wantHover !== hover) {
           hover = wantHover;
           el.toggleAttribute("data-hover", hover);
@@ -280,6 +293,12 @@ export default function EyeCursor() {
       </div>
       <div className="eye-cursor-hand">
         <HandCursorArt />
+      </div>
+      <div className="eye-cursor-close">
+        <svg viewBox="0 0 48 48" width="48" height="48">
+          <circle cx="24" cy="24" r="19" />
+          <path d="M18 18L30 30M30 18L18 30" />
+        </svg>
       </div>
     </div>,
     document.body,

@@ -11,6 +11,10 @@ import OpenBook from "./OpenBook";
 import { applyClip, clipKeep, clipOff, clipRect, makeClip, panelClip, spreadClip } from "./clip";
 import { caseHero } from "../caseHero.ts";
 import { ART_HOLD_MS, flipState, turnPages } from "../flip.ts";
+import { viewReady } from "../viewReady.ts";
+
+/** The longest the drawn section pages wait for a slow view after a turn, ms. */
+const ART_WAIT_MS = 2500;
 import { chatCup } from "./cupState";
 import { DARK_RATE, bookDim, bookGlow, deskDark, isBlocked, menuHint, useHit } from "./hit";
 import { heroFollow, heroRect, keepRect } from "./liftState.ts";
@@ -195,7 +199,10 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
     // A section's static pages (see caseHeroArt) are only for the turn; once it ends the real HTML is up and they go at once.
     // They stay until the real HTML's short fade-in has finished (flip.ART_HOLD_MS), so no frame shows it half-faded over blank paper.
     const sectionArt = !flipState.on && caseHero.slug.startsWith("section:");
-    const holdArt = sectionArt && performance.now() - flipState.endedAt <= ART_HOLD_MS;
+    // And longer if the section's HTML is not up yet (its code, pictures or fonts still loading: viewReady.ts), up to a cap.
+    const sinceEnd = performance.now() - flipState.endedAt;
+    const htmlUp = viewReady.key === caseHero.slug.slice("section:".length) && performance.now() - viewReady.at > ART_HOLD_MS;
+    const holdArt = sectionArt && (sinceEnd <= ART_HOLD_MS || (!htmlUp && sinceEnd < ART_WAIT_MS));
     if (sectionArt && !holdArt) {
       caseHero.slug = "";
       caseHero.mix = 0;

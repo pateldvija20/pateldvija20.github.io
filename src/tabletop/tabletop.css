@@ -79,7 +79,7 @@
 .desk-catch {
   position: absolute;
   inset: 0;
-  cursor: default;
+  cursor: var(--close-cursor);
 }
 
 /* ---------- The opening (opening/Opening.tsx): parts set down on the empty desk ---------- */

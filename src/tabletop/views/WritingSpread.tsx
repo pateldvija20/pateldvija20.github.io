@@ -8,6 +8,8 @@ import { WRITING_PAGE_SRC } from "./writingArt.ts";
 import { WRITING, type WritingEntry } from "./writingCopy.ts";
 import "./writingSpread.css";
 import SpreadTitle from "./SpreadTitle.tsx";
+import Crease from "./Crease.tsx";
+import { useViewReady } from "../viewReady.ts";
 
 /**
  * The Writing book, open (Dvija, 16 Dec). The left page is the Figma "Writing thumbnail" (262:45433), as Figma renders it. The right page is the "index page" (269:45600): the list of pieces, dark on the
@@ -86,6 +88,7 @@ function Page({ side, w, h, children }: { side: "left" | "right"; w: number; h: 
 }
 
 export default function WritingSpread({ frame, dispatch }: ViewProps) {
+  const readyRef = useViewReady<HTMLDivElement>("writing");
   const narrow = useNarrow();
   const box = useMemo(() => {
     const d = spreadDesk();
@@ -116,16 +119,19 @@ export default function WritingSpread({ frame, dispatch }: ViewProps) {
   const pw = box.d.w / 2;
 
   return (
-    <div className="wr-box" data-blocks-scene style={boxStyle} role="region" aria-label="Writing">
-      <div className="wr-inner" style={innerStyle}>
-        <Page side="left" w={pw} h={box.d.h}>
-          <Art />
-        </Page>
-        <Page side="right" w={pw} h={box.d.h}>
-          <h2 className="wr-sr">Writing</h2>
-          <List />
-        </Page>
+    <>
+      <div ref={readyRef} className="wr-box" data-blocks-scene style={boxStyle} role="region" aria-label="Writing">
+        <div className="wr-inner" style={innerStyle}>
+          <Page side="left" w={pw} h={box.d.h}>
+            <Art />
+          </Page>
+          <Page side="right" w={pw} h={box.d.h}>
+            <h2 className="wr-sr">Writing</h2>
+            <List />
+          </Page>
+        </div>
       </div>
-    </div>
+      <Crease frame={frame} pageKey="section:writing" className="wr-crease" />
+    </>
   );
 }
