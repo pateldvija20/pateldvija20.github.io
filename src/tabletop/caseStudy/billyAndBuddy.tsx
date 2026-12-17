@@ -439,6 +439,6 @@ export const BILLY_AND_BUDDY_SECTIONS: CaseStudySection[] = [
     id: "also-checkout",
     title: "Also checkout",
     inRail: false,
-    children: <RelatedProjects slugs={["bind-desk", "greenera"]} />,
+    children: <RelatedProjects slugs={["bind-desk", "solace"]} />,
   },
 ];

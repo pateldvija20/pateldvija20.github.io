@@ -5,6 +5,7 @@ import type { DeskAction, DeskView } from "../deskState.ts";
 import Mats from "./Mats.tsx";
 import { opening, subscribeOpening } from "../opening/openingStore.ts";
 import { SHADOW_THROW } from "../opening/openingPlan.ts";
+import { RESUME_BOX } from "../figmaLayout.ts";
 import { RESUME_RECT, RESUME_RISEN, RISE_MS } from "./resumeSheet.ts";
 
 export { RESUME_RECT, RESUME_RISEN, RISE_MS };
@@ -49,12 +50,12 @@ function Sheet({ up, animate }: { up: boolean; animate: boolean }) {
         y={-h / 2}
         width={w}
         height={h}
-        rx={8}
+        rx={RESUME_BOX.radius}
         fill="#0B0B0B"
         filter="url(#flat-paper-blur)"
         style={{
-          opacity: up ? 0.6 : 0.34,
-          transform: up ? "translate(14px, 40px)" : "translate(4px, 9px)",
+          opacity: up ? 0.28 : 0.13,
+          transform: up ? "translate(8px, 24px)" : "translate(1px, 3px)",
           transition: `opacity ${ease}, transform ${ease}`,
         }}
       />
@@ -72,8 +73,9 @@ export default function FlatDesk({
   view: DeskView;
   dispatch: (a: DeskAction) => void;
 }) {
-  // The sheet stays drawn in every view but only answers while the desk, a waiting book or an open book is showing.
-  const live = view.kind === "desk" || view.kind === "book" || view.kind === "focus";
+  // The sheet stays drawn in every view but only answers while the desk or a waiting book is showing. While a book is open the sheet
+  // peeking out under it is only desk dressing: clicking beside the book should not pull the résumé up (Dvija, 10 Dec).
+  const live = view.kind === "desk" || view.kind === "focus";
   const open = () => {
     if (live) dispatch({ type: "openResume" });
   };
@@ -153,10 +155,10 @@ export default function FlatDesk({
         <style>{CSS}</style>
         <defs>
           <clipPath id="flat-page-clip">
-            <rect x={-sheet.w / 2} y={-sheet.h / 2} width={sheet.w} height={sheet.h} rx={8} />
+            <rect x={-sheet.w / 2} y={-sheet.h / 2} width={sheet.w} height={sheet.h} rx={RESUME_BOX.radius} />
           </clipPath>
           <filter id="flat-paper-blur" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation={14} />
+            <feGaussianBlur stdDeviation={9} />
           </filter>
         </defs>
 
@@ -181,7 +183,7 @@ export default function FlatDesk({
             </g>
             {/* Only while the opening sets the résumé down: a soft shadow on the desk under the sheet, wide while it is held up. */}
             <g ref={shadowEl} fill="#0B0B0B" stroke="none" filter="url(#flat-paper-blur)" style={{ opacity: 0, visibility: "hidden" }} pointerEvents="none">
-              <rect transform={`translate(${sheet.x} ${sheet.y}) rotate(${sheet.rot})`} x={-sheet.w / 2} y={-sheet.h / 2} width={sheet.w} height={sheet.h} rx={8} />
+              <rect transform={`translate(${sheet.x} ${sheet.y}) rotate(${sheet.rot})`} x={-sheet.w / 2} y={-sheet.h / 2} width={sheet.w} height={sheet.h} rx={RESUME_BOX.radius} />
             </g>
             <g ref={resumeEl}>
             <g className="lift">

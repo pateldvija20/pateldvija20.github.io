@@ -14,7 +14,7 @@ import { THE_FAMILY_TABLE_SECTIONS } from "./theFamilyTable";
  */
 export function sectionsFor(slug: string): CaseStudySection[] | undefined {
   switch (slug) {
-    case "greenera":
+    case "solace":
       return GREENERA_SECTIONS;
     case "bind-desk":
       return BIND_DESK_SECTIONS;

@@ -5,7 +5,7 @@ import { DP_PER_UNIT } from "./deskSpace.ts";
  * The centre crease (gutter) of the open book: soft shading on both pages falling into the spine, and a fine fold line on it. One
  * definition, used by the 3D pages (scene/OpenBook.tsx: a gradient plane, and the turning leaf's shade near its spine edge) and by the
  * HTML overlay that lies over the Work index's opaque paper (views/Crease.tsx), so the two are the same size and darkness and meet within a pixel.
- * Ink (#212121) at low alpha: never pure black.
+ * A warm brown at low alpha, eased with smoothstep: never pure black or neutral grey.
  */
 
 /** One printed page's width in scene units (the open book's page plane in OpenBook: the cover width less half a board). */
@@ -15,13 +15,16 @@ export const PAGE_H = BOOK_SIZE.h - 0.004;
 
 export const CREASE = {
   /** How far the shading reaches from the spine on each page, as a share of the page width (the brief: 3 to 5 %). */
-  span: 0.045,
+  span: 0.04,
   /** Darkness at the spine itself (the brief: a few % to about 12 %). Only one layer shows at a time (the HTML one only over the Work index's opaque paper), so this is the whole of it. */
-  peak: 0.07,
+  peak: 0.1,
   /** The fine fold line: its width in scene units and its darkness. */
   lineW: 0.0026,
-  line: 0.14,
-  ink: "33, 33, 33", // #212121
+  line: 0.05,
+  /** A warm brown (the paper's own darker tone), so the shade multiplies into the paper rather than greying it. */
+  ink: "58, 44, 32",
+  /** The ink as 0..1 channels, for shading that multiplies per channel (the leaf's vertex colours). */
+  inkRGB: [58 / 255, 44 / 255, 32 / 255] as const,
 };
 
 /** The gutter's reach on one side, in scene units. */
@@ -30,7 +33,8 @@ export const CREASE_REACH = PAGE_W * CREASE.span;
 /** Darkness (0..peak) at `d` (0 at the spine, 1 at the edge of the shading). Eased so it runs out softly. */
 export function creaseAlpha(d: number): number {
   const k = Math.min(1, Math.max(0, 1 - d));
-  return CREASE.peak * k * k * (0.35 + 0.65 * k);
+  const s = k * k * (3 - 2 * k);
+  return CREASE.peak * s * s;
 }
 
 /** Scene units to window px for a frame of this scale (the same factor the spread rect uses). */

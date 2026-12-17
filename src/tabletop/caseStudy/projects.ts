@@ -8,6 +8,7 @@
 import type { ComponentType } from "react";
 import { HeroVideo } from "./HeroVideo";
 import { heroLoop } from "./caseStudyKit";
+import { externalCaseOf } from "./externalCases";
 
 export type Project = {
   /** Stable id, also the thumbnail's filename stem. */
@@ -27,7 +28,7 @@ export type Project = {
   hero?: string;
   /**
    * The hero's own height/width, when the art is not the template's default
-   * 16:9. Greenera's `Project Main Image` is 1212x600, so cropping it to 16:9
+   * 16:9. Solace's `Project Main Image` is 1212x600, so cropping it to 16:9
    * would scale it up and clip the outer two phones off the lineup.
    */
   heroAspect?: number;
@@ -44,6 +45,18 @@ export type Project = {
    * backdrop gap, so `heroClip` and `heroMax`'s art box do not apply to it.
    */
   heroLoop?: ComponentType<{ className?: string }>;
+  /**
+   * The case study is written up on another site: the spread's button opens this URL in a new tab, and nothing here routes to
+   * /work/<slug>/read. Set from externalCases.ts (pure, so the desk's reducer can read it too).
+   */
+  externalUrl?: string;
+  /** The button's words when `externalUrl` is set (the arrow is added). */
+  externalLabel?: string;
+  /**
+   * The short description on the spread's right page, for a project with no case study (so no TL;DR to take it from).
+   * Others take theirs from the first paragraph of their case's "tldr" section.
+   */
+  lede?: string;
   /**
    * A flat colour behind the hero art, the same in light and dark.
    */
@@ -90,7 +103,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "billy-and-buddy",
-    name: "Billy & Buddy",
+    name: "Basket of Choices", // the game's own name, as on the Work index (Dvija, 14 Dec)
     thumb: "/assets/projects/billy-and-buddy/game-hero.jpg",
     type: "Making Financial Education",
     year: "2024",
@@ -106,12 +119,12 @@ export const PROJECTS: Project[] = [
     heroMax: 0.6,
   },
   {
-    slug: "greenera",
-    name: "Greenera",
+    slug: "solace",
+    name: "Solace",
     thumb: "/assets/projects/greenera.jpg",
-    type: "E-Commerce",
+    type: "E-Commerce · Beauty",
     year: "2025",
-    title: "An app for conscious, informed shopping",
+    title: "Designing Solace for informed skincare shopping",
     // A loop recorded from the prototype: the camera, a scan, the score card rising and expanding.
     hero: "/assets/projects/greenera/hero/loop.jpg",
     heroVideo: "/assets/projects/greenera/hero/loop",
@@ -119,6 +132,20 @@ export const PROJECTS: Project[] = [
     heroBg: "#E6F7E1",
     scale: "compact",
     heroMax: 0.6,
+  },
+  {
+    slug: "boeing",
+    name: "Boeing",
+    // The blueprint collage from Dvija's Figma (the spread's top picture), converted to .webp.
+    thumb: "/assets/projects/boeing/top.webp",
+    hero: "/assets/projects/boeing/top.webp",
+    heroAspect: 0.75,
+    heroBg: "#002F9E",
+    type: "Beyond the Aisle",
+    title: "Rethinking inclusive way-finding in the aircraft cabin.",
+    lede: "In collaboration with Boeing and Livewell Collaborative, we explored intuitive, human-centered solutions to make aircraft navigation more accessible, and inclusive for passengers of all abilities.",
+    externalUrl: externalCaseOf("boeing")?.url,
+    externalLabel: externalCaseOf("boeing")?.label,
   },
   {
     slug: "burnout",
@@ -129,6 +156,24 @@ export const PROJECTS: Project[] = [
   {
     slug: "nearby",
     name: "Nearby",
+    thumb: "/assets/projects/coming-soon.png",
+    wip: true,
+  },
+  {
+    slug: "trialops",
+    name: "TrialOps",
+    thumb: "/assets/projects/coming-soon.png",
+    wip: true,
+  },
+  {
+    slug: "flow",
+    name: "Flow",
+    thumb: "/assets/projects/coming-soon.png",
+    wip: true,
+  },
+  {
+    slug: "shopping-agent",
+    name: "Shopping AI Agent",
     thumb: "/assets/projects/coming-soon.png",
     wip: true,
   },

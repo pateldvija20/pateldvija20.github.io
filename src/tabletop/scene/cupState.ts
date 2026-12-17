@@ -33,14 +33,17 @@ const CUP_H = 0.42;
  */
 export const CHAT_TILT_DEG = -90;
 export const CHAT_YAW_DEG = 0;
+/** In the chat the cup leans a little, top to the left, as in Figma 219:45057 (a roll in the screen's plane). */
+export const CHAT_ROLL_DEG = 8;
 
-/** How much of the cup's width lies outside the panel's left edge, as a fraction (the rest overlaps the panel). */
-const OUTSIDE = 0.55;
 /** How much of the cup's height stands above the panel's top edge on a phone (where there is no room beside the panel). */
 const ABOVE = 0.65;
 /** Cup height as a share of the panel's height (desktop), and the same on a phone. */
-const H_SHARE = 0.58;
+const H_SHARE = 0.72;
 const H_SHARE_NARROW = 0.26;
+/** Desktop: the cup's centre x as a share of the panel's width, and its foot as a share of the panel's height (from the top). */
+const CX_SHARE = 0.3;
+const FOOT_SHARE = 0.87;
 
 export type CupLayout = {
   /** The cup's width and height on screen, in px. */
@@ -51,20 +54,19 @@ export type CupLayout = {
   /** The cup's centre x and the foot's y, in window px. */
   cx: number;
   footY: number;
-  /** How far the cup reaches into the panel from its left edge (wide) or its top edge (narrow), in px, so the log can leave that room. */
+  /** Room the log leaves for the cup: only on a phone (from the top edge); the desktop chat column is placed by CSS. */
   padLeft: number;
   padTop: number;
 };
 
 /**
- * Where the cup goes against a chat panel, in window px. Wide: large, centred on the panel's height, with OUTSIDE of its width
- * past the panel's left edge (shrunk if the window has no room left of the panel). Narrow (a phone): small, standing on the
+ * Where the cup goes against a chat panel, in window px. Wide: large (0.72 of the panel's height), standing over the swirl's right
+ * edge inside the panel (centre at 0.3 of its width, foot at 0.87 of its height). Narrow (a phone): small, standing on the
  * panel's top-left, part of it above the top edge. Pure.
  */
 export function chatCupLayout(panel: { left: number; top: number; width: number; height: number }, narrow: boolean): CupLayout {
   const wantH = (narrow ? H_SHARE_NARROW : H_SHARE) * panel.height;
-  let d = (wantH / CUP_H) * CUP_W;
-  if (!narrow) d = Math.max(60, Math.min(d, (panel.left - 8) / OUTSIDE));
+  const d = (wantH / CUP_H) * CUP_W;
   const pxPerUnit = d / CUP_W;
   const cupH = CUP_H * pxPerUnit;
   if (narrow) {
@@ -75,9 +77,9 @@ export function chatCupLayout(panel: { left: number; top: number; width: number;
     d,
     cupH,
     pxPerUnit,
-    cx: panel.left + d * (0.5 - OUTSIDE),
-    footY: panel.top + panel.height / 2 + cupH / 2,
-    padLeft: Math.round(d * (1 - OUTSIDE) + 12),
+    cx: panel.left + CX_SHARE * panel.width,
+    footY: panel.top + FOOT_SHARE * panel.height,
+    padLeft: 0,
     padTop: 0,
   };
 }

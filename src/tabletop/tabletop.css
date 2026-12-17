@@ -1,13 +1,47 @@
 /* Desk-wide styles and palette. No pure black or white. */
 .desk {
-  --desk-bg: #141414;
+  --desk-bg: #020407; /* Figma mockup, 8 Dec */
+  --desk-fg: #e9e4d8; /* the desk's own UI text */
   --paper: #e9e4d8;
   --ink: #212121;
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* clip, not just hidden: a hidden box can still be scrolled by focus or scrollIntoView, which slid the whole desk 130px left after a
+     page turn to the Playground (14 Dec). The desk never scrolls; the case reader has its own scroller. */
+  overflow: clip;
   background: var(--desk-bg);
-  color: var(--paper);
+  color: var(--desk-fg);
+  transition: background-color 320ms ease;
+}
+
+/* Light mode (Dvija, 11 Dec): a cream close to white, never pure white. Set on <html> by DeskChrome. */
+:root[data-desk-theme="light"] .desk {
+  --desk-bg: #f8f5ee;
+  --desk-fg: #212121;
+}
+
+/* Behind a selected (waiting) book the desk goes dark like the résumé's backdrop (Dvija, 11 Dec): this covers the flat desk;
+   the cup, coaster and their shadows fade in the scene (deskDark). Over the lean's travel, so no edge shows. */
+.desk-dark {
+  position: absolute;
+  inset: -24px;
+  background: var(--desk-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+.desk-dark[data-on] {
+  opacity: 1;
+}
+/* Closing from the back: the dark goes as the book rolls onto its front. */
+.desk-dark[data-slow] {
+  transition-duration: 700ms;
+}
+
+/* The menu's CV link lifts the résumé as a hover would. */
+.desk[data-hint="resume"] .flat-resume .lift {
+  transform: translateY(-6px);
 }
 
 .desk .flat-resume:focus-visible {

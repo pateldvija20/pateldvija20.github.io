@@ -3,11 +3,14 @@ import { BOOK_POSE, spreadDesk } from "../bookPose.ts";
 import { spreadRect, type Frame } from "../deskSpace.ts";
 import type { DeskAction } from "../deskState.ts";
 import { flipState } from "../flip.ts";
-import { heroContentFor, type HeroContent } from "../scene/caseHeroArt.ts";
+import { PAGE_H_DP, heroContentFor, type HeroContent } from "../scene/caseHeroArt.ts";
 import { rowBySlug } from "../workIndex.ts";
+import { externalCaseOf } from "../caseStudy/externalCases.ts";
 import PhoneSheet from "./PhoneSheet.tsx";
 import { caseExit } from "./caseExit.ts";
 import { useNarrow } from "./useNarrow.ts";
+import SpreadView, { SpreadSheet } from "./spread/SpreadView.tsx";
+import { caseUrl, hasSpread } from "./spread/spreadContent.ts";
 import "./projectSpread.css";
 
 /**
@@ -78,6 +81,15 @@ function useScrollOpen(open: () => void, narrow: boolean) {
   }, [narrow]);
 }
 
+/** The button of a project whose case study is on another site: a plain link, opened in a new tab. */
+function ExternalButton({ title, url, label, sheet }: { title: string; url: string; label: string; sheet?: boolean }) {
+  return (
+    <a className={sheet ? "pj-read pj-read-sheet" : "pj-read"} data-blocks-scene href={url} target="_blank" rel="noreferrer" aria-label={`${label} (opens in a new tab): ${title}`}>
+      {label} <span aria-hidden>{"↗"}</span>
+    </a>
+  );
+}
+
 function ReadButton({ title, onClick }: { title: string; onClick: () => void }) {
   return (
     <button type="button" className="pj-read" data-blocks-scene aria-label={`${LABEL}: ${title}`} onClick={onClick}>
@@ -90,8 +102,10 @@ export default function ProjectSpread({ slug, frame, dispatch }: { slug: string;
   const row = rowBySlug(slug);
   const narrow = useNarrow();
   const content = useContent(slug);
+  const external = externalCaseOf(slug);
   const open = () => dispatch({ type: "openCase", slug });
-  useScrollOpen(open, narrow);
+  // Scrolling down opens the case study only where there is one here.
+  useScrollOpen(external ? () => {} : open, narrow);
   const box = useMemo(() => {
     const d = spreadDesk();
     return { d, r: spreadRect(frame, BOOK_POSE, d.w, d.h) };
@@ -99,10 +113,19 @@ export default function ProjectSpread({ slug, frame, dispatch }: { slug: string;
   if (!row) return null;
   const title = content?.title ?? row.title;
 
+  // The four project spreads (Figma, 10 Dec): one shared right page, each its own left page; the phone gets a sheet of the same.
+  if (hasSpread(slug)) {
+    const url = caseUrl(slug);
+    if (narrow) {
+      return (
+        <PhoneSheet label={title} className="pj-sheet pj-spread" backLabel="Work" onBack={() => dispatch({ type: "openSection", section: "work" })}>
+          <SpreadSheet slug={slug} title={title} caseUrl={url} onOpenCase={open} />
+        </PhoneSheet>
+      );
+    }
+  }
   if (narrow) {
-    const img = content
-      ? ({ "--bg": content.heroBg || "#ECEEF2", aspectRatio: `${1 / content.aspect}` } as CSSProperties)
-      : undefined;
+    const img = content ? ({ "--bg": content.heroBg || "#ECEEF2", aspectRatio: `${1 / content.aspect}` } as CSSProperties) : undefined;
     return (
       <PhoneSheet label={title} className="pj-sheet" backLabel="Work" onBack={() => dispatch({ type: "openSection", section: "work" })}>
         {content ? (
@@ -116,9 +139,13 @@ export default function ProjectSpread({ slug, frame, dispatch }: { slug: string;
         </p>
         <h2 className="pj-title">{title}</h2>
         {content?.lede ? <p className="pj-lede">{content.lede}</p> : null}
-        <button type="button" className="pj-read pj-read-sheet" aria-label={`${LABEL}: ${title}`} onClick={open}>
-          {LABEL} <span aria-hidden>{"↗"}</span>
-        </button>
+        {external ? (
+          <ExternalButton title={title} url={external.url} label={external.label} sheet />
+        ) : (
+          <button type="button" className="pj-read pj-read-sheet" aria-label={`${LABEL}: ${title}`} onClick={open}>
+            {LABEL} <span aria-hidden>{"↗"}</span>
+          </button>
+        )}
       </PhoneSheet>
     );
   }
@@ -141,7 +168,13 @@ export default function ProjectSpread({ slug, frame, dispatch }: { slug: string;
           <p>{row.tag}</p>
           {content?.lede ? <p>{content.lede}</p> : null}
         </div>
-        <ReadButton title={title} onClick={open} />
+        {hasSpread(slug) ? (
+          <SpreadView slug={slug} width={innerStyle.width as number} height={PAGE_H_DP + 2} top={-(PAGE_H_DP - box.d.h) / 2 - 1} title={title} caseUrl={caseUrl(slug)} onOpenCase={open} />
+        ) : external ? (
+          <ExternalButton title={title} url={external.url} label={external.label} />
+        ) : (
+          <ReadButton title={title} onClick={open} />
+        )}
       </div>
     </div>
   );

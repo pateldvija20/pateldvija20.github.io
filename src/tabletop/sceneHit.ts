@@ -4,11 +4,11 @@
  * so the scene's hit state, scene/hit.tsx, has not been raised when the tap lands).
  * Closed-book footprint only: whenever the book is open an HTML view covers it and takes the click.
  */
-import { BOOK_POSE, BOOK_SIZE, CUP_POSE } from "./bookPose.ts";
+import { BOOK_POSE, BOOK_REST_SCALE, BOOK_SIZE, CUP_POSE, LID_R } from "./bookPose.ts";
 import { DP_PER_UNIT } from "./deskSpace.ts";
 
-/** Radius of the cup (sleeve and the lid beside it) in scene units, generous. */
-const CUP_R = 0.27 * CUP_POSE.scale;
+/** Radius of the cup seen from above (it stands straight, so only the lid shows) in scene units, a touch generous for its hover lift. */
+const CUP_R = LID_R * CUP_POSE.scale * 1.1;
 
 export function overScene(x: number, y: number): boolean {
   // The cup
@@ -21,7 +21,7 @@ export function overScene(x: number, y: number): boolean {
   const u = dx * Math.cos(rad) - dy * Math.sin(rad);
   const v = dx * Math.sin(rad) + dy * Math.cos(rad);
 
-  const hw = BOOK_SIZE.w / 2;
-  const hh = BOOK_SIZE.h / 2;
+  const hw = (BOOK_SIZE.w * BOOK_REST_SCALE) / 2;
+  const hh = (BOOK_SIZE.h * BOOK_REST_SCALE) / 2;
   return Math.abs(u) <= hw && Math.abs(v) <= hh;
 }

@@ -31,3 +31,7 @@ _to-delete/
 
 # brainstorm mockups (local only)
 .superpowers/
+
+# Local tuning tools (holo lab for the book foil, Dec 2026)
+tools/holo-lab/
+tools/swirl-lab/

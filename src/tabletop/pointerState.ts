@@ -29,3 +29,40 @@ export function trackPointer(): () => void {
     document.documentElement.removeEventListener("pointerleave", leave);
   };
 }
+
+/**
+ * What moves the cover foil's rainbow on a phone (Dvija, 11 Dec), -1..1 like `pointer`: the phone's tilt where the browser gives it
+ * without asking (Android), else a finger moving on the screen. `amount()` fades out a moment after the last input.
+ */
+export const holoInput = {
+  x: 0,
+  y: 0,
+  last: -1e9,
+  amount(): number {
+    const age = performance.now() - this.last;
+    return age < 600 ? 0.85 : Math.max(0, 0.85 * (1 - (age - 600) / 900));
+  },
+};
+
+/** Starts listening for tilt and touch; returns the stop function. */
+export function trackHolo(): () => void {
+  const onTilt = (e: DeviceOrientationEvent) => {
+    if (e.gamma == null || e.beta == null) return;
+    holoInput.x = Math.max(-1, Math.min(1, e.gamma / 30));
+    holoInput.y = Math.max(-1, Math.min(1, (e.beta - 40) / 30));
+    holoInput.last = performance.now();
+  };
+  const onTouch = (e: PointerEvent) => {
+    if (e.pointerType !== "touch") return;
+    Object.assign(holoInput, pointerUnit(e.clientX, e.clientY, window.innerWidth, window.innerHeight));
+    holoInput.last = performance.now();
+  };
+  window.addEventListener("deviceorientation", onTilt);
+  window.addEventListener("pointermove", onTouch, { passive: true });
+  window.addEventListener("pointerdown", onTouch, { passive: true });
+  return () => {
+    window.removeEventListener("deviceorientation", onTilt);
+    window.removeEventListener("pointermove", onTouch);
+    window.removeEventListener("pointerdown", onTouch);
+  };
+}

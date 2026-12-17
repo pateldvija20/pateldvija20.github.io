@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CaseStudy } from "../caseStudy/CaseStudy";
 import { PROJECTS } from "../caseStudy/projects";
 import { sectionsFor } from "../caseStudy/caseStudySections";
+import { caseTheme } from "../caseStudy/caseTheme";
 import { rowBySlug } from "../workIndex.ts";
 import { heroRect, keepRect } from "../scene/liftState.ts";
 import type { ViewProps } from "../views.ts";
@@ -111,6 +112,7 @@ export default function CaseReader({ view, dispatch }: ViewProps) {
     <div
       ref={wrap}
       className={leaving ? "tt-case tt-case-out" : "tt-case"}
+      style={caseTheme(slug)}
       role="main"
       data-blocks-scene
       onClickCapture={(e) => {

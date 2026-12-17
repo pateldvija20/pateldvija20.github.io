@@ -67,7 +67,7 @@ export const SHADOW_THROW = { dx: 18, dy: 46 };
  * the flat layer, and the cup its own floor shadow in its model, so only the book keeps one here. It is part of the rest state, so a load
  * with no opening (reload, deep link) starts with it and the end of the opening matches that exactly.
  */
-export const REST_SHADOW = { resume: 0, book: 0.2, cup: 0 } as const;
+export const REST_SHADOW = { resume: 0, book: 0.11, cup: 0 } as const;
 
 export type MatsState = { alpha: number; dx: number; dy: number; rot: number };
 

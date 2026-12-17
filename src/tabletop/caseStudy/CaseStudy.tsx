@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LoopMedia } from "./LoopMedia";
 import { cardImage, type Project } from "./projects";
-import { COLOR } from "./tokens";
+import { COLOR, OVERLINE_HEAD } from "./tokens";
 
 const COPYRIGHT = `© ${new Date().getFullYear()} Dvija Patel. All Rights Reserved.`;
 
@@ -95,9 +95,9 @@ export const TITLE_TRACK = 0.8865;
  * rail uses it too rather than its own number.
  */
 export const PICKER_H = 48;
-/** The bar's title starts clear of the back control, which now fills the bar's
- *  full height (a PICKER_H square) rather than a 36px corner tab. */
-const PICKER_INSET = PICKER_H + 12;
+// The bar sits at the very top (above the book), where the reader's "← Back" (about 85px wide) floats over its left end: the section name
+// starts clear of it.
+const PICKER_INSET = 104;
 
 export type CaseStudySection = {
   /** Rail label, and the scroll target's id. */
@@ -136,6 +136,8 @@ export function CaseStudy({
   const ink = "var(--cs-ink, #18191a)";
   const muted = "var(--cs-muted, #626262)";
   const divider = "var(--cs-divider, #e3e5e8)";
+  // The project's accent (caseTheme.ts): the section in view, section labels.
+  const accent = "var(--cs-accent, var(--cs-ink, #18191a))";
 
   // Scroll-spy: whichever section the reader is in lights up on the rail.
   // A rail click pins its section for the duration of the smooth scroll —
@@ -316,7 +318,7 @@ export function CaseStudy({
             className="w-fit whitespace-nowrap font-sans transition-colors duration-200"
             style={{
               // The section in view is bold ink; the rest the quiet grey.
-              color: active === s.id ? ink : muted,
+              color: active === s.id ? accent : muted,
               fontWeight: active === s.id ? 700 : 400,
               fontSize: NAV_FONT,
               lineHeight: `${NAV_LINE}px`,
@@ -340,50 +342,13 @@ export function CaseStudy({
           containerType: "inline-size",
         }}
       >
-        {/* Full-width art above the header, per the Figma layout, and the
-            rail's Intro scroll target. */}
-        <div
-          id={`${project.slug}-intro`}
-          data-ui="Hero" data-src="src/pieces/CaseStudy.tsx › CaseStudy"
-          style={{
-            height: heroH,
-            overflow: "hidden",
-            background: project.heroBg,
-            ...(project.heroMax ? { display: "flex", justifyContent: "center" } : null),
-          }}
-        >
-          {project.heroLoop ? (
-            <project.heroLoop />
-          ) : (
-          <>
-          {/* A capped hero keeps the art's own proportions, centred on the
-              backdrop, rather than cropping it taller. */}
-          <div
-            className="h-full"
-            style={project.heroMax ? { aspectRatio: 1 / (cropAspect || heroAspect || 0.65), maxWidth: "100%" } : { width: "100%" }}
-          >
-          <LoopMedia
-            still={heroSrc}
-            video={project.heroVideo}
-            onAspect={setHeroAspect}
-            // Clipped to the art's product window, so the project's backdrop
-            // colour shows around it and the art itself is left untouched.
-            className="block h-full w-full"
-            style={project.heroClip ? { clipPath: project.heroClip } : undefined}
-          />
-          </div>
-          </>
-          )}
-        </div>
-
         {/*
           The section rail, for widths that have no room for a column beside
           the body.
 
-          Sticky and placed *after* the hero rather than pinned to the top of
-          the card: it should ride up with the art and only take the top edge
-          once the reader is actually in the body — the same moment the rail
-          becomes useful on desktop.
+          Placed *above* the hero (the 3D book's slot) and sticky to the top
+          edge from the start, so on a narrow screen the sections are always
+          one tap away, never under the book (Dvija, 10 Dec).
 
           A native <select> rather than a custom menu. A case study runs nine
           sections and ~9,000px, so this is a real navigation control, and on
@@ -408,7 +373,7 @@ export function CaseStudy({
             type="button"
             data-ui="Dropdown menu" data-src="src/pieces/CaseStudy.tsx › CaseStudy"
             className="flex h-full w-full cursor-pointer items-center justify-between bg-transparent pr-4 text-left font-sans font-bold outline-none"
-            style={{ color: ink, fontSize: NAV_FONT, paddingLeft: PICKER_INSET }}
+            style={{ color: "var(--color-text-secondary)", fontSize: NAV_FONT, paddingLeft: PICKER_INSET }} /* grey, not the accent (Dvija, 14 Dec) */
             aria-haspopup="listbox"
             aria-expanded={pickerOpen}
             aria-label={`${project.name} sections`}
@@ -450,7 +415,7 @@ export function CaseStudy({
                     type="button"
                     className="w-full cursor-pointer bg-transparent text-left font-sans"
                     style={{
-                      color: s.id === pickerValue ? ink : muted,
+                      color: s.id === pickerValue ? accent : muted,
                       fontWeight: s.id === pickerValue ? 700 : 400,
                       fontSize: NAV_FONT,
                       lineHeight: `${NAV_LINE}px`,
@@ -469,6 +434,42 @@ export function CaseStudy({
             </ul>
           ) : null}
         </div>
+        {/* Full-width art above the header, per the Figma layout, and the
+            rail's Intro scroll target. */}
+        <div
+          id={`${project.slug}-intro`}
+          data-ui="Hero" data-src="src/pieces/CaseStudy.tsx › CaseStudy"
+          style={{
+            height: heroH,
+            overflow: "hidden",
+            background: project.heroBg,
+            ...(project.heroMax ? { display: "flex", justifyContent: "center" } : null),
+          }}
+        >
+          {project.heroLoop ? (
+            <project.heroLoop />
+          ) : (
+          <>
+          {/* A capped hero keeps the art's own proportions, centred on the
+              backdrop, rather than cropping it taller. */}
+          <div
+            className="h-full"
+            style={project.heroMax ? { aspectRatio: 1 / (cropAspect || heroAspect || 0.65), maxWidth: "100%" } : { width: "100%" }}
+          >
+          <LoopMedia
+            still={heroSrc}
+            video={project.heroVideo}
+            onAspect={setHeroAspect}
+            // Clipped to the art's product window, so the project's backdrop
+            // colour shows around it and the art itself is left untouched.
+            className="block h-full w-full"
+            style={project.heroClip ? { clipPath: project.heroClip } : undefined}
+          />
+          </div>
+          </>
+          )}
+        </div>
+
         <div
           data-cs-body
           data-ui="Container" data-src="src/pieces/CaseStudy.tsx › CaseStudy"
@@ -492,10 +493,12 @@ export function CaseStudy({
               style={{
                 color: muted,
                 gap: compact ? 24 : META_GAP,
+                // Label (type/type.css): DM Mono 500, 13, 1.2, +0.04em, upper.
                 fontFamily: "'DM Mono', monospace",
-                fontWeight: compact ? 400 : 500,
-                fontSize: compact ? 14 : META_FONT,
-                letterSpacing: compact ? "0.4px" : undefined,
+                fontWeight: 500,
+                fontSize: "var(--type-label, 13px)",
+                lineHeight: 1.2,
+                letterSpacing: "0.04em",
                 paddingBlock: compact ? 0 : META_PY,
               }}
             >
@@ -512,16 +515,7 @@ export function CaseStudy({
             /* No `capitalize`: the file sets this in sentence case
                 ("…Identity for Hackathons"), and the utility was forcing a
                 capital F onto the preposition. */
-            <h1
-              className="font-['Roboto_Slab'] font-normal"
-              style={{
-                marginTop: RAIL_GAP,
-                fontSize: TITLE_FONT,
-                letterSpacing: TITLE_TRACK,
-                lineHeight: "normal",
-                maxWidth: 934.551,
-              }}
-            >
+            <h1 className="t-h1" style={{ marginTop: RAIL_GAP, maxWidth: 934.551 }}>
               {project.title ?? project.name}
             </h1>
             )}
@@ -541,19 +535,7 @@ export function CaseStudy({
               style={{ scrollMarginTop: PICKER_H, marginBottom: sectionGap }}
             >
               {s.hideTitle ? null : (
-                <h2
-                  className="uppercase"
-                  style={{
-                    fontFamily: "'DM Mono', monospace",
-                    fontWeight: compact ? 400 : 500,
-                    fontSize: compact ? 15 : SECTION_FONT,
-                    lineHeight: compact ? "18.4px" : undefined,
-                    letterSpacing: compact ? "0.4px" : undefined,
-                    color: muted,
-                    paddingBlock: compact ? 0 : META_PY,
-                    marginBottom: compact ? 12 : HEAD_GAP,
-                  }}
-                >
+                <h2 data-ui="Overline" style={{ ...OVERLINE_HEAD, marginBottom: compact ? 12 : HEAD_GAP }}>
                   {s.title}
                 </h2>
               )}

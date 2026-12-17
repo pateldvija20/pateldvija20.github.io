@@ -63,3 +63,7 @@ export function applyClip(root: THREE.Object3D, planes: ClipPlanes | null, inter
 /** The spread (and the chat panel) rectangles the scene shares: written by the book and the chat view, read by the cup. */
 export const spreadClip: ClipPlanes = makeClip();
 clipOff(spreadClip);
+
+/** The chat panel's rectangle, written by the book each frame while the chat is up; the book and the coaster are cut away inside it. */
+export const panelClip: ClipPlanes = makeClip();
+clipOff(panelClip);

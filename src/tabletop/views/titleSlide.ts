@@ -65,20 +65,12 @@ export function footTop(pageH: number, f: number): number {
   return pageH - FOOT_H * f;
 }
 
-/* ---------- The preview box on the left page ---------- */
-
 /**
- * The preview box, in desk px: a landscape frame (PREVIEW_RATIO, Dvija's drawn box was about 1.55:1) inset from the left page's top-left
- * corner by the same margin on both sides, PREVIEW_W of the page's width wide. Its height follows from the ratio (about a quarter of the page).
+ * Where the last row's box ends: OVERLAP under the footer's top rule. The footer strip covers the last row exactly as the next row covers every
+ * other one (anacuna: "MODO ON" is cut by the rule above its footer), so pass this to `rowTop` as `pageH`.
  */
-export const PREVIEW_X = 40;
-export const PREVIEW_Y = 40;
-export const PREVIEW_W = 0.46;
-export const PREVIEW_RATIO = 1.55;
-
-export function previewRect(pageW: number, _pageH?: number): { x: number; y: number; w: number; h: number } {
-  const w = Math.round(PREVIEW_W * pageW);
-  return { x: PREVIEW_X, y: PREVIEW_Y, w, h: Math.round(w / PREVIEW_RATIO) };
+export function rowsEnd(pageH: number, f: number): number {
+  return footTop(pageH, f) + OVERLAP * f;
 }
 
 /* ---------- Long titles slide (anacuna's `mover`) ---------- */

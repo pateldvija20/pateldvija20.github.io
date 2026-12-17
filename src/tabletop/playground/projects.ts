@@ -1,0 +1,186 @@
+import type { ComponentType } from "react";
+import type { LabModule } from "./lab/types.ts";
+
+/**
+ * The Playground's 19 items (Dvija's list, 14 Dec): HackSVIT 2022 and Job Desk are done; the rest are placeholders until their
+ * content arrives. A project's gallery is a column of cards: one image across, two side by side, or the 3D bottle.
+ */
+export type PlayCard =
+  | { kind: "image"; src: string; alt: string; ratio: number }
+  | { kind: "pair"; items: { src: string; alt: string; ratio: number }[] }
+  /** The 3D bottle; with `beside`, it shares its row with that image (two up, as a pair), its stage taking the image's shape. */
+  | { kind: "bottle"; beside?: { src: string; alt: string; ratio: number; zoom?: number; origin?: string } }
+  /** A silent screen recording: plays muted on loop while on screen; `poster` is its first look and the page-turn copy's picture. */
+  | { kind: "video"; src: string; /** A WebM of the same clip, offered first. */ webm?: string; poster: string; label: string; ratio: number }
+  /** An editable component: loaded when its sheet opens, drawn by <Lab> with its controls and copy buttons. */
+  | { kind: "lab"; load: () => Promise<{ default: LabModule }> }
+  /** A small tool (upload, play), loaded when its sheet opens. */
+  | {
+      kind: "tool";
+      load: () => Promise<{ default: ComponentType }>;
+      label: string;
+      /** The card's colour, matched to the component's own background. */
+      bg?: string;
+      /** A small looping clip of the piece in use, shown at the card's top right above the live component. */
+      pip?: { src: string; webm?: string; poster: string; label: string };
+    }
+  /** A column of stills, each optionally with a short demo video. */
+  | { kind: "stills"; items: { src: string; alt: string; ratio: number; video?: { mp4: string; webm: string } }[]; caption?: string }
+  | { kind: "placeholder" };
+
+// Three categories (Dvija, 15 Dec): Projects (what was Identity and Product), Tool, and Exploration (what was Component and
+// Exploration). No tooltip lines: the name says it.
+export type PlayTag = "Projects" | "Tool" | "Exploration";
+
+/** Each category's colour: the stickers on the spread and the pill on a project's sheet (Dvija, 15 Dec). */
+export const TAG_COLORS: Record<PlayTag, { bg: string; ink: string }> = {
+  Projects: { bg: "#3d8bff", ink: "#f4f8ff" },
+  Tool: { bg: "#ffd23f", ink: "#2b2205" },
+  Exploration: { bg: "#ff5fa2", ink: "#2b0716" },
+};
+
+/**
+ * The chips over the Playground's grid (Dvija, 16 Dec; Figma 291:47997): All, then these. A project can sit under more than one.
+ * Tools (the toggle's other side) shows the Tool-tagged projects with no chips.
+ */
+export type PlayChip = "UI" | "Brand" | "3D" | "Icon" | "Motion";
+export const PLAY_CHIPS: PlayChip[] = ["UI", "Brand", "3D", "Icon", "Motion"];
+
+/** Which side of the grid's toggle a project is on: Tools for the Tool tag, Exploration for everything else (Dvija, 16 Dec). */
+export const playSide = (p: { tag: PlayTag }): "Exploration" | "Tools" => (p.tag === "Tool" ? "Tools" : "Exploration");
+
+export type PlayProject = {
+  slug: string;
+  title: string;
+  /** The grid's chips this project shows under (none for a tool). */
+  chips: PlayChip[];
+  date: string;
+  tag: PlayTag;
+  body: string;
+  cards: PlayCard[];
+  /** The project's picture on the Playground spread, cropped to fill (`pos` as CSS object-position). None: a "coming soon" panel. */
+  cover?: { src: string; pos?: string; /** "contain": the picture is shown whole on its own margin colour, never cropped. */ fit?: "contain" };
+  /** A composed thumbnail for the current slide in place of `cover`, by name (the view maps it to its component, so this file stays loadable by the tests). */
+  thumb?: "hacksvit";
+  placeholder?: boolean;
+  /** Copy rows on the sheet's panel: each string is loaded on its first click. */
+  copy?: { code?: () => Promise<string>; prompt?: () => Promise<string> };
+};
+
+const HS = "/assets/playground/hacksvit";
+
+const HACKSVIT: PlayProject = {
+  slug: "hacksvit-2022",
+  title: "HackSVIT 2022",
+  tag: "Projects",
+  chips: ["Brand"],
+  date: "Sep ‘21—Apr ‘22",
+  cover: { src: `${HS}/hero.png` },
+  thumb: "hacksvit",
+  body: "HACKSVIT 2022 marked the return of in-person hackathons after two years of virtual events. The challenge was to make the event feel more like a welcoming community than a technical competition. I led the visual identity from scratch, creating five mascot characters representing different problem-solving mindsets and extending the identity across event branding, promotional collateral, and a mobile-first website. The result was a cohesive, approachable experience that made the event more memorable and simplified registration and Discord onboarding for participants.",
+  cards: [
+    // The poster wall first, then the bottle, then the posters (Dvija, 13 Dec).
+    { kind: "image", src: `${HS}/wall.jpg`, alt: "Three HackSVIT posters on a slatted wall: a seminar, the main event and a workshop", ratio: 1548 / 819 },
+    // The tote beside the bottle, in one row (Dvija, 13 Dec).
+    {
+      kind: "bottle",
+      beside: { src: `${HS}/tote.jpg`, alt: "A black HackSVIT tote bag hanging on a peg: Hack the Future, with the mascots among line-drawn shapes", ratio: 1088 / 1400, zoom: 1.4, origin: "50% 55%" },
+    },
+    {
+      kind: "pair",
+      items: [
+        { src: `${HS}/poster-white.png`, alt: "HackSVIT poster: Hack the Future, Code the Change, with the mascots", ratio: 600 / 798 },
+        { src: `${HS}/poster-blue.png`, alt: "HackSVIT poster on blue: a grid of cards with the mascots and the logo", ratio: 600 / 797 },
+      ],
+    },
+  ],
+};
+
+const JD = "/assets/playground/job-desk";
+
+/** Moves to a later spread; kept here for reuse. */
+export const JOB_DESK: PlayProject = {
+  slug: "job-desk",
+  title: "Job Desk",
+  tag: "Projects",
+  chips: ["UI"],
+  date: "Nov ‘26—Dec ‘26",
+  cover: { src: `${JD}/poster.jpg` },
+  body: "Job Desk automates the job hunt end to end. It searches postings across portals like Workday, Greenhouse, LinkedIn and Handshake with AND/OR filters for level, role, location, salary and date, applies with tailored materials, and drafts outreach for email, LinkedIn and Handshake. An Auto mode runs the search and applications on a set count; a Manual mode leaves the search to me, with a log of every application.",
+  cards: [{ kind: "video", src: `${JD}/walkthrough.mp4`, poster: `${JD}/poster.jpg`, label: "A walkthrough of Job Desk, the AI job search desk", ratio: 1920 / 1080 }],
+};
+
+const FT = "/assets/playground/footer";
+
+const FOOTER: PlayProject = {
+  slug: "footer",
+  title: "Contact footer",
+  tag: "Exploration",
+  chips: ["UI"],
+  date: "Dec ‘26",
+  cover: { src: `${FT}/loop.mp4`, fit: "contain" },
+  body: "A footer seen from above the desk: a live clock, a swivelling chair and a notepad that folds out to send a note.",
+  cards: [
+    {
+      kind: "tool",
+      load: () => import("./items/footer/Component.tsx"),
+      label: "The contact footer, live: hover the links, brush the chair, click a paper ball to write a note",
+      bg: "#fdfeff",
+      pip: {
+        src: `${FT}/loop.mp4`,
+        webm: `${FT}/loop.webm`,
+        poster: `${FT}/poster.jpg`,
+        label: "The contact footer in use: hovering links, the clock ticking, the chair swivelling and a note sent into the bin",
+      },
+    },
+  ],
+
+  copy: {
+    code: () => import("./items/footer/code.ts").then((m) => m.footerCode()),
+    prompt: () => import("./items/footer/prompt.ts").then((m) => m.FOOTER_PROMPT),
+  },
+};
+
+const soon = (slug: string, title: string, tag: PlayTag, chips: PlayChip[]): PlayProject => ({
+  slug,
+  title,
+  tag,
+  chips,
+  date: "Coming soon",
+  body: "This piece is on its way.",
+  cards: [{ kind: "placeholder" }],
+  placeholder: true,
+});
+
+export const PLAY_PROJECTS: PlayProject[] = [
+  HACKSVIT,
+  FOOTER,
+  // Chips from Dvija's list (16 Dec); the Puzzle tool was dropped.
+  soon("holo-card", "Holo card", "Exploration", ["UI"]),
+  soon("folder", "Folder", "Exploration", ["UI"]),
+  soon("lamp-swing", "Lamp & swing", "Exploration", ["3D"]),
+  soon("letter", "Letter", "Exploration", ["UI"]),
+  soon("stamp", "Stamp tool", "Tool", []),
+  soon("stickers", "Stickers", "Exploration", ["Icon"]),
+  soon("icons", "Icons", "Exploration", ["Motion", "Icon"]),
+  soon("onboarding", "Onboarding", "Exploration", ["Motion"]),
+  soon("nouri", "Nouri + meal planner", "Projects", ["UI"]),
+  soon("aletheia", "Aletheia", "Projects", ["UI"]),
+  soon("knora", "Knora", "Projects", ["UI"]),
+  // Moved from the Work index (Dvija, 16 Dec).
+  soon("errands", "Errands", "Projects", ["UI"]),
+  soon("flow", "Flow", "Projects", ["UI"]),
+];
+
+/** The stickers on HackSVIT's bottle, spread evenly round it. */
+export const BOTTLE_STICKERS = [
+  { url: `${HS}/stickers/feedback.png`, w: 242, h: 210 },
+  { url: `${HS}/stickers/coins.png`, w: 257, h: 130 },
+  { url: `${HS}/stickers/great-idea.png`, w: 178, h: 217 },
+  { url: `${HS}/stickers/turtle.png`, w: 288, h: 194 },
+  { url: `${HS}/stickers/lol.png`, w: 169, h: 136 },
+];
+export const BOTTLE_URL = `${HS}/bottle.glb`;
+/** A still of the bottle (transparent, the stage's 1548 × 809), for the page textures a turn carries, where the 3D canvas is not drawn. */
+export const BOTTLE_STILL = `${HS}/bottle-still.png`;
+

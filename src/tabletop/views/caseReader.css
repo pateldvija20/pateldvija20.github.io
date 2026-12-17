@@ -67,6 +67,14 @@
   }
 }
 
+/* Between phone and desktop the section bar (48 px) runs along the top edge, above the book: Back sits centred in it, left of the
+   section name, rather than hanging below it. */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .tt-case-back {
+    top: 6px;
+  }
+}
+
 /* Phone (below 700 px): a comfortable tap target for Back, over the section bar's reserved inset. */
 @media (max-width: 699px) {
   .tt-case-back {
@@ -87,4 +95,16 @@
 .tt-case nav[data-ui="Side navigation"] {
   justify-content: flex-start !important;
   padding-top: 72px !important;
+}
+
+/* The project's accent (caseTheme.ts, Dvija 10 Dec): bold highlights in the text, and links in running text. Inline colours win. */
+.tt-case :is(strong, b) {
+  color: var(--cs-accent);
+}
+.tt-case :is(p, li) a:not(.btn) {
+  color: var(--cs-accent);
+}
+.tt-case .btn-outlined {
+  border-color: var(--cs-accent);
+  color: var(--cs-accent);
 }

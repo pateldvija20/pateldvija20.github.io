@@ -1,7 +1,8 @@
 import { Component, Suspense, lazy, useEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { caseHero } from "./caseHero.ts";
+import { ROLL_MS, SWING_MS, backClose } from "./scene/backClose.ts";
 import { bookAt, nextStopOf, prevStopOf, stopOf } from "./deskState.ts";
-import { useSectionFlip } from "./useSectionFlip.ts";
+import { rowOf, useSectionFlip } from "./useSectionFlip.ts";
 import PageTurn from "./views/PageTurn.tsx";
 import { caseExit } from "./views/caseExit.ts";
 import { useNarrow } from "./views/useNarrow.ts";
@@ -9,13 +10,16 @@ import { readFrame, readPlace, waitPoseFor } from "./bookPose.ts";
 import { deskFrame, toDesk, type Frame } from "./deskSpace.ts";
 import { overWaitingBook } from "./waitHit.ts";
 import { leanOffset, leansIn } from "./lean.ts";
-import { motionAllowed, pointer, trackPointer } from "./pointerState.ts";
+import { motionAllowed, pointer, trackHolo, trackPointer } from "./pointerState.ts";
 import { initialPath, pathToView, reduce, viewToPath, type DeskAction, type DeskView } from "./deskState.ts";
 import { VIEWS, type ViewProps } from "./views.ts";
+import { schedulePreloadSpreads } from "./preloadSpreads.ts";
 import FlatDesk from "./flat/FlatDesk.tsx";
 import Opening from "./opening/Opening.tsx";
 import { openingDue } from "./opening/openingPlan.ts";
 import { markSceneReady, primeOpening, whenSceneReady } from "./opening/openingStore.ts";
+import DeskChrome, { type NavKey } from "./DeskChrome.tsx";
+import EyeCursor from "./EyeCursor.tsx";
 import "./tabletop.css";
 import "./flip.css";
 
@@ -31,6 +35,7 @@ const LAZY: Record<keyof typeof VIEWS, ComponentType<ViewProps>> = {
   work: lazy(VIEWS.work),
   case: lazy(VIEWS.case),
   playground: lazy(VIEWS.playground),
+  writing: lazy(VIEWS.writing),
   about: lazy(VIEWS.about),
   resume: lazy(VIEWS.resume),
   chat: lazy(VIEWS.chat),
@@ -55,9 +60,17 @@ function viewKey(v: DeskView): keyof typeof VIEWS | null {
   }
 }
 
+/** The nav item a desk view belongs to (a case study is under Projects, the old canvas under Play). */
+function navKey(v: DeskView): NavKey | null {
+  const k = viewKey(v);
+  // Writing has no item in the menu: it is reached by turning the page on from Playground (or back from About).
+  return k === "case" ? "work" : k === "writing" ? null : k;
+}
+
 const SECTION_LINKS: { label: string; href: string; action: DeskAction }[] = [
   { label: "Work", href: "/work", action: { type: "openSection", section: "work" } },
   { label: "Playground", href: "/playground", action: { type: "openSection", section: "playground" } },
+  { label: "Writing", href: "/writing", action: { type: "openSection", section: "writing" } },
   { label: "About", href: "/about", action: { type: "openSection", section: "about" } },
   { label: "Résumé", href: "/resume", action: { type: "openResume" } },
   { label: "Contact", href: "/contact", action: { type: "openChat" } },
@@ -104,10 +117,6 @@ class SceneBoundary extends Component<{ dispatch: (a: DeskAction) => void; child
   }
 }
 
-/** Is the window point over the résumé's sheet or flap (the 2D layer's hit shapes, which still answer while a book waits)? */
-function overResume(x: number, y: number): boolean {
-  return document.elementsFromPoint(x, y).some((el) => el.closest('[data-hit="resume"]') !== null);
-}
 
 function useFrame(): { frame: Frame; size: { w: number; h: number } } {
   const [size, setSize] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
@@ -128,7 +137,12 @@ function useLean(ref: React.RefObject<HTMLDivElement | null>, on: boolean) {
   const onRef = useRef(on);
   onRef.current = on;
   useEffect(() => {
-    const stop = trackPointer();
+    const stopPointer = trackPointer();
+    const stopHolo = trackHolo();
+    const stop = () => {
+      stopPointer();
+      stopHolo();
+    };
     let raf = 0;
     let last = performance.now();
     const cur = { x: 0, y: 0 };
@@ -211,6 +225,11 @@ export default function TabletopApp() {
       window.clearTimeout(fallback);
     };
   }, [due]);
+  // Once the desk is showing, load every spread, page-turn texture and Playground picture in the browser's idle time (preloadSpreads.ts).
+  useEffect(() => {
+    if (!revealed) return;
+    return schedulePreloadSpreads();
+  }, [revealed]);
   const viewRef = useRef(view);
   viewRef.current = view;
 
@@ -230,6 +249,9 @@ export default function TabletopApp() {
   const flip = useSectionFlip(view, !narrow && !reducedMotion());
   const busyRef = useRef(false);
   busyRef.current = flip.busy;
+  // The page peel stays mounted through a turn (it hands over to the leaf), so its key only changes between turns.
+  const peelKey = useRef("o");
+  if (!flip.busy) peelKey.current = flip.turned ? "t" : "o";
 
   useEffect(() => {
     // Leaving a case with the browser's Back: the address is already the earlier one, so fade the page out first (as its own Back button does)
@@ -243,10 +265,15 @@ export default function TabletopApp() {
       if (viewRef.current.kind === "case" && caseExit.leave) caseExit.leave({ scroll: false, then: () => dispatch({ type: "set", view: landing.v ?? v }) });
       else dispatch({ type: "set", view: v });
     };
-    const turn = (dir: 1 | -1) => {
+    const turn = (dir: 1 | -1, closeAtEnd = false) => {
       const v = viewRef.current;
       if (v.kind !== "book" || busyRef.current) return false;
-      if (!(dir > 0 ? nextStopOf(stopOf(v)!) : prevStopOf(stopOf(v)!))) return false;
+      if (!(dir > 0 ? nextStopOf(stopOf(v)!) : prevStopOf(stopOf(v)!))) {
+        // Past the last spread (or before the first) the arrow key closes the book, as the Close key there does (Dvija, 15 Dec).
+        if (!closeAtEnd) return false;
+        dispatch({ type: "back" });
+        return true;
+      }
       dispatch({ type: dir > 0 ? "nextSection" : "prevSection" });
       return true;
     };
@@ -258,7 +285,7 @@ export default function TabletopApp() {
         return;
       }
       if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !typingTarget(e.target)) {
-        if (turn(e.key === "ArrowRight" ? 1 : -1)) e.preventDefault();
+        if (turn(e.key === "ArrowRight" ? 1 : -1, true)) e.preventDefault();
       }
     };
     // A horizontal swipe turns the page: left to go on, right to go back.
@@ -297,7 +324,7 @@ export default function TabletopApp() {
     cur = {
       view,
       holdUntil: was.kind === "case" && view.kind === "book" ? performance.now() + HOLD_MS : view.kind === "book" ? trans.holdUntil : 0,
-      ghost: was.kind === "book" && was.section === "work" && !was.slug && view.kind === "case" && !reducedMotion(),
+      ghost: was.kind === "book" && was.section === "work" && view.kind === "case" && !reducedMotion(),
     };
     setTrans(cur);
   }
@@ -311,42 +338,54 @@ export default function TabletopApp() {
   // The case's hero pages on the open book stay until the index is back.
   caseHero.held = held;
 
+  // Closing from the back (scene/backClose): the desk stays dark through the swing, then fades slowly as the book rolls onto its front.
+  const [, bumpDark] = useState(0);
+  const bcAge = backClose.on ? performance.now() - backClose.t0 : Infinity;
+  const backDark = view.kind === "desk" && bcAge < SWING_MS;
+  const backFading = view.kind === "desk" && bcAge < SWING_MS + ROLL_MS;
+  useEffect(() => {
+    if (!backFading) return;
+    const t = window.setTimeout(() => bumpDark((n) => n + 1), (backDark ? SWING_MS : SWING_MS + ROLL_MS) - bcAge + 10);
+    return () => window.clearTimeout(t);
+  }, [backDark, backFading, bcAge]);
   const lean = useRef<HTMLDivElement>(null);
   useLean(lean, leansIn(view.kind));
 
   // While a page is turning, the HTML shows the section the leaf is still carrying (then the new one), not the view's.
-  const shown: DeskView = flip.stop && view.kind === "book" ? bookAt(flip.stop) : view;
-  // The open book's own pages draw the project's hero and text while its spread shows (and swap with the page turn, not before).
-  caseHero.spread = shown.kind === "book" && shown.slug ? shown.slug : "";
+  // The Work spread it shows keeps the open row (on its way in or out), so it never mounts closed and then plays the row open.
+  const shown: DeskView =
+    flip.stop && view.kind === "book" ? (flip.stop.section === "work" && rowOf(view) ? bookAt({ section: "work", slug: rowOf(view) }) : bookAt(flip.stop)) : view;
+  // Projects have no spreads of their own any more (the Work spread opens them in place), so the open book never draws a project's pages.
+  caseHero.spread = "";
   const key = held ? null : viewKey(shown);
   const workKey = key === "work" || cur.ghost;
-  const spreadKey = key === "playground" || key === "about" ? key : null;
+  const spreadKey = key === "playground" || key === "writing" || key === "about" ? key : null;
   const fullKey = key && key !== "work" && !spreadKey ? key : null;
   const Spread = spreadKey ? LAZY[spreadKey] : null;
   const Work = workKey ? LAZY.work : null;
   const Full = fullKey ? LAZY[fullKey] : null;
-  // The spread views lie on the open book, which is READ_SCALE larger than the desk's own scale.
-  const spreadFrame = readFrame(frame);
   // Where a book brought forward waits on this window: the desk's middle, or on a phone the middle of what is visible.
   const place = readPlace(frame, size.w, size.h);
+  // The spread views lie on the open book, READ_SCALE larger than the desk's own scale (smaller on a short window, to clear the nav).
+  const spreadFrame = readFrame(frame, undefined, place.phone ? undefined : place.openScale);
 
   return (
     <div className="desk">
+      <EyeCursor />
       <div ref={lean} className="desk-lean" data-opening-wait={revealed || Full ? undefined : ""}>
         <FlatDesk frame={frame} view={view} dispatch={dispatch} />
+        {/* The dark behind the book stays while it is open too (Dvija, 11 Dec): only the book, not the desk behind it. */}
+        <div className="desk-dark" data-on={view.kind === "focus" || view.kind === "book" || backDark || undefined} data-slow={backDark || backFading || undefined} />
         {view.kind === "focus" ? (
           // A book is waiting: a click on the bare desk puts it back (the book, above, takes its own clicks).
           <div
             className="desk-catch"
-            onPointerMove={(e) => {
-              // The catch lies over the 2D desk, so it shows the pointer over the résumé itself (the book and tabs set theirs from the scene).
-              e.currentTarget.style.cursor = overResume(e.clientX, e.clientY) ? "pointer" : "";
-            }}
             onClick={(e) => {
               // A click on the waiting book or its tabs is the scene's (R3F sees it on the page and opens the book): do nothing here, or the two would cancel out.
               const p = toDesk(frame, e.clientX, e.clientY);
               if (overWaitingBook(p.x, p.y, waitPoseFor(place))) return;
-              dispatch(overResume(e.clientX, e.clientY) ? { type: "openResume" } : { type: "back" });
+              // The desk is dark behind the book, so the résumé is not there to click: anywhere else puts the book back.
+              dispatch({ type: "back" });
             }}
           />
         ) : null}
@@ -369,12 +408,22 @@ export default function TabletopApp() {
             ) : null}
           </div>
         ) : null}
-        {view.kind === "book" && !narrow && !held && !flip.busy ? <PageTurn key={flip.turned ? "t" : "o"} stop={stopOf(view)!} frame={spreadFrame} dispatch={dispatch} instant={flip.turned} /> : null}
+        {view.kind === "book" && !narrow && !held ? <PageTurn key={peelKey.current} stop={stopOf(view)!} frame={spreadFrame} dispatch={dispatch} instant={flip.turned} busy={flip.busy} drag={flip.drag} /> : null}
         {Full ? (
           <Suspense fallback={null}>
             <Full shown dispatch={dispatch} view={view} frame={frame} />
           </Suspense>
         ) : null}
+        {/* Over an open book too (Dvija, 11 Dec): its clock, theme switch and menu stay, with a cross at the top left to close it. Phones have
+            their own sheet with a back button. */}
+        <DeskChrome
+          shown={revealed && (view.kind === "desk" || view.kind === "focus" || (view.kind === "book" && !narrow))}
+          onDesk={revealed && view.kind === "desk"}
+          open={view.kind === "book" ? view.section : null}
+          active={navKey(view)}
+          frame={frame}
+          dispatch={dispatch}
+        />
         {gone ? null : <Opening onReveal={() => setRevealed(true)} onGone={() => setGone(true)} />}
       </div>
     </div>

@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { BOOK_POSE, BOOK_SIZE, CUP_POSE, deskToWorld } from "../bookPose.ts";
+import { BOOK_POSE, BOOK_REST_SCALE, BOOK_SIZE, CUP_POSE, LID_R, deskToWorld } from "../bookPose.ts";
 import { DP_PER_UNIT } from "../deskSpace.ts";
 import { SHADOW_THROW } from "../opening/openingPlan.ts";
 import { opening } from "../opening/openingStore.ts";
-import { bookDim } from "./hit";
+import { bookDim, deskDark } from "./hit";
 import { heroFollow } from "./liftState";
 
 /** What the shadow lies under, at rest on the desk: its size in scene units (the footprint and the room the blur takes), its turn, and its shape. */
 const FOOT = {
-  book: { w: BOOK_SIZE.w, h: BOOK_SIZE.h, margin: 0.2, rot: BOOK_POSE.rotDeg, at: BOOK_POSE, round: 0.05 },
-  cup: { w: 0.42, h: 0.42, margin: 0.2, rot: 0, at: CUP_POSE, round: 0.21 },
+  book: { w: BOOK_SIZE.w * BOOK_REST_SCALE, h: BOOK_SIZE.h * BOOK_REST_SCALE, margin: 0.2, rot: BOOK_POSE.rotDeg, at: BOOK_POSE, round: 0.05 },
+  cup: { w: 2 * LID_R * CUP_POSE.scale, h: 2 * LID_R * CUP_POSE.scale, margin: 0.2, rot: 0, at: CUP_POSE, round: LID_R * CUP_POSE.scale },
 } as const;
 
 /** A soft rounded-rectangle shadow as an alpha mask: dark inside the footprint, fading smoothly to nothing past its edge. */
@@ -81,11 +81,12 @@ export default function LandShadow({ which }: { which: keyof typeof FOOT }) {
       }
       const b = body.current;
       if (b) {
-        const away = Math.hypot(b.position.x - p.x, b.position.z - p.z) / 0.04 + Math.abs(b.scale.x / s.scale - 1) / 0.05;
+        const away = Math.hypot(b.position.x - p.x, b.position.z - p.z) / 0.04 + Math.abs(b.scale.x / s.scale / BOOK_REST_SCALE - 1) / 0.05;
         keep = 1 - THREE.MathUtils.smoothstep(away, 0.5, 3);
       }
       keep *= (1 - heroFollow.mix) * (1 - bookDim.v);
     }
+    if (which === "cup") keep *= 1 - deskDark.v;
     mat.opacity = s.shadowAlpha * keep;
     g.visible = mat.opacity > 0.002;
     if (!g.visible) return;

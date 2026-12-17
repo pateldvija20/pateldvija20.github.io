@@ -1,21 +1,22 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
-import WorkBook, { WORK_SIZE } from "../objects/WorkBook";
+import WorkBook, { COVER_Z, WORK_SIZE, coverTick, coverUv, foilHolo } from "../objects/WorkBook";
 import { BOOK_BOARD, BOOK_POSE, BOOK_SIZE, OPEN_SLIDE, READ_SCALE, deskToWorld, heroPose, mixPose, poseForView, REST_POSE, readPlace, type BookPoseState } from "../bookPose.ts";
 import { readCentre, toDesk, type Frame } from "../deskSpace.ts";
 import { type DeskAction, type DeskView } from "../deskState.ts";
 import { bookTilt } from "../lean.ts";
-import { motionAllowed, pointer } from "../pointerState.ts";
+import { holoInput, motionAllowed, pointer } from "../pointerState.ts";
 import OpenBook from "./OpenBook";
-import { applyClip, clipKeep, clipOff, clipRect, makeClip, spreadClip } from "./clip";
+import { applyClip, clipKeep, clipOff, clipRect, makeClip, panelClip, spreadClip } from "./clip";
 import { caseHero } from "../caseHero.ts";
 import { ART_HOLD_MS, flipState, turnPages } from "../flip.ts";
 import { chatCup } from "./cupState";
-import { SCRIM, bookDim, isBlocked, useHit } from "./hit";
+import { DARK_RATE, bookDim, bookGlow, deskDark, isBlocked, menuHint, useHit } from "./hit";
 import { heroFollow, heroRect, keepRect } from "./liftState.ts";
 import { opening } from "../opening/openingStore.ts";
 import { precompileLanded, setFade } from "./fade";
+import { ROLL_MS, SWING_MS, backClose, inOut3 } from "./backClose.ts";
 
 export { BOOK_POSE };
 
@@ -40,34 +41,15 @@ const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("
 const IDENTITY = new THREE.Matrix4();
 const noRaycast = () => null;
 
-/** The book's outline from above, for the dimming sheet laid over it in the chat. */
-function makeDimGeometry() {
-  const hw = BOOK_SIZE.w / 2;
-  const hh = BOOK_SIZE.h / 2;
-  const r = 0.035;
-  const sh = new THREE.Shape();
-  sh.moveTo(-hw + r, -hh);
-  sh.lineTo(hw - r, -hh);
-  sh.quadraticCurveTo(hw, -hh, hw, -hh + r);
-  sh.lineTo(hw, hh - r);
-  sh.quadraticCurveTo(hw, hh, hw - r, hh);
-  sh.lineTo(-hw + r, hh);
-  sh.quadraticCurveTo(-hw, hh, -hw, hh - r);
-  sh.lineTo(-hw, -hh + r);
-  sh.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
-  return new THREE.ShapeGeometry(sh, 6);
-}
-
-/** The chat's scrim (a dimmed desk, the HTML layer at z 19) lies under the canvas, so its darkness is read off the scrim itself. */
-function scrimOpacity(): number {
-  const el = document.querySelector(".dchat-scrim");
-  return el ? Number.parseFloat(getComputedStyle(el).opacity) || 0 : 0;
-}
 /** The chat panel's own opacity: the book is cut away behind it only once the panel is fully there, so it never shows an invisible rectangle. */
 const PANEL_SOLID = 0.985;
 
 /** At rest on the desk the book tilts toward the pointer by this share of the waiting tilt. */
 const REST_TILT = 1 / 3;
+/** A selected (waiting) book follows the cursor more keenly (Dvija, 11 Dec): it tilts this much more than the plain waiting tilt, measured from
+ *  the book's own middle (not the window's) and FOCUS_GAIN times as fast, so a small move over the book turns it. */
+const FOCUS_TILT = 1.5;
+const FOCUS_GAIN = 3;
 
 export default function DeskBook({ view, dispatch, open, frame }: { view: DeskView; dispatch: (a: DeskAction) => void; open: Live; frame: Frame }) {
   const hit = useHit();
@@ -77,6 +59,7 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
   const closed = useRef<THREE.Group>(null);
   const openNow = useRef(0);
   const hover = useRef(0);
+  const glow = useRef(0);
   const hovered = useRef(false);
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -89,7 +72,7 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
   const placeRef = useRef(place);
   placeRef.current = place;
   // Where the chat panel is, in the scene: the book is not drawn there, so only the cup is seen in front of the panel.
-  const panelMask = useRef(makeClip());
+  const panelMask = useRef(panelClip);
   // Where the case study's scrolling column is: the book is drawn only inside it.
   const keepMask = useRef(makeClip());
   // The pose the book is easing toward (starts at its target, so opening straight on /work shows the open book at once), the case-study follow (0..1) and the tilt.
@@ -102,9 +85,16 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
   const fading = useRef(false);
   const tiltAmt = useRef(0);
   const tilt = useRef({ rx: 0, rz: 0 });
-  const dim = useRef<THREE.Mesh>(null);
-  const dimGeo = useMemo(() => makeDimGeometry(), []);
-  const dimMat = useMemo(() => new THREE.MeshBasicMaterial({ color: SCRIM.color, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 }), []);
+  const focusAt = useMemo(() => new THREE.Vector3(), []);
+  const rayA = useMemo(() => new THREE.Vector3(), []);
+  const rayB = useMemo(() => new THREE.Vector3(), []);
+  // Closing from the back (backClose): the swing about the spine, the roll onto the front about the closed book's middle, and the slide the
+  // book is left off-centre by once it has rolled (eased home with the pose).
+  const swingG = useRef<THREE.Group>(null);
+  const rollG = useRef<THREE.Group>(null);
+  const bcShift = useRef(0);
+  /** The page the open book last showed (a page key, as caseHeroArt draws it), for the cover's swing. */
+  const lastPage = useRef("");
   // If this unmounts while hovered, give the hover back so the canvas cannot stay pointer-events: auto.
   useEffect(
     () => () => {
@@ -113,12 +103,10 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
         hit.leave();
       }
       clipOff(spreadClip);
-      dimGeo.dispose();
-      dimMat.dispose();
       bookDim.v = 0;
       heroFollow.mix = 0;
     },
-    [hit, hovered, dimGeo, dimMat],
+    [hit, hovered],
   );
   const H = WORK_SIZE.height;
   const thick = BOOK_SIZE.depth * BOOK_POSE.thicknessScale;
@@ -127,16 +115,68 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
   useFrame((state, dt) => {
     const v = viewRef.current;
     const quick = reducedMotion();
-    hover.current += ((hovered.current ? 1 : 0) - hover.current) * (1 - Math.exp(-dt * 12));
+    hover.current += ((hovered.current || (menuHint.book && v.kind === "desk") ? 1 : 0) - hover.current) * (1 - Math.exp(-dt * 12));
+    // The shine is the cursor's own light: only while the cursor itself is over the book (not when the menu points at it).
+    glow.current += ((hovered.current ? 1 : 0) - glow.current) * (1 - Math.exp(-dt * 12));
+    bookGlow.hover = glow.current;
+    // The cursor over the book, or on a phone its tilt (or a finger on the screen): the foil's rainbow follows it.
+    // The cursor's spot on the cover: the view ray (straight down) through it, met with the cover's face in the closed book's own space.
+    const hand = holoInput.amount();
+    const cb = closed.current;
+    if (hand > glow.current) foilHolo(hand, 0.5 + holoInput.x * 0.45, 0.5 - holoInput.y * 0.45, 0.35 * holoInput.x + 0.2 * holoInput.y);
+    else if (cb && glow.current > 0.001) {
+      cb.updateWorldMatrix(true, false);
+      const a = rayA.set(pointer.x, -pointer.y, -1).unproject(camera);
+      const b = rayB.copy(a).setY(a.y - 1);
+      cb.worldToLocal(a);
+      cb.worldToLocal(b);
+      const dz = b.z - a.z;
+      const t = Math.abs(dz) > 1e-6 ? (COVER_Z - a.z) / dz : 0;
+      const [u, w] = coverUv(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+      foilHolo(glow.current, u, w, 0.35 * pointer.x + 0.2 * pointer.y);
+    } else foilHolo(0, 0.5, 0.5, 0.35 * pointer.x + 0.2 * pointer.y);
+    // Closing from the back: where it is in its swing (0..1) and roll (0..1); done once both have played.
+    let bcSwing = 0;
+    let bcRoll = 0;
+    if (backClose.on) {
+      const e = performance.now() - backClose.t0;
+      if (v.kind !== "desk" || quick || e > SWING_MS + ROLL_MS) {
+        // Finished (or interrupted by opening again): rolled over, it lies a book's width left of where a front-cover close leaves it.
+        if (v.kind === "desk" && !quick) bcShift.current = -OPEN_SLIDE;
+        backClose.on = false;
+      } else {
+        bcSwing = Math.min(1, e / SWING_MS);
+        bcRoll = inOut3((e - SWING_MS) / ROLL_MS);
+      }
+    }
+    const bc = backClose.on;
+    // The dark holds through the swing and fades as the book rolls over.
+    const darkWant = v.kind === "focus" || v.kind === "book" || (bc && bcRoll <= 0) ? 1 : 0;
+    deskDark.v += (darkWant - deskDark.v) * (quick ? 1 : 1 - Math.exp(-dt * DARK_RATE));
+    if (deskDark.v < 0.002) deskDark.v = 0;
     const g = root.current;
     if (!g) return;
     const o = live(open);
+    bookGlow.open = o;
     openNow.current = o;
-    if (slide.current) slide.current.position.x = OPEN_SLIDE * o;
+    // The slide that centres the open spread: held where it was while closing from the back (the spine stays put as the right half swings over).
+    bcShift.current += (0 - bcShift.current) * (quick ? 1 : 1 - Math.exp(-dt * 7));
+    if (Math.abs(bcShift.current) < 1e-4) bcShift.current = 0;
+    if (slide.current) slide.current.position.x = (bc ? OPEN_SLIDE : OPEN_SLIDE * o) + bcShift.current;
+    // The right half swings about the spine as the cover hinge closes (so the cover, and the left pages, stay where they lie): +pi(1 - o) about
+    // the spine. Then the closed book, back up, rolls a further half turn about its own middle onto its front.
+    // (Its y is the upright book's height, which lies along the desk's -z: hence the sign.)
+    if (swingG.current) swingG.current.rotation.y = bc ? -Math.PI * (1 - o) : 0;
+    if (rollG.current) {
+      rollG.current.rotation.z = bc ? Math.PI * bcRoll : 0;
+      // Lifted a little as it rolls, so its edge never dips into the desk.
+      rollG.current.position.y = bc ? 0.03 * Math.sin(Math.PI * bcRoll) : 0;
+    }
     if (closed.current) closed.current.visible = o <= 0.001;
 
     // Ease the pose toward the view's pose.
-    const tgt = poseForView(v.kind, placeRef.current);
+    // Closing from the back, the book stays up where it was open until it has rolled over; then it goes home.
+    const tgt = poseForView(bc ? "book" : v.kind, placeRef.current);
     const k = quick ? 1 : 1 - Math.exp(-dt * 7);
     const cur = pose.current;
     cur.x += (tgt.x - cur.x) * k;
@@ -160,9 +200,20 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
       caseHero.slug = "";
       caseHero.mix = 0;
     }
-    if (v.kind === "case") caseHero.slug = v.slug;
+    // While the cover swings (closing either way, or opening) the book carries the spread it was or will be open on, printed (the HTML is not
+    // there then): the last page shown, the Work spread with its open row.
+    if (v.kind === "book") {
+      const row = v.section === "work" ? v.slug : v.keepRow;
+      lastPage.current = v.section === "work" && row ? row : "section:" + v.section;
+    }
+    const swingArt = !flipState.on && !isCase && v.kind !== "canvas" && !caseHero.held && follow.current === 0 && (bc ? bcSwing < 1 : o > 0.001 && o < 0.999);
+    if (swingArt && lastPage.current) {
+      caseHero.slug = lastPage.current;
+      caseHero.mix = 1;
+    }
+        if (v.kind === "case") caseHero.slug = v.slug;
     else if (caseHero.spread) caseHero.slug = caseHero.spread;
-    const wantCase = caseHero.slug !== "" && (isCase || holdArt || caseHero.held || caseHero.spread !== "");
+    const wantCase = caseHero.slug !== "" && (isCase || holdArt || caseHero.held || caseHero.spread !== "" || (swingArt && !!lastPage.current));
     // A page turn hides the swap behind the standing leaf, so the pages change quickly then.
     const rate = flipState.on ? 40 : wantCase ? 14 : 9;
     caseHero.mix += ((wantCase ? 1 : 0) - caseHero.mix) * (quick ? 1 : 1 - Math.exp(-dt * rate));
@@ -194,7 +245,8 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
     // How far it has come up toward the camera (0 on the desk, 1 waiting or open): higher, so it is drawn over the cup.
     const phone = placeRef.current.phone;
     lifted.current += ((tgt === REST_POSE ? 0 : 1) - lifted.current) * k;
-    const up = phone ? Math.min(1, lifted.current) : Math.max(0, Math.min(1, (P.scale - 1) / (READ_SCALE - 1)));
+    const top = placeRef.current.openScale - 1
+    const up = phone || top < 0.05 ? Math.min(1, lifted.current) : Math.max(0, Math.min(1, lifted.current * ((P.scale - 1) / top)));
     // The opening sets the book down: held a touch larger above the desk, then landing at its rest pose (the plan's `scale` is exactly 1 once down).
     // It stays invisible, drawn but faded out, until the first few frames have compiled both its opaque and its fading look (so nothing stalls mid-fall).
     const L = opening.state.book;
@@ -215,21 +267,30 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
 
     // It leans toward the pointer about its own middle: fully while it waits, by a third at rest on the desk (so the foil catches the light
     // either way). Not when open, in a case, or under reduced motion and touch.
-    const tiltWant = !motionAllowed() || !L.landed ? 0 : v.kind === "focus" ? 1 : v.kind === "desk" ? REST_TILT : 0;
+    const tiltWant = !motionAllowed() || !L.landed ? 0 : v.kind === "focus" ? FOCUS_TILT : v.kind === "desk" ? REST_TILT : 0;
     tiltAmt.current += (tiltWant - tiltAmt.current) * (1 - Math.exp(-dt * 6));
-    const want = bookTilt(pointer, tiltAmt.current > 0.001);
+    let aim = pointer;
+    if (v.kind === "focus") {
+      // From the book's middle on screen (ndc y is up; the pointer's y is down).
+      const c = focusAt.copy(g.position).project(camera);
+      aim = { x: (pointer.x - c.x) * FOCUS_GAIN, y: (pointer.y + c.y) * FOCUS_GAIN };
+    }
+    const want = bookTilt(aim, tiltAmt.current > 0.001);
     tilt.current.rx += (want.rx * tiltAmt.current - tilt.current.rx) * (1 - Math.exp(-dt * 6));
     tilt.current.rz += (want.rz * tiltAmt.current - tilt.current.rz) * (1 - Math.exp(-dt * 6));
-    if (tiltG.current) tiltG.current.rotation.set(tilt.current.rx, 0, tilt.current.rz);
+    if (tiltG.current) {
+      tiltG.current.rotation.set(tilt.current.rx, 0, tilt.current.rz);
+      // The cover's normal, for the cursor light (DeskLight), which aims its reflection under the cursor however the book tilts.
+      tiltG.current.updateWorldMatrix(true, false);
+      const n = focusAt.set(0, 1, 0).transformDirection(tiltG.current.matrixWorld);
+      bookGlow.nx = n.x;
+      bookGlow.ny = n.y;
+      bookGlow.nz = n.z;
+    }
 
     g.visible = true;
-
-    // In the chat the canvas lies over the scrim, so the book is darkened to the scrim's own darkness, easing with it.
-    const dimWant = v.kind === "chat" ? scrimOpacity() : 0;
-    bookDim.v += (dimWant - bookDim.v) * (quick ? 1 : 1 - Math.exp(-dt * 14));
-    if (bookDim.v < 0.002) bookDim.v = 0;
-    dimMat.opacity = SCRIM.alpha * bookDim.v;
-    if (dim.current) dim.current.visible = bookDim.v > 0;
+    // The closed cover types its role and pops its shapes in once the book has landed (never while open: the cover is not seen).
+    if (L.landed && o <= 0.001) coverTick(state.gl, performance.now(), quick);
 
     // The open book lies over the cup: its footprint (the back board, the spread's pages and the cover swinging over them, in the book's
     // flat frame, slid with the book) is what the cup is not drawn inside. Closed, nothing is clipped. Continuous in `o`, so it never pops.
@@ -242,7 +303,13 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
     if (isCase) {
       // The case page covers the whole window: the cup is not drawn over it.
       clipRect(spreadClip, IDENTITY, wx(-2), wx(size.width + 2), wz(-2), wz(size.height + 2));
-    } else if (o > 0.001 || (phone && up > 0.001)) {
+    } else if (bc) {
+      // The swing and the roll keep to the open spread's footprint.
+      g.updateMatrixWorld();
+      // The left half stays; the right half's far edge comes over from the right (the spine is at 0 here), then the book rolls in place.
+      const reach = Math.max(0, (BOOK_SIZE.w - BOOK_BOARD) * Math.cos(Math.PI * (1 - o))) + BOOK_BOARD;
+      clipRect(spreadClip, g.matrixWorld, -(BOOK_SIZE.w - BOOK_BOARD) - 0.01, bcSwing < 1 ? reach : 0.01, -BOOK_SIZE.h / 2, BOOK_SIZE.h / 2);
+        } else if (o > 0.001 || (phone && up > 0.001)) {
       g.updateMatrixWorld();
       const hinge = OPEN_SLIDE * o - BOOK_SIZE.w / 2 + BOOK_BOARD / 2;
       const x0 = Math.min(OPEN_SLIDE * o - BOOK_SIZE.w / 2, hinge + (BOOK_SIZE.w - BOOK_BOARD) * Math.cos(Math.PI * o));
@@ -281,7 +348,6 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
   return (
     <group ref={root} position={[p0.x, thick / 2, p0.z]}>
       <group ref={tiltG}>
-        <mesh ref={dim} geometry={dimGeo} material={dimMat} rotation-x={-Math.PI / 2} position={[0, thick / 2 + 0.004, 0]} renderOrder={5} visible={false} raycast={noRaycast} />
         <group
           aria-label="Work book"
           onPointerOver={over}
@@ -295,12 +361,26 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
         >
           {/* Upright book -> flat: -90 deg about X puts the cover on +Y and the head toward -Z (screen up); z squeezes the thickness. */}
           <group ref={slide}>
-            <group rotation-x={-Math.PI / 2} scale={[1, 1, BOOK_POSE.thicknessScale]}>
-              <group position-y={-H / 2}>
-                <group ref={closed}>
-                  <WorkBook />
+            {/* Closing from the back: the roll about the closed book's middle (two spine-widths left), then the swing about the spine. */}
+            <group position-x={-2 * OPEN_SLIDE}>
+              <group ref={rollG}>
+                <group position-x={2 * OPEN_SLIDE}>
+                  <group rotation-x={-Math.PI / 2} scale={[1, 1, BOOK_POSE.thicknessScale]}>
+                    <group position-y={-H / 2}>
+                      {/* The swing about the spine, in the upright book's own frame, as the cover's hinge turns (so the two cancel exactly). */}
+                      <group position-x={-OPEN_SLIDE}>
+                        <group ref={swingG}>
+                          <group position-x={OPEN_SLIDE}>
+                            <group ref={closed}>
+                              <WorkBook />
+                            </group>
+                            <OpenBook read={() => live(open)} plain={() => viewRef.current.kind === "case"} />
+                          </group>
+                        </group>
+                      </group>
+                    </group>
+                  </group>
                 </group>
-                <OpenBook read={() => live(open)} plain={() => viewRef.current.kind === "case"} />
               </group>
             </group>
           </group>

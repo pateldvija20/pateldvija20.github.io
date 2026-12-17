@@ -3,10 +3,10 @@ import type { CaseStudySection } from "./CaseStudy";
 import { PERSONAS } from "./personaArt";
 import { Annotated, type Note } from "./Annotated";
 import { RelatedProjects } from "./caseStudyBits";
-import { Band, ClipRow, DIVIDER, Facts, H3, H4, INK, ITEM_LABEL, MD, MUTED, Marked, NO, P, PrototypeLink, SectionHead, SM, STATEMENT, SURFACE, TITLE, WELL, YES, card, ink, ink2 } from "./caseStudyKit";
+import { Band, ClipRow, DIVIDER, Facts, H3, H4, INK, ITEM_LABEL, MD, MUTED, Marked, NO, P, PrototypeLink, OVERLINE_HEAD, SectionHead, SM, STATEMENT, SURFACE, TITLE, WELL, YES, card, ink, ink2 } from "./caseStudyKit";
 
 /**
- * The Greenera case study, on the Bind Desk model.
+ * The Solace case study, on the Bind Desk model.
  *
  * Order: TL;DR, the solution clips, the problem, insights (the personas, the
  * empathy map, competitors, the product page teardown, the purchase journey and
@@ -17,7 +17,7 @@ import { Band, ClipRow, DIVIDER, Facts, H3, H4, INK, ITEM_LABEL, MD, MUTED, Mark
  * The prototype is a separate static build of the v3 Figma screens under
  * `public/greenera/`, linked rather than bundled. The hero and solution clips
  * are recorded from it (`scripts/greenera-video.mjs`). The teardown art is
- * 2x PNG exports from the Greenera Figma file.
+ * 2x PNG exports from the Solace Figma file.
  */
 
 const ART = "/assets/projects/greenera";
@@ -33,28 +33,28 @@ const META: [string, string][] = [
 /**
  * One clip per step, in the order a shopper meets them, recorded from the
  * prototype with `scripts/greenera-video.mjs`: the clip and one paragraph, the
- * part that says what Greenera does highlighted.
+ * part that says what Solace does highlighted.
  */
 const SOLUTION: { clip: string; label: string; text: string }[] = [
   {
     clip: "score",
     label: "Video: the score card expands to three categories, then the breakdown shows two factors marked Not disclosed",
-    text: "Greenera replaces empty sustainability **badges with a clear verdict and Verified Score across Health**, Ecosystem and Supply Chain, with transparent factors and undisclosed data clearly flagged.",
+    text: "Solace replaces empty \u201cclean\u201d **badges with a clear verdict and Solace Score across Health**, Ecosystem and Supply Chain, with transparent factors and undisclosed data clearly flagged.",
   },
   {
     clip: "pick",
-    label: "Video: the better pick on the score card opens Fern's own page, down to its Verified Score",
-    text: "Greenera goes beyond scoring by **recommending higher-scoring alternatives with clear price comparisons**.",
+    label: "Video: the better pick on the score card opens Fern's own page, down to its Solace Score",
+    text: "Solace goes beyond scoring by **recommending higher-scoring alternatives with clear price comparisons**.",
   },
   {
     clip: "ingredients",
     label: "Video: Show All opens the ingredient breakdown, scrolled through all fifteen ingredients",
-    text: "Greenera **ranks all 15 ingredients by concentration, explains each in simple terms, and flags potential concerns** so shoppers can understand exactly what goes into their products.",
+    text: "Solace **ranks all 15 ingredients by concentration, explains each in simple terms, and flags potential concerns** so shoppers can understand exactly what goes into their products.",
   },
   {
     clip: "certification",
     label: "Video: the certification section, with a claim tagged Brand-reported and three certifications",
-    text: "Greenera **distinguishes brand-reported claims from AI-analyzed insights and links certifications to their standards**, helping shoppers know what to trust.",
+    text: "Solace **distinguishes brand-reported claims from AI-analyzed insights and links certifications to their standards**, helping shoppers know what to trust.",
   },
 ];
 
@@ -94,10 +94,10 @@ const TEARDOWN: { img: string; alt: string; title: string; text: string }[] = [
  * the deck.
  */
 const PERSONA_CARDS: { title: string; age: number; face: number; quote: number; tint: string; struggle: string; need: string }[] = [
-  { title: "The conscious consumer", age: 32, face: 0, quote: 1, tint: "#FFE6B8", struggle: "Conflicting claims about real impact.", need: "Reliable facts to compare products." },
-  { title: "The aspiring eco-warrior", age: 24, face: 1, quote: 0, tint: "#FFF4CC", struggle: "A tight budget, few affordable options.", need: "Affordable options that still score well." },
-  { title: "The sustainability beginner", age: 24, face: 2, quote: 1, tint: "#EEDDFF", struggle: "Does not know where to start.", need: "Plain explanations and small steps." },
-  { title: "The sustainability novice", age: 14, face: 3, quote: 1, tint: "#D9F2D3", struggle: "Skeptical of claims she cannot check.", need: "Simple reasons why a choice matters." },
+  { title: "The ingredient reader", age: 32, face: 0, quote: 1, tint: "#FFE6B8", struggle: "Every brand means something different by \u201cclean\u201d.", need: "Checked facts to compare formulas." },
+  { title: "The budget skincare shopper", age: 24, face: 1, quote: 0, tint: "#FFF4CC", struggle: "A tight budget and no room to try and return.", need: "A cheaper product that still scores well." },
+  { title: "The skincare beginner", age: 24, face: 2, quote: 1, tint: "#EEDDFF", struggle: "Does not know where to start with a routine.", need: "Plain explanations of each ingredient." },
+  { title: "The teen starting out", age: 14, face: 3, quote: 1, tint: "#D9F2D3", struggle: "Copies routines without knowing what suits her skin.", need: "Simple reasons why a product suits her or not." },
 ];
 
 /**
@@ -108,37 +108,37 @@ const EMPATHY: { label: string; items: string[] }[] = [
   {
     label: "Says",
     items: [
-      "\u201cI wish someone would just tell me what actually matters.\u201d",
-      "\u201cI make my decision based on the front packaging, price and offers.\u201d",
-      "\u201cReading ingredient lists feels overwhelming.\u201d",
+      "\u201cI wish someone would just tell me which ingredients actually matter.\u201d",
+      "\u201cI pick skincare based on the front packaging, price and offers.\u201d",
+      "\u201cReading the ingredient list on the back of a bottle feels overwhelming.\u201d",
     ],
   },
   {
     label: "Thinks",
     items: [
-      "Which of these claims is actually true?",
-      "The sustainable option probably costs more than I can spend.",
-      "I do not know enough to judge this myself.",
+      "Is \u201cclean\u201d here the same as \u201cclean\u201d anywhere else?",
+      "The gentler option probably costs more than I can spend.",
+      "Will this break me out?",
     ],
   },
   {
     label: "Does",
     items: [
       "Decides on packaging, price and offers when the facts are hard to find.",
-      "Leaves the page to search or ask, then often gives up.",
-      "Looks a product up only when it is expensive.",
+      "Leaves the page to search an ingredient, then often gives up.",
+      "Looks a product up only when it is a pricey serum.",
     ],
   },
   {
     label: "Feels",
-    items: ["Overwhelmed by jargon and long ingredient lists.", "Skeptical of brands and their green badges.", "Willing to change, but unsure where to start."],
+    items: ["Overwhelmed by jargon and long ingredient lists.", "Skeptical of brands and their \u201cclean\u201d badges.", "Willing to change her routine, but unsure where to start."],
   },
 ];
 
 /**
- * What a shopper can reach for in 2025 and 2026 when a product makes a claim, from
- * public reporting checked in October 2026. The marketplace badge is the one the
- * teardown pulls apart, so it stays unnamed, as the teardown does.
+ * What a skincare shopper can reach for in 2025 and 2026 when a product makes a claim.
+ * Yuka and EWG from public reporting checked in October 2026; the retailer labels from
+ * Sephora and Ulta product pages on Mobbin, December 2026, left unnamed as the teardown is.
  */
 const COMPETITORS: { name: string; kind: string; strengths: string[]; weaknesses: string[] }[] = [
   {
@@ -154,14 +154,14 @@ const COMPETITORS: { name: string; kind: string; strengths: string[]; weaknesses
     weaknesses: ["A database to look things up in, not part of the shop.", "Chemists dispute its method, such as low scores where no data exists."],
   },
   {
-    name: "Marketplace badges",
-    kind: "Sustainability badge on the product page",
-    strengths: ["Right at the moment of purchase.", "Tied to third-party certifications."],
-    weaknesses: ["A badge, not a score, with nothing to compare.", "A 2025 class action alleged the badges mislead, and many come from the marketplace's own scheme."],
+    name: "Retailer clean labels",
+    kind: "A beauty retailer\u2019s own \u201cclean\u201d or \u201cconscious\u201d badge",
+    strengths: ["Right at the moment of purchase.", "Lets a shopper filter a whole category at once."],
+    weaknesses: ["Each retailer sets its own rules, and the page shows icons, not evidence.", "Retailers reward the label with extra loyalty points, so it also sells."],
   },
 ];
 const COMPETITOR_GAP =
-  "Scanner apps score health but not sourcing; badges show a claim but not its evidence. **Greenera scores health, ecosystem and supply chain together, and marks which claims are verified and which are only reported by the brand.**";
+  "Scanner apps score health but not sourcing; retailer labels show a claim but not its evidence. **Solace scores health, ecosystem and supply chain together, and marks which claims are verified and which are only reported by the brand.**";
 /** Why it matters now: the rule that took effect while this was being designed. */
 const COMPETITOR_CONTEXT =
   "Since 27 September 2026, EU rules ban generic claims such as \u201ceco-friendly\u201d unless the brand can prove them.";
@@ -169,28 +169,28 @@ const COMPETITOR_CONTEXT =
 /** Job stories, one per persona, each led by the interview insight it answers. */
 const JOBS: { who: string; insight: string; evidence: string; story: string }[] = [
   {
-    who: "The conscious consumer",
+    who: "The ingredient reader",
     insight: "Claims are not trusted",
     evidence: "Conflicting and unverified claims leave even the informed shopper unsure which brand to believe.",
-    story: "**When** every product on the shelf claims to be green, **I want** to see which claims are verified, **so I can** buy without second-guessing.",
+    story: "**When** every product on the shelf claims to be clean, **I want** to see which claims are verified, **so I can** buy without second-guessing.",
   },
   {
-    who: "The aspiring eco-warrior",
+    who: "The budget skincare shopper",
     insight: "Price decides by default",
     evidence: "When the facts are hard to find, packaging, price and offers make the choice.",
-    story: "**When** I am shopping on a budget, **I want** a cheaper option that still scores well, **so I can** choose sustainably without overspending.",
+    story: "**When** I am shopping on a budget, **I want** a cheaper cleanser that still scores well, **so I can** look after my skin without overspending.",
   },
   {
-    who: "The sustainability beginner",
+    who: "The skincare beginner",
     insight: "Effort is the barrier, not interest",
-    evidence: "All four want to live more sustainably. None of them will research every product to do it.",
-    story: "**When** I do not understand an ingredient or a claim, **I want** it explained in plain words on the page, **so I can** decide without searching elsewhere.",
+    evidence: "All four want safer products on their skin. None of them will research every product to do it.",
+    story: "**When** I do not understand an ingredient or a claim on a label, **I want** it explained in plain words on the page, **so I can** decide without searching elsewhere.",
   },
   {
-    who: "The sustainability novice",
+    who: "The teen starting out",
     insight: "Knowledge varies, so the answer must too",
     evidence: "The informed want proof; beginners need plain language and one small step at a time.",
-    story: "**When** I am new to all of this, **I want** one clear verdict instead of a wall of facts, **so I can** start making better choices now.",
+    story: "**When** I am new to skincare, **I want** one clear verdict instead of a wall of facts, **so I can** start a routine that suits me.",
   },
 ];
 
@@ -203,7 +203,7 @@ const BREAKDOWNS: { title: string; img: string; alt: string; ratio: number; widt
   {
     title: "Scan card",
     img: "scan.jpg",
-    alt: "The Greenera scan card expanded over the camera: a 60% Verified Score ring, three category tiles, a better pick and the scanned product",
+    alt: "The Solace scan card expanded over the camera: a 60% Solace Score ring, three category tiles, a better pick and the scanned product",
     ratio: 1704 / 786,
     width: 300,
     notes: [
@@ -217,7 +217,7 @@ const BREAKDOWNS: { title: string; img: string; alt: string; ratio: number; widt
   {
     title: "Ingredient breakdown",
     img: "ingredients.png",
-    alt: "The Greenera ingredient breakdown: the bottle drawn as coloured bands beside the ingredient list, with Propylene Glycol open",
+    alt: "The Solace ingredient breakdown: the bottle drawn as coloured bands beside the ingredient list, with Propylene Glycol open",
     ratio: 1704 / 786,
     width: 300,
     notes: [
@@ -232,7 +232,7 @@ const BREAKDOWNS: { title: string; img: string; alt: string; ratio: number; widt
   {
     title: "Score card",
     img: "score.png",
-    alt: "The At a Glance card on Calma's product page: the 60% Verified Score with its verdict, three category tiles, See full breakdown and eight claims",
+    alt: "The At a Glance card on Calma's product page: the 60% Solace Score with its verdict, three category tiles, See full breakdown and eight claims",
     ratio: 960 / 786,
     width: 360,
     notes: [
@@ -278,11 +278,11 @@ type Stage = { stage: string; contacts: string[]; action: string; pain: string; 
 /** The six-stage purchase journey from the Figma journey table, cut to the three main contact points and one short line per cell. */
 const JOURNEY: Stage[] = [
   { stage: "Discovery", contacts: ["Social media", "Ads", "Search"], action: "Deciding what to buy and whom to trust.", pain: "Channel noise buries genuine claims." },
-  { stage: "Browsing", contacts: ["Brand sites", "Marketplaces", "Search results"], action: "Comparing familiar brands.", pain: "Price and discounts outweigh sustainability." },
+  { stage: "Browsing", contacts: ["Brand sites", "Beauty retailers", "Search results"], action: "Comparing familiar brands.", pain: "Price and discounts outweigh what is in the formula." },
   { stage: "Product research", contacts: ["Product pages", "Reviews", "Comparison sites"], action: "Evaluating one product in depth.", pain: "Jargon and unverifiable claims send shoppers elsewhere.", focus: true },
   { stage: "Purchase", contacts: ["Cart", "Checkout", "Payment"], action: "Paying and choosing delivery.", pain: "No sense of the delivery's carbon footprint." },
-  { stage: "Logistics", contacts: ["Tracking", "Courier updates"], action: "Waiting on delivery.", pain: "No guidance on use or disposal." },
-  { stage: "After sale", contacts: ["Returns", "Support", "Review prompts"], action: "Using, reviewing or returning.", pain: "Support never mentions sustainability." },
+  { stage: "Logistics", contacts: ["Tracking", "Courier updates"], action: "Waiting on delivery.", pain: "No guidance on how to patch test or use it." },
+  { stage: "After sale", contacts: ["Returns", "Support", "Review prompts"], action: "Using, reviewing or returning.", pain: "Nobody asks how the skin reacted." },
 ];
 
 /* ------------------------------ parts ------------------------------ */
@@ -493,7 +493,7 @@ function EmpathyMap() {
   );
 }
 
-/** Where Greenera sits, then the three options a shopper has today. */
+/** Where Solace sits, then the three options a shopper has today. */
 function Competitors() {
   return (
     <div data-ui="Competitive analysis" data-src="src/pieces/greenera.tsx › Competitors">
@@ -572,7 +572,7 @@ function Jobs() {
 /**
  * The purchase journey, rebuilt from the Figma table in the page's own surfaces:
  * six stages across, contact points, actions and pain points down, the stage
- * Greenera works in tinted. On a phone each stage is a card, swiped one at a time.
+ * Solace works in tinted. On a phone each stage is a card, swiped one at a time.
  */
 function JourneyMap() {
   const rows: [string, (s: Stage) => ReactNode][] = [
@@ -580,7 +580,7 @@ function JourneyMap() {
     ["User actions", (s) => s.action],
     ["Pain points", (s) => s.pain],
   ];
-  // The stage Greenera works in: one raised grey column. A fill only, since a stroke
+  // The stage Solace works in: one raised grey column. A fill only, since a stroke
   // drawn on every cell doubled up wherever two cells met.
   const hot = (s: Stage) => (s.focus ? { background: SURFACE } : undefined);
   return (
@@ -596,7 +596,7 @@ function JourneyMap() {
               </p>
               {s.focus ? (
                 <p className="m-0 mt-1 uppercase" style={{ ...ITEM_LABEL, color: MUTED }}>
-                  Greenera
+                  Solace
                 </p>
               ) : null}
             </div>
@@ -626,7 +626,7 @@ function JourneyMap() {
             <div key={s.stage} className="h-full rounded-[12px] p-5" style={{ ...card, ...hot(s) }}>
               <p className={`m-0 ${H4}`} style={ink}>
                 {s.stage}
-                {s.focus ? <span className="ml-2 uppercase" style={{ ...ITEM_LABEL, color: MUTED }}>Greenera</span> : null}
+                {s.focus ? <span className="ml-2 uppercase" style={{ ...ITEM_LABEL, color: MUTED }}>Solace</span> : null}
               </p>
               {rows.map(([label, cell]) => (
                 <div key={label} className="mt-3">
@@ -650,7 +650,7 @@ function JourneyMap() {
 
 const INTRO = (
   <div>
-    <h1 className={`max-w-3xl ${TITLE}`}>An app for conscious, informed shopping</h1>
+    <h1 className={`max-w-3xl ${TITLE}`}>Designing Solace for informed skincare shopping</h1>
     <Facts items={META} />
     <div className="mt-8">
       <PrototypeLink href={PROTOTYPE}>Open the prototype</PrototypeLink>
@@ -667,10 +667,10 @@ export const GREENERA_SECTIONS: CaseStudySection[] = [
     children: (
       <Band label="TL;DR">
         <p className={H3} style={ink}>
-          Greenera is a mobile app that scans products, provides a verified sustainability score, and helps consumers distinguish brand claims from independently verified facts.
+          Solace is a mobile app that scans skincare products, scores the formula, and separates the claims it has checked from the ones only the brand reports.
         </p>
         <P className="mt-4">
-          Shoppers want safer, more sustainable products but struggle to separate real impact from marketing claims. With unverified badges and green promises everywhere, making conscious choices becomes a guessing game. Greenera turns confusion into confidence.
+          Skincare pages carry claims such as &ldquo;clean&rdquo;, &ldquo;non-comedogenic&rdquo; and &ldquo;dermatologist-tested&rdquo;, while the ingredient list sits collapsed near the bottom. Retailers run their own &ldquo;clean&rdquo; labels, each with its own rules and no evidence on the page. Shoppers who want safer products end up choosing on packaging, price and offers.
         </P>
       </Band>
     ),
@@ -700,7 +700,7 @@ export const GREENERA_SECTIONS: CaseStudySection[] = [
     children: (
       <Band label="Problem">
         <p className={H3} style={ink2}>
-          <Marked text="Product pages **overwhelm shoppers with sustainability claims** but offer little clarity on **what to trust**. Verifying them takes time and effort, pushing even conscious consumers to rely on **packaging, price and promotions** instead of informed choices." />
+          <Marked text="Skincare product pages **overwhelm shoppers with claims** such as clean, gentle and non-comedogenic, but offer little clarity on **what to trust**. Checking a claim means opening the ingredient list and looking each name up elsewhere, so even careful shoppers rely on **packaging, price and promotions** instead." />
         </p>
       </Band>
     ),
@@ -712,7 +712,7 @@ export const GREENERA_SECTIONS: CaseStudySection[] = [
       <div className="space-y-16">
         <div>
           <div className="mb-8 flex items-end justify-between gap-4">
-            <h3 className={`m-0 ${STATEMENT}`}>Personas</h3>
+            <h3 data-ui="Overline" className="m-0" style={OVERLINE_HEAD}>Personas</h3>
             <p className={`m-0 text-right ${SM}`} style={ink2}>
               11 questions
               <br />4 participants
@@ -735,7 +735,7 @@ export const GREENERA_SECTIONS: CaseStudySection[] = [
         <div>
           <SectionHead title="Journey map" />
           <p className={`mb-8 ${SM}`} style={ink2}>
-            <Marked text="Discovery and browsing raise the trust questions, and **product research is where shoppers try and fail to answer them**. Search sends people to the product page, and checkout only confirms what they already decided, so the product page is where Greenera works." />
+            <Marked text="Discovery and browsing raise the trust questions, and **product research is where shoppers try and fail to answer them**. Search sends people to the product page, and checkout only confirms what they already decided, so the product page is where Solace works." />
           </p>
           <JourneyMap />
         </div>
@@ -762,7 +762,7 @@ export const GREENERA_SECTIONS: CaseStudySection[] = [
   },
   {
     id: "also-checkout",
-    title: "Also checkout",
+    title: "Also check out",
     inRail: false,
     children: <RelatedProjects slugs={["bind-desk", "billy-and-buddy"]} />,
   },

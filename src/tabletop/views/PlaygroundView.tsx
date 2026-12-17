@@ -1,466 +1,594 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react"
-import { PLAYGROUND_PIECES, type Piece } from "../content.ts"
-import { BOOK_POSE, spreadDesk } from "../bookPose.ts"
-import { spreadRect } from "../deskSpace.ts"
-import {
-  PAGE_TILE_H,
-  SCATTER,
-  TITLE,
-  WORLD,
-  canvasLayout,
-  clampPan,
-  panTo,
-  tileSize,
-} from "../playgroundLayout.ts"
-import type { ViewProps } from "../views.ts"
-import PhoneSheet from "./PhoneSheet.tsx"
-import { useNarrow } from "./useNarrow.ts"
-import "./playgroundView.css"
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { BOOK_BOARD, BOOK_POSE, BOOK_SIZE, SPREAD_PAGE, spreadDesk } from "../bookPose.ts";
+import { DP_PER_UNIT, spreadRect } from "../deskSpace.ts";
+import type { ViewProps } from "../views.ts";
+import PhoneSheet from "./PhoneSheet.tsx";
+import { useNarrow } from "./useNarrow.ts";
+import { createPortal } from "react-dom";
+import { TAG_COLORS, type PlayCard, type PlayChip, type PlayProject } from "../playground/projects.ts";
+import { copyText } from "../playground/lab/copy.ts";
+import HacksvitThumb from "../playground/HacksvitThumb.tsx";
+import { PLAY_FIG, PLAY_FONTS, PLAY_GRID, PLAY_HEAD, PLAY_LEFT_SRC, layoutPlayGrid, layoutPlayHead, playFiltered, playRatio as playRatioOf, type PlayFilter } from "./playPage.ts";
+import "./playgroundView.css";
+import SpreadTitle from "./SpreadTitle.tsx";
+
+/** The composed thumbnails, by the name a project gives in `thumb`. */
+const THUMBS = { hacksvit: HacksvitThumb };
 
 /**
- * Playground. {book, playground}: an HTML spread laid over the open book (same placement as WorkSpread), "Playground" in
- * handwritten orange and a few tiles scattered on it. {canvas}: the same box grows (CSS, 600 ms) from the spread's rect to
- * the whole window and becomes a pannable canvas holding every piece. Both views map to this one component, so the box
- * stays mounted and the grow/shrink is a transition on it.
+ * Playground (Dvija, 16 Dec; Figma 291:47997 and 292:48145; layout and colours in playPage.ts): the open book's left page is the purple
+ * gradient with the PLAY GROUND wordmark; the right page has the Exploration / Tools toggle and the chips, and the projects' grid under
+ * them. A card opens its project on its own sheet that slides up over the book (a portal over the whole window): the close cross, the
+ * title and story, Previous and Next down the left, the gallery on the right. Esc or the cross slides it down again.
  */
 
-// The scatter data lives in playgroundLayout.ts (pure, so node can test it); re-exported here as the plan asks.
-export { SCATTER }
+const Bottle = lazy(() => import("../playground/Bottle.tsx"));
 
-const reduced = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches
-const piece = (id: string): Piece | undefined =>
-  PLAYGROUND_PIECES.find((p) => p.id === id)
-const tags = (p: Piece) => p.tags.map((t) => `#${t}`).join(" ")
-const KEY_STEP = 120
-/** On a phone the canvas is drawn smaller so several pieces fit on screen: tiles at 0.55x, the gaps between them at 0.45x (checked: no tile or label clashes). */
-const PHONE_TILE_K = 0.55
-const PHONE_POS_K = 0.45
-
-function useWindowSize() {
-  const [s, setS] = useState(() => ({
-    w: window.innerWidth,
-    h: window.innerHeight,
-  }))
+/**
+ * A silent screen recording: muted, looping, playing only while on screen (and not at all under reduced motion, where it waits on its
+ * poster with controls). A click brings up the browser's controls (scrub, fullscreen).
+ */
+function VideoCard({ card }: { card: Extract<PlayCard, { kind: "video" }> }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [controls, setControls] = useState(false);
   useEffect(() => {
-    const on = () => setS({ w: window.innerWidth, h: window.innerHeight })
-    window.addEventListener("resize", on)
-    return () => window.removeEventListener("resize", on)
-  }, [])
-  return s
+    const v = ref.current;
+    if (!v) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setControls(true);
+      return;
+    }
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.25 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className="pg-card">
+      <video
+        ref={ref}
+        className="pg-video"
+        src={card.webm ? undefined : card.src}
+        poster={card.poster}
+        aria-label={card.label}
+        style={{ aspectRatio: String(card.ratio) }}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        controls={controls}
+        onClick={() => setControls(true)}
+      >
+        {card.webm ? (
+          <>
+            <source src={card.webm} type="video/webm" />
+            <source src={card.src} type="video/mp4" />
+          </>
+        ) : null}
+      </video>
+    </div>
+  );
 }
 
-type Rect = { left: number; top: number; width: number; height: number }
+/** A lab card's module, loaded only when its sheet opens. */
+function LabCard({ card }: { card: Extract<PlayCard, { kind: "lab" }> }) {
+  const Mod = useMemo(
+    () =>
+      lazy(async () => {
+        const [{ default: mod }, { default: Lab }] = await Promise.all([card.load(), import("../playground/lab/Lab.tsx")]);
+        const Loaded = () => <Lab mod={mod} />;
+        return { default: Loaded };
+      }),
+    [card],
+  );
+  return (
+    <div className="pg-card">
+      <Suspense fallback={null}>
+        <Mod />
+      </Suspense>
+    </div>
+  );
+}
 
-export default function PlaygroundView({ dispatch, view, frame }: ViewProps) {
-  const canvas = view.kind === "canvas"
-  const win = useWindowSize()
-  const narrow = useNarrow()
-  const [openId, setOpenId] = useState<string | null>(null)
-  const [from, setFrom] = useState<Rect | null>(null) // where the opened piece grows from
-  const [grown, setGrown] = useState(false)
-  const [ready, setReady] = useState(false) // transitions and the entrance only after the first paint
-  const startedOnCanvas = useRef(canvas)
+function ToolCard({ card }: { card: Extract<PlayCard, { kind: "tool" }> }) {
+  const Tool = useMemo(() => lazy(card.load), [card]);
+  return (
+    <div className="pg-card pg-card-tool" role="group" aria-label={card.label} style={card.bg ? { background: card.bg } : undefined}>
+      {/* The clip of the piece in use, small at the top right (Dvija, 15 Dec); the live piece below it. */}
+      {card.pip ? (
+        <div className="pg-pip">
+          <div className="pg-pip-clip">
+          <video poster={card.pip.poster} aria-label={card.pip.label} autoPlay muted loop playsInline>
+            {card.pip.webm ? <source src={card.pip.webm} type="video/webm" /> : null}
+            <source src={card.pip.src} type="video/mp4" />
+          </video>
+          </div>
+        </div>
+      ) : null}
+      <div className="pg-tool-live">
+        <Suspense fallback={null}>
+          <Tool />
+        </Suspense>
+      </div>
+    </div>
+  );
+}
 
+function StillsCard({ card }: { card: Extract<PlayCard, { kind: "stills" }> }) {
+  return (
+    <>
+      {card.items.map((it) => (
+        <div key={it.src} className="pg-card">
+          {it.video ? (
+            <video className="pg-video" poster={it.src} aria-label={it.alt} style={{ aspectRatio: String(it.ratio) }} muted loop playsInline preload="none" controls>
+              <source src={it.video.webm} type="video/webm" />
+              <source src={it.video.mp4} type="video/mp4" />
+            </video>
+          ) : (
+            <img src={it.src} alt={it.alt} style={{ aspectRatio: String(it.ratio) }} draggable={false} />
+          )}
+        </div>
+      ))}
+      {card.caption ? <p className="pg-caption">{card.caption}</p> : null}
+    </>
+  );
+}
+
+/** One copy row: the word, and a button that copies its string (loaded on the first click). */
+function CopyRow({ word, load, onManual }: { word: "Code" | "Prompt"; load: () => Promise<string>; onManual: (word: string, text: string) => void }) {
+  const text = useRef<string | null>(null);
+  const timer = useRef(0);
+  const [done, setDone] = useState(false);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const lower = word.toLowerCase();
+  const copy = async () => {
+    try {
+      text.current ??= await load();
+    } catch {
+      return;
+    }
+    if ((await copyText(text.current)) === "manual") return onManual(word, text.current);
+    setDone(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setDone(false), 1600);
+  };
+  return (
+    <div className="pg-copy-row">
+      <button type="button" className="pg-copy-btn" onClick={copy} aria-label={`Copy ${lower}`} title={`Copy ${lower}`} data-done={done || undefined}>
+        {done ? (
+          <svg viewBox="0 0 20 20" aria-hidden>
+            <path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 20 20" aria-hidden>
+            <rect x="7" y="7" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M13 5.2A2.2 2.2 0 0 0 10.8 3H5.2A2.2 2.2 0 0 0 3 5.2v5.6A2.2 2.2 0 0 0 5.2 13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        )}
+        <span>{word}</span>
+      </button>
+      <span className="pg-sr" aria-live="polite">
+        {done ? `${word} copied` : ""}
+      </span>
+    </div>
+  );
+}
+
+/** The sheet's Code and Prompt rows; where the clipboard refuses, the text appears to copy by hand. */
+function CopyRows({ copy }: { copy: NonNullable<PlayProject["copy"]> }) {
+  const [manual, setManual] = useState<{ word: string; text: string } | null>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
-    const id = requestAnimationFrame(() =>
-      requestAnimationFrame(() => setReady(true)),
-    )
-    return () => cancelAnimationFrame(id)
-  }, [])
+    if (!manual) return;
+    area.current?.focus({ preventScroll: true });
+    area.current?.select();
+  }, [manual]);
+  const close = () => setManual(null);
+  return (
+    <div className="pg-copies">
+      {copy.code ? <CopyRow word="Code" load={copy.code} onManual={(word, text) => setManual({ word, text })} /> : null}
+      {copy.prompt ? <CopyRow word="Prompt" load={copy.prompt} onManual={(word, text) => setManual({ word, text })} /> : null}
+      {manual ? (
+        <div className="pg-copy-manual" role="group" aria-label={`Copy the ${manual.word.toLowerCase()} by hand`}>
+          <textarea
+            ref={area}
+            className="pg-copy-text"
+            readOnly
+            value={manual.text}
+            aria-label={manual.word}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.stopPropagation();
+                e.nativeEvent.stopImmediatePropagation();
+                close();
+              }
+            }}
+          />
+          <div className="pg-copy-foot">
+            <span>Press ⌘C to copy</span>
+            <button type="button" className="pg-copy-close" onClick={close}>
+              Close
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Card({ card }: { card: PlayCard }) {
+  switch (card.kind) {
+    case "lab":
+      return <LabCard card={card} />;
+    case "tool":
+      return <ToolCard card={card} />;
+    case "stills":
+      return <StillsCard card={card} />;
+    case "image":
+      return (
+        <div className="pg-card">
+          <img src={card.src} alt={card.alt} style={{ aspectRatio: String(card.ratio) }} draggable={false} />
+        </div>
+      );
+    case "pair":
+      return (
+        <div className="pg-pair">
+          {card.items.map((it) => (
+            <div key={it.src} className="pg-card pg-card-half">
+              <img src={it.src} alt={it.alt} style={{ aspectRatio: String(it.ratio) }} draggable={false} />
+            </div>
+          ))}
+        </div>
+      );
+    case "bottle": {
+      const stage = (
+        <div className="pg-stage" style={card.beside ? { aspectRatio: String(card.beside.ratio) } : undefined}>
+          <Suspense fallback={null}>
+            <Bottle />
+          </Suspense>
+        </div>
+      );
+      if (!card.beside) return <div className="pg-card">{stage}</div>;
+      return (
+        <div className="pg-pair">
+          <div className="pg-card pg-card-half pg-card-bottle">{stage}</div>
+          <div className="pg-card pg-card-half">
+            <div className="pg-zoom">
+              <img
+                src={card.beside.src}
+                alt={card.beside.alt}
+                style={{ aspectRatio: String(card.beside.ratio), transform: card.beside.zoom ? `scale(${card.beside.zoom})` : undefined, transformOrigin: card.beside.origin }}
+                draggable={false}
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+    case "video":
+      return <VideoCard card={card} />;
+    case "placeholder":
+      return (
+        <div className="pg-card">
+          <div className="pg-soon">Coming soon</div>
+        </div>
+      );
+  }
+}
+
+const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const VIDEO = /\.(mp4|webm)$/i;
+
+/** A card's picture: its composed thumbnail, else its cover (a clip plays muted on loop, not under reduced motion), else "coming soon". */
+function Pic({ p }: { p: PlayProject }) {
+  if (p.thumb) {
+    const T = THUMBS[p.thumb];
+    return <T active />;
+  }
+  if (p.cover && VIDEO.test(p.cover.src))
+    return <video src={p.cover.src} poster={p.cover.src.replace(/loop\.(mp4|webm)$/, "poster.jpg")} autoPlay={!reduced()} muted playsInline loop />;
+  if (p.cover) return <img src={p.cover.src} alt="" style={{ objectPosition: p.cover.pos }} draggable={false} />;
+  return <span className="pgx-soon">Coming soon</span>;
+}
+
+/** The project, on its own sheet: Back at the top, the title and story, Previous and Next at the foot; the gallery beside. */
+function Detail({ p, onBack, onStep }: { p: PlayProject; onBack: () => void; onStep: (d: 1 | -1) => void }) {
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
+  // A new project starts at the top of its gallery.
+  useEffect(() => {
+    galleryRef.current?.scrollTo({ top: 0 });
+  }, [p.slug]);
+  useEffect(() => {
+    backRef.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <div className="pg-detail">
+      <aside className="pg-panel">
+        {/* Figma 138:28811: a close cross at the top, the project in the middle, Previous and Next at the foot. */}
+        <button ref={backRef} type="button" className="pg-close" onClick={onBack} aria-label="Back to the Playground" title="Back">
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+        <div className="pg-panel-in" key={p.slug}>
+          <p className="pg-tag pg-tag-sheet" style={{ background: TAG_COLORS[p.tag].bg, color: TAG_COLORS[p.tag].ink }}>
+            {p.tag}
+          </p>
+          {/* Plain DM Sans, without the Aleo vowels (Dvija, 15 Dec). */}
+          <h3 className="pg-name">{p.title}</h3>
+          <div className="pg-story">
+            <p className="pg-body">{p.body}</p>
+            {p.copy ? <CopyRows copy={p.copy} /> : null}
+          </div>
+        </div>
+        <nav className="pg-steps" aria-label="Playground projects">
+          <button type="button" className="pg-link" onClick={() => onStep(-1)}>
+            ← Previous
+          </button>
+          <button type="button" className="pg-link" onClick={() => onStep(1)}>
+            Next →
+          </button>
+        </nav>
+      </aside>
+      <div ref={galleryRef} className="pg-gallery" key={p.slug} tabIndex={0} aria-label={`${p.title}: images`}>
+        {p.cards.map((c, i) => (
+          <Card key={i} card={c} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** How long the sheet takes to slide up or down (playgroundView.css, pg-up / pg-down). */
+const SLIDE_MS = 520;
+
+/** The page's bleed past the printed page, as the About and Writing books. */
+const BLEED_X = (BOOK_SIZE.w - BOOK_BOARD / 2 - SPREAD_PAGE.w) * DP_PER_UNIT;
+const BLEED_Y = ((1.136 - SPREAD_PAGE.h) / 2) * DP_PER_UNIT;
+
+let measure: CanvasRenderingContext2D | null = null;
+const ctx = () => (measure ??= document.createElement("canvas").getContext("2d"));
+
+/** One page: the Figma frame, scaled to cover the page (and its bleed) and centred, the overflow cropped. */
+function Page({ side, w, h, children }: { side: "left" | "right"; w: number; h: number; children: ReactNode }) {
+  const bw = w + BLEED_X;
+  const bh = h + 2 * BLEED_Y;
+  const k = Math.max(bw / PLAY_FIG.w, bh / PLAY_FIG.h);
+  const page: CSSProperties = { top: -BLEED_Y, width: bw, height: bh, ...(side === "left" ? { left: -BLEED_X } : null) };
+  const fig: CSSProperties = {
+    width: PLAY_FIG.w,
+    height: PLAY_FIG.h,
+    // The right page hangs from the page's top, so the header keeps its 32 px (Dvija, 16 Dec); the crop falls at the foot.
+    transform: `translate(${(bw - PLAY_FIG.w * k) / 2}px, ${side === "right" ? 0 : (bh - PLAY_FIG.h * k) / 2}px) scale(${k})`,
+  };
+  return (
+    <div className={`pgx-page pgx-${side}`} style={page}>
+      <div className="pgx-fig" style={fig}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Re-renders once the right page's fonts have loaded, so the titles wrap as the page-turn copy wraps them. */
+function useFontsTick() {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void Promise.all(PLAY_FONTS.map((f) => document.fonts?.load(f))).then(() => live && setTick((n) => n + 1));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return tick;
+}
+
+/** The toggle (Exploration / Tools) and, on Exploration, the chips. */
+function Head({ filter, onChange }: { filter: PlayFilter; onChange: (f: PlayFilter) => void }) {
+  const tick = useFontsTick();
+  const head = useMemo(() => {
+    void tick;
+    const g = ctx();
+    return g ? layoutPlayHead(g, filter) : null;
+  }, [filter, tick]);
+  return (
+    <div className="pgx-head" style={{ padding: PLAY_HEAD.pad }}>
+      <div className="pgx-toggle" role="group" aria-label="Show">
+        {(["Exploration", "Tools"] as const).map((side) => (
+          <button key={side} type="button" className="pgx-tab" aria-pressed={filter.side === side} onClick={() => onChange({ side, chip: null })}>
+            {side}
+          </button>
+        ))}
+      </div>
+      {filter.side === "Exploration" && head ? (
+        <div className="pgx-chips" role="group" aria-label="Filter by type">
+          {head.chips.map((c) => (
+            <button
+              key={c.label}
+              type="button"
+              className="pgx-chip"
+              aria-pressed={c.on}
+              onClick={() => onChange({ side: "Exploration", chip: c.label === "All" ? null : (c.label as PlayChip) })}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** The grid: each card at the place layoutPlayGrid gives it, scrolling under the header. A click opens the project. */
+function Grid({ list, onOpen }: { list: PlayProject[]; onOpen: (i: number) => void }) {
+  const tick = useFontsTick();
+  const lay = useMemo(() => {
+    void tick;
+    const g = ctx();
+    return g ? layoutPlayGrid(g, list) : null;
+  }, [list, tick]);
+  if (!lay) return null;
+  return (
+    <ul className="pgx-grid" style={{ height: lay.height - PLAY_HEAD.h }}>
+      {lay.cells.map((c, i) => (
+        <li key={c.p.slug} className="pgx-cell" style={{ left: c.x, top: c.y - PLAY_HEAD.h, width: c.w }}>
+          <button type="button" className="pgx-item" onClick={() => onOpen(i)}>
+            <span className="pgx-pic" style={{ height: c.h }} data-soon={c.p.placeholder || undefined}>
+              <Pic p={c.p} />
+            </span>
+            <span className="pgx-title" style={{ marginTop: PLAY_GRID.titleGap }}>
+              {c.lines.map((l, j) => (
+                <span key={j} className="pgx-line">
+                  {l}
+                </span>
+              ))}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The phone's version: the picture as a banner, then the header and a plain two-column list of the same cards. */
+function PhoneList({ list, onOpen }: { list: PlayProject[]; onOpen: (i: number) => void }) {
+  return (
+    <ul className="pgx-plist">
+      {list.map((p, i) => (
+        <li key={p.slug}>
+          <button type="button" className="pgx-item" onClick={() => onOpen(i)}>
+            <span className="pgx-pic" style={{ aspectRatio: String(playRatioOf(p)) }} data-soon={p.placeholder || undefined}>
+              <Pic p={p} />
+            </span>
+            <span className="pgx-title">{p.title}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function PlaygroundView({ dispatch, frame }: ViewProps) {
+  const narrow = useNarrow();
+  const [filter, setFilter] = useState<PlayFilter>({ side: "Exploration", chip: null });
+  const list = useMemo(() => playFiltered(filter), [filter]);
+  const N = list.length;
+  /** The project open on its sheet (its place in the filtered list), or null; `leaving` while the sheet slides back down. */
+  const [open, setOpen] = useState<number | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const leaveTimer = useRef(0);
+  const scroll = useRef<HTMLDivElement>(null);
+
+  const back = () => {
+    if (open === null || leaving) return;
+    if (reduced()) return setOpen(null);
+    setLeaving(true);
+    leaveTimer.current = window.setTimeout(() => {
+      setOpen(null);
+      setLeaving(false);
+    }, SLIDE_MS);
+  };
+  const step = (d: 1 | -1) => setOpen((i) => (i === null ? i : (i + d + N) % N));
+  const pick = (f: PlayFilter) => {
+    setFilter(f);
+    scroll.current?.scrollTo({ top: 0 });
+  };
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
+
+  // While the sheet is up, Esc slides it down and the arrow keys step through projects, ahead of the desk's own keys
+  // (Esc closing the book, the arrows turning its pages).
+  const keys = useRef({ back, step });
+  keys.current = { back, step };
+  useEffect(() => {
+    if (open === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        // In the by-hand copy box, Esc closes that box first (CopyRows).
+        if (e.target instanceof Element && e.target.closest(".pg-copy-manual")) return;
+        // With the live footer's note open, Esc closes the note (its own handler), not the sheet, so a draft is not lost (QA, 15 Dec).
+        if (document.querySelector('.cf-note[aria-hidden="false"]')) return;
+        e.stopImmediatePropagation();
+        keys.current.back();
+      } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        const t = e.target;
+        if (t instanceof Element && t.closest("input, textarea, [contenteditable]")) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        keys.current.step(e.key === "ArrowRight" ? 1 : -1);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open]);
 
   const box = useMemo(() => {
-    const d = spreadDesk()
-    return { d, r: spreadRect(frame, BOOK_POSE, d.w, d.h) }
-  }, [frame])
+    const d = spreadDesk();
+    return { d, r: spreadRect(frame, BOOK_POSE, d.w, d.h) };
+  }, [frame]);
 
-  const world = useMemo(
-    () => (narrow ? { w: Math.round(WORLD.w * PHONE_POS_K), h: Math.round(WORLD.h * PHONE_POS_K) } : WORLD),
-    [narrow],
-  )
-  const placed = useMemo(() => {
-    const full = canvasLayout(PLAYGROUND_PIECES)
-    if (!narrow) return full
-    return full.map((t) => ({
-      ...t,
-      x: Math.round(t.x * PHONE_POS_K),
-      y: Math.round(t.y * PHONE_POS_K),
-      w: Math.round(t.w * PHONE_TILE_K),
-      h: Math.round(t.h * PHONE_TILE_K),
-    }))
-  }, [narrow])
+  const sheet =
+    open !== null && list[open]
+      ? createPortal(
+          <div className="pg-sheet-up" data-leaving={leaving || undefined} role="dialog" aria-modal="true" aria-label={list[open].title}>
+            <Detail p={list[open]} onBack={back} onStep={step} />
+          </div>,
+          document.body,
+        )
+      : null;
 
-  // ---- pan ---------------------------------------------------------------
-  const surfaceRef = useRef<HTMLDivElement>(null)
-  const worldRef = useRef<HTMLDivElement>(null)
-  const pan = useRef({ x: 0, y: 0 })
-  const winRef = useRef(win)
-  winRef.current = win
-  const paint = useCallback(() => {
-    if (worldRef.current)
-      worldRef.current.style.transform = `translate3d(${-pan.current.x}px, ${-pan.current.y}px, 0)`
-  }, [])
-  const panBy = useCallback(
-    (dx: number, dy: number) => {
-      const w = winRef.current
-      pan.current = clampPan(
-        { x: pan.current.x + dx, y: pan.current.y + dy },
-        { w: w.w, h: w.h },
-        world,
-      )
-      paint()
-    },
-    [paint, world],
-  )
-
-  // Start centred on the piece named in the address, else on the middle of the world. Re-clamp on resize.
-  const wantId = view.kind === "canvas" ? view.pieceId : null
-  useLayoutEffect(() => {
-    const t = wantId ? placed.find((p) => p.id === wantId) : undefined
-    pan.current = panTo(
-      t ? { x: t.x, y: t.y } : { x: world.w / 2, y: world.h / 2 },
-      { w: win.w, h: win.h },
-      world,
-    )
-    paint()
-    // Only when entering the canvas or naming another piece, not on every resize.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canvas, wantId])
-  useLayoutEffect(() => {
-    pan.current = clampPan(pan.current, { w: win.w, h: win.h }, world)
-    paint()
-  }, [win.w, win.h, paint, world])
-
-  // Wheel needs a non-passive listener to stop the page from scrolling.
-  useEffect(() => {
-    const el = surfaceRef.current
-    if (!el || !canvas) return
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault()
-      if (openId) return
-      const k = e.deltaMode === 1 ? 32 : 1
-      panBy(
-        (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * k,
-        (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * k,
-      )
-    }
-    el.addEventListener("wheel", onWheel, { passive: false })
-    return () => el.removeEventListener("wheel", onWheel)
-  }, [canvas, openId, panBy])
-
-  // Arrow keys pan; Esc closes an opened piece first (and is kept from the desk's own Esc), else it goes back.
-  useEffect(() => {
-    if (!canvas) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && openId) {
-        e.stopPropagation()
-        setOpenId(null)
-        return
-      }
-      if (openId || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey)
-        return
-      const t = e.target
-      if (
-        t instanceof HTMLElement &&
-        (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
-      )
-        return
-      const step = e.shiftKey ? KEY_STEP * 3 : KEY_STEP
-      const d: Record<string, [number, number]> = {
-        ArrowLeft: [-step, 0],
-        ArrowRight: [step, 0],
-        ArrowUp: [0, -step],
-        ArrowDown: [0, step],
-      }
-      const m = d[e.key]
-      if (m) {
-        e.preventDefault()
-        panBy(m[0], m[1])
-      }
-    }
-    window.addEventListener("keydown", onKey, true)
-    return () => window.removeEventListener("keydown", onKey, true)
-  }, [canvas, openId, panBy])
-
-  // Drag (pointer capture once it has moved), which also covers touch.
-  const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(
-    null,
-  )
-  const justDragged = useRef(false)
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (openId || (e.pointerType === "mouse" && e.button !== 0)) return
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }
-  }
-  const onPointerMove = (e: React.PointerEvent) => {
-    const d = drag.current
-    if (!d || d.id !== e.pointerId) return
-    const dx = e.clientX - d.x
-    const dy = e.clientY - d.y
-    if (!d.moved) {
-      if (Math.hypot(dx, dy) < 5) return
-      d.moved = true
-      surfaceRef.current?.setPointerCapture(e.pointerId)
-      surfaceRef.current?.setAttribute("data-dragging", "")
-    }
-    d.x = e.clientX
-    d.y = e.clientY
-    panBy(-dx, -dy)
-  }
-  const endDrag = (e: React.PointerEvent) => {
-    const d = drag.current
-    if (!d || d.id !== e.pointerId) return
-    if (d.moved) {
-      justDragged.current = true
-      window.setTimeout(() => (justDragged.current = false), 0)
-      if (surfaceRef.current?.hasPointerCapture(e.pointerId))
-        surfaceRef.current.releasePointerCapture(e.pointerId)
-    }
-    surfaceRef.current?.removeAttribute("data-dragging")
-    drag.current = null
+  if (narrow) {
+    return (
+      <PhoneSheet label="Playground" className="pg-phone" onBack={() => dispatch({ type: "back" })}>
+        <div className="pgx-phone">
+          <div className="pgx-banner">
+            <div className="pgx-banner-fig">
+              <img src={PLAY_LEFT_SRC} alt="" draggable={false} />
+              <SpreadTitle which="playground" />
+            </div>
+          </div>
+          <h2 className="pg-sr">Playground</h2>
+          <Head filter={filter} onChange={pick} />
+          <PhoneList list={list} onOpen={setOpen} />
+        </div>
+        {sheet}
+      </PhoneSheet>
+    );
   }
 
-  // ---- an opened piece -----------------------------------------------------
-  useEffect(() => {
-    if (!canvas) setOpenId(null)
-  }, [canvas])
-  const open = openId ? piece(openId) : undefined
-  useEffect(() => {
-    if (!openId) {
-      setGrown(false)
-      return
-    }
-    if (reduced()) {
-      setGrown(true)
-      return
-    }
-    const id = requestAnimationFrame(() =>
-      requestAnimationFrame(() => setGrown(true)),
-    )
-    return () => cancelAnimationFrame(id)
-  }, [openId])
-  const openPiece = (id: string, el: HTMLElement) => {
-    if (justDragged.current) return
-    const r = el.getBoundingClientRect()
-    setFrom({ left: r.left, top: r.top, width: r.width, height: r.height })
-    setGrown(false)
-    setOpenId(id)
-  }
-  const target = useMemo(() => {
-    const ratio = Math.min(1.4, Math.max(0.8, open?.ratio ?? 1))
-    const maxW = Math.min(win.w - 32, 640)
-    const maxH = win.h - 32 - 70
-    const w = Math.min(maxW, maxH * ratio)
-    const h = w / ratio + 70
-    return { left: (win.w - w) / 2, top: (win.h - h) / 2, width: w, height: h }
-  }, [open, win])
-
-  // ---- layout --------------------------------------------------------------
-  const spreadStyle: CSSProperties = canvas || narrow
-    ? {
-        left: 0,
-        top: 0,
-        width: win.w,
-        height: win.h,
-        transform: "rotate(0deg)",
-      }
-    : {
-        left: box.r.left,
-        top: box.r.top,
-        width: box.r.width,
-        height: box.r.height,
-        transform: `rotate(${box.r.rotDeg}deg)`,
-      }
-  const innerStyle: CSSProperties = {
-    width: box.d.w,
-    height: box.d.h,
-    transform: `scale(${frame.scale})`,
-  }
-  const flat = startedOnCanvas.current && !ready
+  const boxStyle: CSSProperties = {
+    left: box.r.left,
+    top: box.r.top,
+    width: box.r.width,
+    height: box.r.height,
+    transform: `rotate(${box.r.rotDeg}deg)`,
+  };
+  const innerStyle: CSSProperties = { width: box.d.w, height: box.d.h, transform: `scale(${frame.scale})` };
+  const pw = box.d.w / 2;
 
   return (
     <>
-      <div
-        className="pg-box"
-        data-blocks-scene
-        data-mode={canvas ? "canvas" : "page"}
-        data-narrow={narrow || undefined}
-        data-ready={ready || undefined}
-        data-flat={flat || undefined}
-        style={spreadStyle}
-        role="region"
-        aria-label="Playground"
-      >
-        {/* The page on the book. */}
-        <div
-          className="pg-page"
-          aria-hidden={canvas || undefined}
-          style={{ pointerEvents: canvas ? "none" : undefined }}
-        >
-          <div className="pg-inner" style={innerStyle}>
-            <span className="pg-spine" aria-hidden />
-            <h2
-              className="pg-title"
-              style={{
-                left: TITLE.x,
-                top: TITLE.y,
-                width: TITLE.w,
-                height: TITLE.h,
-                transform: `translate(-50%, -50%) rotate(${TITLE.rot}deg)`,
-              }}
-            >
-              Playground
-            </h2>
-            {SCATTER.map((s) => {
-              const p = piece(s.id)
-              if (!p) return null
-              const sz = tileSize(p.ratio, PAGE_TILE_H)
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  className="pg-tile"
-                  data-hot={p.interactive || undefined}
-                  tabIndex={canvas ? -1 : 0}
-                  aria-label={`Open the canvas at ${p.title}`}
-                  style={{
-                    left: s.x,
-                    top: s.y,
-                    width: sz.w,
-                    height: sz.h,
-                    transform: `translate(-50%, -50%) rotate(${s.rot}deg)`,
-                  }}
-                  onClick={() =>
-                    dispatch({ type: "openCanvas", pieceId: s.id })
-                  }
-                />
-              )
-            })}
-          </div>
-        </div>
-
-        {/* The canvas. */}
-        <div
-          ref={surfaceRef}
-          className="pg-surface"
-          aria-hidden={!canvas || undefined}
-          style={{ pointerEvents: canvas ? "auto" : "none" }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onLostPointerCapture={endDrag}
-        >
-          <div
-            ref={worldRef}
-            className="pg-world"
-            style={{ width: world.w, height: world.h }}
-          >
-            {placed.map((t) => {
-              const p = piece(t.id)
-              if (!p) return null
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  className="pg-piece"
-                  data-pick={t.id === wantId || undefined}
-                  tabIndex={canvas ? 0 : -1}
-                  aria-label={`Open ${p.title}`}
-                  style={{
-                    left: t.x,
-                    top: t.y,
-                    width: t.w,
-                    transform: `translate(-50%, -50%) rotate(${t.rot}deg)`,
-                  }}
-                  onClick={(e) => openPiece(t.id, e.currentTarget)}
-                >
-                  <span
-                    className="art"
-                    style={{ aspectRatio: String(p.ratio), background: p.tint }}
-                  >
-                    {p.interactive ? (
-                      <span className="badge">Interactive</span>
-                    ) : null}
-                  </span>
-                  <span className="ttl">{p.title}</span>
-                  <span className="tg">{tags(p)}</span>
-                </button>
-              )
-            })}
-          </div>
-          <button
-            type="button"
-            className="pg-back"
-            tabIndex={canvas ? 0 : -1}
-            onClick={() => dispatch({ type: "back" })}
-          >
-            ← Back
-          </button>
-          <p className="pg-hint" aria-hidden>
-            drag to look around
-          </p>
+      <div className="pgx-box" data-blocks-scene style={boxStyle} role="region" aria-label="Playground" inert={open !== null ? true : undefined}>
+        <div className="pgx-inner" style={innerStyle}>
+          <Page side="left" w={pw} h={box.d.h}>
+            <img className="pgx-art" src={PLAY_LEFT_SRC} alt="" draggable={false} />
+            <SpreadTitle which="playground" />
+          </Page>
+          <Page side="right" w={pw} h={box.d.h}>
+            <h2 className="pg-sr">Playground</h2>
+            <Head filter={filter} onChange={pick} />
+            <div ref={scroll} className="pgx-scroll" style={{ top: PLAY_HEAD.h }} tabIndex={-1}>
+              <Grid list={list} onOpen={setOpen} />
+            </div>
+            <p className="pg-sr" aria-live="polite">
+              {N === 1 ? "1 project" : `${N} projects`}
+            </p>
+          </Page>
         </div>
       </div>
-      {narrow && !canvas ? (
-        <PhoneSheet label="Playground" className="pg-sheet" onBack={() => dispatch({ type: "back" })}>
-          <h2 className="pg-sheet-h">Playground</h2>
-          <div className="pg-grid">
-            {SCATTER.map((s) => {
-              const p = piece(s.id)
-              if (!p) return null
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  className="pg-gtile"
-                  aria-label={`Open the canvas at ${p.title}`}
-                  onClick={() => dispatch({ type: "openCanvas", pieceId: s.id })}
-                >
-                  <span className="art" data-hot={p.interactive || undefined} style={{ aspectRatio: String(p.ratio) }} />
-                  <span className="ttl">{p.title}</span>
-                </button>
-              )
-            })}
-          </div>
-        </PhoneSheet>
-      ) : null}
-      {open ? (
-        <div className="pg-scrim" onClick={() => setOpenId(null)}>
-          <article
-            className="pg-open"
-            role="dialog"
-            aria-label={open.title}
-            data-grown={grown || undefined}
-            style={grown || !from ? target : from}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="stage" style={{ background: open.tint }}>
-              {open.interactive ? (
-                <p>
-                  An interactive piece lives here, ready to use once shipped.
-                </p>
-              ) : null}
-            </div>
-            <div className="meta">
-              <div>
-                <h3>{open.title}</h3>
-                <p>{tags(open)}</p>
-              </div>
-              <button type="button" onClick={() => setOpenId(null)}>
-                Close
-              </button>
-            </div>
-          </article>
-        </div>
-      ) : null}
+      {sheet}
     </>
-  )
+  );
 }

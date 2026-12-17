@@ -1,9 +1,10 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { COLOR, OVERLINE, TYPE } from "./tokens";
+import { COLOR, OVERLINE, OVERLINE_HEAD, TYPE } from "./tokens";
 
 /**
- * Binding a policy, in five stages. Scrolling moves from one stage to the next
- * while the explorer stays pinned; each stage then plays on its own, in a loop:
+ * Binding a policy, in five stages. The reader clicks from one stage to the next
+ * (it is not tied to scrolling; it plays through once on its own when it first
+ * comes into view); each stage plays on its own:
  * one continuous scene, with a band under it where the captions come in at the
  * moment they describe (the context, then the pain point as it happens, then
  * the evidence), and a number that counts up in the corner. `mode="outcome"`
@@ -176,22 +177,18 @@ function usePlay(key: string, dur: number, run: boolean, rate: number) {
 export function PhaseExplorer({ mode, title, eyebrow }: { mode: Mode; title?: string; eyebrow?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   const portrait = usePortrait();
-  // Pin the block centred in the scroller's view: half of what is left over above it.
-  const sticky = useRef<HTMLDivElement>(null);
-  const [pin, setPin] = useState(80);
+  const block = useRef<HTMLDivElement>(null);
   // The tallest the frame may be: the view, less the title, pills and speed row above and below it, less a margin.
   const [room, setRoom] = useState(Infinity);
   useLayoutEffect(() => {
-    const el = sticky.current;
-    const box = wrap.current;
-    if (!el || !box) return;
-    const scroller = box.closest("[data-cs-scroller]") as HTMLElement | null;
+    const el = block.current;
+    if (!el) return;
+    const scroller = el.closest("[data-cs-scroller]") as HTMLElement | null;
     const measure = () => {
       const vh = scroller ? scroller.clientHeight : window.innerHeight;
       const frame = el.querySelector<HTMLElement>('[role="img"]');
       const chrome = el.offsetHeight - (frame?.offsetHeight ?? 0);
       setRoom(Math.max(240, vh - chrome - 32));
-      setPin(Math.max(16, Math.round((vh - el.offsetHeight) / 2)));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -205,54 +202,34 @@ export function PhaseExplorer({ mode, title, eyebrow }: { mode: Mode; title?: st
   }, []);
   const n = STAGES.length;
   const [stage, setStage] = useState(0);
+  const [replay, setReplay] = useState(0);
   const [seen, setSeen] = useState(false);
-  const [pinned, setPinned] = useState(false);
+  // Plays through the stages once, from when the section first comes into view, until the reader clicks a stage.
+  const [auto, setAuto] = useState(true);
   const [rate, setRate] = useState(BASE_RATE);
   // The flow line fills from the left edge to the middle of the current stage's pill.
   const row = useRef<HTMLDivElement>(null);
   const pills = useRef<(HTMLButtonElement | null)[]>([]);
   const [reach, setReach] = useState(0);
 
-  // Scrolling only picks the stage; each stage then plays on its own.
+  // Visibility only starts and pauses playback; it never moves the stage.
   useEffect(() => {
     const el = wrap.current;
-    if (!el) return;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return;
+    }
     const scroller = el.closest("[data-cs-scroller]") as HTMLElement | null;
-    const source: HTMLElement | Window = scroller ?? window;
-    const onScroll = () => {
-      const r = el.getBoundingClientRect();
-      const top = scroller ? scroller.getBoundingClientRect().top : 0;
-      const vh = scroller ? scroller.clientHeight : window.innerHeight;
-      const span = r.height - vh * 0.85;
-      const into = top + pin - r.top;
-      const q = clamp01(into / Math.max(1, span));
-      setStage(Math.min(n - 1, Math.floor(q * n)));
-      setSeen(r.bottom > top && r.top < top + vh);
-      // Pinned in place, so moving on to the next stage will not pull the page out from under the reader.
-      setPinned(into > -4 && into < span + 4);
-    };
-    onScroll();
-    source.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      source.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [n, pin]);
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { root: scroller, threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-  /** Scrolls to the middle of a stage's stretch. */
+  /** Picks a stage and plays it from its start; picking the current one replays it. A click ends the automatic run. */
   const go = (i: number) => {
-    const el = wrap.current;
-    if (!el) return;
-    const scroller = el.closest("[data-cs-scroller]") as HTMLElement | null;
-    const r = el.getBoundingClientRect();
-    const top = scroller ? scroller.getBoundingClientRect().top : 0;
-    const vh = scroller ? scroller.clientHeight : window.innerHeight;
-    const span = r.height - vh * 0.85;
-    const y = r.top - top - pin + ((i + 0.5) / n) * span;
-    const behavior = reduceMotion() ? "auto" : "smooth";
-    if (scroller) scroller.scrollBy({ top: y, behavior });
-    else window.scrollBy({ top: y, behavior });
+    setAuto(false);
+    if (i === stage) setReplay((r) => r + 1);
+    else setStage(i);
   };
 
   // This stage's timeline: its clips back to back, played once, with captions laid over it.
@@ -261,7 +238,7 @@ export function PhaseExplorer({ mode, title, eyebrow }: { mode: Mode; title?: st
   const lens = track.clips.map((c) => LEAD + c.secs);
   const starts = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b, 0));
   const total = lens.reduce((a, b) => a + b, 0);
-  const key = `${mode}-${stage}`;
+  const key = `${mode}-${stage}-${replay}`;
   // The clock runs a beat past the end, so the last frame is seen before the next stage.
   const t = usePlay(key, total + END_HOLD, seen, rate);
   // With reduced motion, hold at the end of the second clip.
@@ -294,13 +271,11 @@ export function PhaseExplorer({ mode, title, eyebrow }: { mode: Mode; title?: st
   const x = lerp(clip.from, clip.to, play);
   shown.current = { draw: clip.draw, x, offset };
 
-  // Played through: move on to the next stage, as if the reader had scrolled there.
+  // Played through: on the automatic run, move on to the next stage.
   const done = t >= total + END_HOLD;
   useEffect(() => {
-    if (done && pinned && stage < n - 1) go(stage + 1);
-    // `go` reads the layout when it runs; it is not a dependency.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done, pinned, stage, n]);
+    if (done && auto && stage < n - 1) setStage(stage + 1);
+  }, [done, auto, stage, n]);
   // The stat counts up across its clips' playing time.
   const statWin = track.stat ? [starts[track.stat.clips[0]] + LEAD, starts[track.stat.clips[1]] + lens[track.stat.clips[1]]] : null;
 
@@ -329,15 +304,14 @@ export function PhaseExplorer({ mode, title, eyebrow }: { mode: Mode; title?: st
   const pick = useCallback((i: number) => goRef.current(i), []);
 
   return (
-    <div ref={wrap} data-ui="Phase explorer" data-src="src/pieces/BindDeskPhases.tsx › PhaseExplorer" className="relative" style={{ height: `${n * 70 + 30}vh` }}>
-      <div ref={sticky} className="sticky" style={{ top: pin }}>
-        {/* The section's own label can ride along in the pinned block, so it stays in view with the explorer. */}
+    <div ref={wrap} data-ui="Phase explorer" data-src="src/pieces/BindDeskPhases.tsx › PhaseExplorer" className="relative">
+      <div ref={block}>
         {eyebrow ? (
           <h2 className="mb-3 uppercase" style={{ ...OVERLINE, color: MUTED }}>
             {eyebrow}
           </h2>
         ) : null}
-        {title ? <h3 className={`mb-4 md:mb-8 ${TYPE.headline}`}>{title}</h3> : null}
+        {title ? <h3 className="mb-4 md:mb-8" style={OVERLINE_HEAD}>{title}</h3> : null}
         <Pills mode={mode} stage={stage} portrait={portrait} tone={tone} reach={reach} row={row} pills={pills} fill={fill} pick={pick} />
         <Stage
           portrait={portrait}
@@ -389,12 +363,21 @@ const Pills = memo(function Pills({ mode, stage, portrait, tone, reach, row, pil
             role="tab"
             aria-selected={on}
             aria-label={`${i + 1}. ${s.name}`}
+            tabIndex={on ? 0 : -1}
             onClick={() => pick(i)}
+            onKeyDown={(e) => {
+              const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+              if (!d) return;
+              e.preventDefault();
+              const j = (i + d + STAGES.length) % STAGES.length;
+              pick(j);
+              pills.current[j]?.focus();
+            }}
             onPointerEnter={(e) => e.pointerType === "mouse" && setHover(i)}
             onPointerLeave={() => setHover(-1)}
             onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHover(i)}
             onBlur={() => setHover(-1)}
-            className="relative flex cursor-pointer rounded-full outline-none active:scale-[0.97]"
+            className="tap-44 relative flex cursor-pointer rounded-full outline-none active:scale-[0.97]"
             style={{ transition: PRESS }}
           >
             <span
@@ -572,7 +555,7 @@ function Marked({ text }: { text: string }) {
     <>
       {text.split("**").map((part, i) =>
         i % 2 ? (
-          <strong key={i} style={{ color: INK, fontWeight: 600 }}>
+          <strong key={i} style={{ color: "var(--cs-strong, var(--cs-ink, #18191a))", fontWeight: 600 }}>
             {part}
           </strong>
         ) : (

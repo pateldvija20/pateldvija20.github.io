@@ -1,269 +1,676 @@
-/* Playground: the scatter page on the open book, and the canvas it grows into. */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,600;1,200&family=Space+Mono:ital,wght@1,700&display=swap");
+/* The spread's colours follow the site theme (`<html data-theme>`, three/pageTheme.ts; Dvija, 16 Dec): the light theme has the dark
+   plum #130421 spread with pale type; the dark theme the light lilac spread with plum type. playground/playTheme.ts holds the same
+   values for the page-turn copy (caseHeroArt drawPlayground), so change them together. Never pure black or white. */
+:root,
+html[data-theme="light"] {
+  --pg-bg: #130421;
+  --pg-word: #f9fafb;
+  --pg-count: #f9fafb; /* the current number in the wordmark's colour, the total fainter (Dvija, 14 Dec) */
+  --pg-total: #4a3a66;
+  --pg-cap: #fdfeff;
+  --pg-key: #aa7dff;
+}
+html[data-theme="dark"] {
+  --pg-bg: #e6dcfa;
+  --pg-word: #130421;
+  --pg-count: #130421;
+  --pg-total: #c2b2ec;
+  --pg-cap: #f7f3fd;
+  --pg-key: #6b45c9;
+}
+/* Playground (PlaygroundView.tsx): Dvija's Figma spread, 2478 frame px wide, sizes in --u. The looping project view
+   (181:32569) on the book, and the project (138:28757) on its own sheet slid up over the whole window. */
 .pg-box {
-  position: fixed;
+  position: absolute;
   z-index: 10;
-  overflow: hidden;
   pointer-events: auto;
-  touch-action: none;
-  overscroll-behavior: none;
-  background: transparent; /* the book's own page shows through; the canvas mode gives it a colour below */
-  border: 0 solid #4a2a1c;
-  box-sizing: border-box;
-  --accent: #e2631b;
+  touch-action: manipulation;
   --ink: #212121;
   color: var(--ink);
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  animation: pg-in 220ms ease-out 520ms both;
+  animation: pg-in 240ms ease-out 800ms both;
 }
-.pg-box[data-flat] {
-  animation: none;
+.pg-crease {
+  animation: pg-in 240ms ease-out 800ms both;
 }
-.pg-box[data-ready] {
-  transition:
-    left 600ms cubic-bezier(0.65, 0, 0.35, 1),
-    top 600ms cubic-bezier(0.65, 0, 0.35, 1),
-    width 600ms cubic-bezier(0.65, 0, 0.35, 1),
-    height 600ms cubic-bezier(0.65, 0, 0.35, 1),
-    transform 600ms cubic-bezier(0.65, 0, 0.35, 1),
-    background-color 400ms ease 100ms,
-    border-width 400ms ease 200ms;
-}
-.pg-box[data-mode="canvas"] {
-  background: #e8f1f8;
-  border-width: 10px;
-  animation: none;
-}
-
-.pg-page,
-.pg-surface {
-  position: absolute;
-  inset: 0;
-}
-.pg-page {
-  transition: opacity 220ms ease;
-}
-.pg-box[data-mode="canvas"] .pg-page {
-  opacity: 0;
-}
-.pg-surface {
-  opacity: 0;
-  overflow: hidden;
-  cursor: grab;
-  touch-action: none;
-  transition: opacity 300ms ease;
-}
-.pg-box[data-mode="canvas"] .pg-surface {
-  opacity: 1;
-  transition-delay: 320ms;
-}
-.pg-box[data-flat] .pg-surface,
-.pg-box[data-flat] .pg-page {
-  transition: none;
-}
-.pg-surface[data-dragging] {
-  cursor: grabbing;
-}
-
-/* The page. */
 .pg-inner {
   position: absolute;
   left: 0;
   top: 0;
   transform-origin: 0 0;
-}
-.pg-spine {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: linear-gradient(90deg, rgba(33, 33, 33, 0.12), rgba(33, 33, 33, 0.04));
-}
-.pg-title {
-  position: absolute;
-  margin: 0;
-  display: grid;
-  place-items: center;
-  font: 700 104px/1 "Caveat", "Cabin Sketch", cursive;
-  letter-spacing: 0.01em;
-  color: var(--accent);
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-}
-.pg-tile {
-  all: unset;
-  box-sizing: border-box;
-  position: absolute;
-  background: var(--ink);
-  border-radius: 3px;
-  cursor: pointer;
-  transition: translate 150ms ease, box-shadow 150ms ease;
-}
-.pg-tile[data-hot] {
-  background: var(--accent);
-}
-.pg-tile:hover,
-.pg-tile:focus-visible {
-  translate: 0 -6px;
-  box-shadow: 0 10px 18px rgba(33, 33, 33, 0.25);
-}
-.pg-tile:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
+  container-type: inline-size;
+  background: var(--pg-bg);
 }
 
-/* The canvas. */
-.pg-world {
-  position: absolute;
-  left: 0;
-  top: 0;
-  will-change: transform;
-  /* a quiet dotted ground so panning reads as movement */
-  background-image: radial-gradient(rgba(74, 42, 28, 0.18) 2px, transparent 2.5px);
-  background-size: 120px 120px;
-}
-.pg-piece {
-  all: unset;
-  box-sizing: border-box;
-  position: absolute;
-  display: block;
-  cursor: pointer;
-  transition: translate 150ms ease;
-}
-.pg-piece .art {
-  display: block;
-  width: 100%;
+.pg-spread {
+  --u: calc(100cqw / 2478);
+  --paper: #f9fafb;
+  --well: #f3f3f3;
+  --muted: var(--pg-total);
+  --lilac: var(--pg-count);
+  --plum: #130421;
   position: relative;
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgba(33, 33, 33, 0.14);
-}
-.pg-piece .badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: #FDFEFF;
-  font: 600 13px "DM Sans", sans-serif;
-}
-.pg-piece .ttl {
-  display: block;
-  margin-top: 12px;
-  font: 500 20px "DM Sans", sans-serif;
-}
-.pg-piece .tg {
-  display: block;
-  margin-top: 2px;
-  font: 500 14px "DM Mono", ui-monospace, monospace;
-  opacity: 0.6;
-}
-.pg-piece:hover,
-.pg-piece:focus-visible {
-  translate: 0 -8px;
-}
-.pg-piece:focus-visible .art,
-.pg-piece[data-pick] .art {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
-}
-.pg-back {
-  all: unset;
-  position: absolute;
-  left: 20px;
-  top: 20px;
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: #FDFEFF;
-  font: 600 16px "DM Sans", sans-serif;
-  cursor: pointer;
-}
-.pg-back:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-.pg-hint {
-  position: absolute;
-  right: 22px;
-  bottom: 18px;
-  margin: 0;
-  font: 700 26px "Caveat", cursive;
-  color: var(--accent);
-  pointer-events: none;
-}
-
-/* An opened piece. */
-.pg-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 12;
-  background: rgba(33, 33, 33, 0.35);
-  --accent: #e2631b;
-  --ink: #212121;
-  color: var(--ink);
-  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  animation: pg-fade 200ms ease-out both;
-}
-.pg-open {
-  position: fixed;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
-  background: #FDFEFF;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 24px 60px rgba(33, 33, 33, 0.35);
-  transition:
-    left 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    top 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    width 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    height 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: var(--pg-bg);
+  font-optical-sizing: auto;
+  color: var(--paper);
 }
-.pg-open .stage {
-  flex: 1;
+.pg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- The spread (Figma 204:44445): PLAYGROUND across the top; below it the vertical carousel between the index and the count. ---- */
+.pg-head-big {
+  flex: none;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(349 * var(--u));
+  overflow: hidden;
+  background: var(--pg-bg);
+}
+.pg-big {
+  font-size: calc(349.1 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--pg-word);
+}
+.pg-mid {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.pg-num {
+  position: absolute;
+  top: 50%;
+  margin: 0;
+  font-size: calc(72 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+}
+.pg-num-now {
+  left: calc(38.7 * var(--u));
+  color: var(--lilac);
+  animation: pg-in 300ms ease-out both;
+}
+.pg-num-all {
+  right: calc(24 * var(--u));
+  color: var(--muted);
+}
+.pg-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: calc(225.67 * var(--u));
+}
+.pg-right .pg-num {
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.pg-keys {
+  position: absolute;
+  left: calc(79.34 * var(--u));
+  bottom: calc(40 * var(--u));
+  width: calc(67 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+}
+/* A keyboard key: a lilac base, with the pale keycap on top of it; pressed, the cap drops onto the base. */
+.pg-key {
+  all: unset;
+  position: relative;
+  display: block;
+  height: calc(70 * var(--u));
+  cursor: pointer;
+  color: var(--pg-key);
+}
+.pg-key-base,
+.pg-key-face {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(65 * var(--u));
+  box-sizing: border-box;
+  border: calc(1 * var(--u)) solid var(--pg-key);
+  border-radius: calc(5 * var(--u));
+}
+.pg-key-base {
+  top: calc(5 * var(--u));
+  background: var(--pg-key);
+}
+.pg-key-face {
+  top: 0;
   display: grid;
   place-items: center;
-  min-height: 0;
+  background: var(--pg-cap);
+  transition: transform 80ms ease-out;
 }
-.pg-open .stage p {
-  margin: 0;
-  max-width: 28ch;
-  text-align: center;
-  font: 600 22px "Caveat", cursive;
+.pg-key-face svg {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
 }
-.pg-open .meta {
+.pg-key[data-down] .pg-key-face {
+  transform: translateY(calc(5 * var(--u)));
+}
+.pg-key:focus-visible {
+  outline: calc(3 * var(--u)) solid var(--pg-word);
+  outline-offset: calc(6 * var(--u));
+}
+
+/* The carousel: every picture is drawn at full size in the middle, then moved and shrunk to the peek at the top or bottom. */
+.pg-car {
+  position: absolute;
+  inset: 0;
+}
+.pg-slide {
+  --dy: 0;
+  --s: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1491 * var(--u));
+  height: calc(864 * var(--u));
+  margin: calc(-432 * var(--u)) 0 0 calc(-745.5 * var(--u));
+  transform: translate3d(0, calc(var(--dy) * var(--u)), 0) scale(var(--s));
+  transition:
+    transform 700ms cubic-bezier(0.45, 0, 0.25, 1),
+    opacity 700ms cubic-bezier(0.45, 0, 0.25, 1);
+  will-change: transform;
+}
+.pg-slide[data-k="-1"] {
+  --dy: -651.5;
+  --s: 0.2931;
+}
+.pg-slide[data-k="1"] {
+  --dy: 651.5;
+  --s: 0.2931;
+}
+.pg-slide[data-k="-2"] {
+  --dy: -1000;
+  --s: 0.2;
+  opacity: 0;
+}
+.pg-slide[data-k="2"] {
+  --dy: 1000;
+  --s: 0.2;
+  opacity: 0;
+}
+.pg-slide[data-k="far"] {
+  display: none;
+}
+/* The picture: a button; over it the cursor is replaced by an "Open" label that follows the pointer. */
+.pg-shot {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Every card has rounded corners (Dvija, 16 Dec); caseHeroArt drawPlayPic clips the drawn copy to the same 16. */
+  border-radius: calc(16 * var(--u));
+  background: #2a1640;
+  cursor: none;
+}
+.pg-shot-peek {
+  cursor: default;
+}
+/* A peek with nothing to show (a "coming soon" neighbour, or one still out of sight) leaves no box behind. */
+.pg-shot-peek[data-empty] {
+  background: none;
+  pointer-events: none;
+}
+.pg-shot > img {
+  /* Only the shot's own cover picture: a composed thumbnail (HacksvitThumb) lays out its own pictures, which this used to stack. */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+.pg-shot > video,
+.pg-shot-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* A picture with a margin of its own (the Footer's poster): shown whole on that margin's colour, never cropped. */
+.pg-shot[data-contain] {
+  background: #fdfffe;
+}
+.pg-shot[data-contain] > :is(img, video) {
+  object-fit: contain;
+}
+/* The sheet's Code and Prompt rows, under the story. */
+.pg-copies {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+}
+.pg-copy-row {
+  display: flex;
+}
+/* Figma 246:45391: the copy icon, then the word, 24 bold. */
+.pg-copy-btn {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  font-size: calc(24 * var(--u));
+  font-weight: 700;
+  line-height: 1.4;
+  color: #212121;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.pg-copy-btn svg {
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  flex: none;
+}
+@media (hover: hover) {
+  .pg-copy-btn:hover {
+    opacity: 0.55;
+  }
+}
+.pg-copy-btn:focus-visible {
+  outline: calc(3 * var(--u)) solid #8a63e0;
+  outline-offset: calc(4 * var(--u));
+}
+.pg-copy-manual {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  padding-top: calc(14 * var(--u));
+  border-top: 1px solid rgba(33, 33, 33, 0.16);
+}
+.pg-copy-text {
+  display: block;
+  width: 100%;
+  height: calc(300 * var(--u));
+  min-height: 120px;
+  box-sizing: border-box;
+  resize: none;
+  padding: calc(12 * var(--u));
+  border: 1px solid rgba(33, 33, 33, 0.3);
+  border-radius: calc(10 * var(--u));
+  background: #fdfffe;
+  color: #212121;
+  font: 500 calc(18 * var(--u)) / 1.4 "DM Mono", ui-monospace, monospace;
+}
+.pg-copy-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  height: 70px;
-  padding: 0 18px;
-  flex: none;
+  font-size: calc(20 * var(--u));
+  font-weight: 500;
 }
-.pg-open h3 {
-  margin: 0;
-  font: 500 20px "DM Sans", sans-serif;
-}
-.pg-open .meta p {
-  margin: 2px 0 0;
-  font: 500 13px "DM Mono", ui-monospace, monospace;
-  opacity: 0.6;
-}
-.pg-open .meta button {
+.pg-copy-close {
   all: unset;
-  padding: 7px 16px;
+  padding: calc(8 * var(--u)) calc(18 * var(--u));
+  border: 1px solid #212121;
   border-radius: 999px;
-  background: var(--ink);
-  color: #FDFEFF;
-  font: 600 15px "DM Sans", sans-serif;
+  font-weight: 600;
   cursor: pointer;
 }
-.pg-open .meta button:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
+.pg-copy-close:focus-visible {
+  outline: calc(3 * var(--u)) solid #8a63e0;
+  outline-offset: calc(2 * var(--u));
+}
+.pg-shot-soon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #e9e1f7;
+  font: 500 calc(40 * var(--u)) / 1.2 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--plum);
+}
+.pg-open {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: calc(14 * var(--u)) calc(26 * var(--u));
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--plum);
+  font-size: calc(26 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 0.15s ease,
+    scale 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pg-shot:hover .pg-open {
+  opacity: 1;
+  scale: 1;
+}
+.pg-shot:focus-visible {
+  outline: calc(4 * var(--u)) solid var(--lilac);
+  outline-offset: calc(6 * var(--u));
+}
+
+/* Figma 246:45389: a pill above the title, in the category's own colour. */
+.pg-tag-sheet {
+  align-self: flex-start;
+  margin: 0;
+  padding: calc(8 * var(--u)) calc(16 * var(--u));
+  border-radius: 999px;
+  font-size: calc(24 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pg-caption {
+  margin: 0;
+  font-size: calc(24 * var(--u));
+  font-weight: 500;
+  line-height: 1.4;
+  color: #6b6e73;
+}
+
+/* ---- The project, on its own sheet over the whole window (a portal on body), slid up over the book. ---- */
+.pg-sheet-up {
+  --u: calc(100vw / 2478);
+  --paper: #f9fafb;
+  --well: #f3f3f3;
+  --ink: #212121;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  color: var(--ink);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+  animation: pg-up 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.pg-sheet-up[data-leaving] {
+  animation: pg-down 520ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+@keyframes pg-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pg-down {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+.pg-detail {
+  display: flex;
+  gap: calc(4 * var(--u));
+  height: 100%;
+  background: var(--well);
+}
+
+/* The gallery: cards on the light well, 4 apart (Figma 138:28817), scrolling inside the project. */
+.pg-gallery {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--u));
+  padding-right: calc(2 * var(--u));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: var(--well);
+  outline: none;
+  animation: pg-in 200ms ease-out both;
+}
+.pg-gallery::-webkit-scrollbar {
+  display: none;
+}
+.pg-card {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(100 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: var(--paper);
+}
+/* A live piece: the clip at the top right, the piece itself full width below. */
+/* The live piece centred in its card; the clip pinned to the card's top right corner (Dvija, 15 Dec). */
+.pg-card-tool {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+.pg-tool-live {
+  width: 100%;
+}
+/* The clip's frame, the size of Dvija's box (15 Dec): a light blue panel with the desk strip centred in it. */
+.pg-pip {
+  position: absolute;
+  top: calc(40 * var(--u));
+  right: calc(40 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40%;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(16 * var(--u));
+  background: #dcebfb;
+}
+.pg-pip-clip {
+  width: 88%;
+  aspect-ratio: 1729 / 552;
+  overflow: hidden;
+  border-radius: calc(10 * var(--u));
+  box-shadow:
+    0 calc(2 * var(--u)) calc(4 * var(--u)) rgb(40 28 18 / 0.12),
+    0 calc(12 * var(--u)) calc(26 * var(--u)) rgb(40 28 18 / 0.14);
+}
+.pg-pip-clip > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The clip has a white margin round the desk; cover plus a little scale trims it away. */
+  object-fit: cover;
+  scale: 1.08;
+}
+/* A project with a single card (a video, a placeholder): the card fills the gallery, its content centred in it. */
+.pg-gallery > .pg-card:only-child {
+  flex: 1 0 auto;
+}
+.pg-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.pg-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #f0efeb;
+  cursor: pointer;
+}
+.pg-pair {
+  flex: none;
+  display: flex;
+  gap: calc(4 * var(--u));
+}
+.pg-card-half {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.pg-zoom {
+  overflow: hidden;
+}
+.pg-card-half img {
+  width: calc(600 * var(--u));
+  max-width: 100%;
+}
+/* The bottle sharing a row: its stage is as wide as the image beside it. */
+.pg-card-bottle .pg-stage {
+  width: calc(600 * var(--u));
+  max-width: 100%;
+}
+/* The bottle's stage: the Figma's pale blue, 1548 by 809. */
+.pg-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1548 / 809;
+  overflow: hidden;
+  border-radius: calc(12 * var(--u));
+  background: #d3eaff;
+}
+.pg-bottle {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.pg-bottle:active {
+  cursor: grabbing;
+}
+.pg-soon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1548 / 809;
+  border-radius: calc(12 * var(--u));
+  background: #eceef1;
+  font: 500 calc(32 * var(--u)) / 1.2 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b6e73;
+}
+
+/* The panel (138:28811): Back at the top, the title and story in the middle, Previous and Next at the foot. */
+.pg-panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  /* The project sits right under the cross (Dvija, 15 Dec), Previous and Next at the foot. */
+  justify-content: flex-start;
+  gap: calc(56 * var(--u));
+  width: calc(600 * var(--u));
+  height: 100%;
+  padding: calc(48 * var(--u));
+  box-sizing: border-box;
+  background: var(--paper);
+}
+.pg-panel-in {
+  display: flex;
+  flex-direction: column;
+  gap: calc(40 * var(--u));
+  animation: pg-in 200ms ease-out both;
+}
+.pg-name {
+  margin: 0;
+  font-size: calc(64 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+.pg-story {
+  display: flex;
+  flex-direction: column;
+  gap: calc(48 * var(--u));
+}
+/* Back, as a cross (Dvija, 15 Dec). */
+.pg-close {
+  all: unset;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  min-width: 28px;
+  min-height: 28px;
+  margin: calc(-8 * var(--u));
+  border-radius: 999px;
+  color: #212121;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.pg-close svg {
+  width: 62%;
+  height: 62%;
+}
+@media (hover: hover) {
+  .pg-close:hover {
+    background: rgba(33, 33, 33, 0.08);
+  }
+}
+.pg-close:focus-visible {
+  outline: calc(3 * var(--u)) solid #8a63e0;
+  outline-offset: calc(2 * var(--u));
+}
+.pg-body {
+  margin: 0;
+  font-size: calc(24 * var(--u));
+  font-weight: 500;
+  line-height: 1.4;
+}
+.pg-steps {
+  margin-top: auto;
+  display: flex;
+  gap: calc(48 * var(--u));
+}
+.pg-link {
+  all: unset;
+  position: relative;
+  font-size: calc(24 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+/* A bigger target than the words. */
+.pg-link::before {
+  content: "";
+  position: absolute;
+  inset: calc(-12 * var(--u)) calc(-10 * var(--u));
+}
+@media (hover: hover) {
+  .pg-link:hover {
+    opacity: 0.55;
+  }
+}
+.pg-link:focus-visible {
+  outline: calc(3 * var(--u)) solid #8a63e0;
+  outline-offset: calc(6 * var(--u));
 }
 
 @keyframes pg-in {
@@ -274,120 +681,355 @@
     opacity: 1;
   }
 }
-@keyframes pg-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .pg-box,
-  .pg-box[data-ready],
-  .pg-page,
-  .pg-surface,
-  .pg-tile,
-  .pg-piece,
+  .pg-crease,
+  .pg-gallery,
+  .pg-panel-in,
+  .pg-sheet-up,
+  .pg-num-now,
   .pg-open {
-    transition: none !important;
-    animation: none !important;
-  }
-  .pg-scrim {
     animation: none;
+    transition: none;
+  }
+  /* Cross-fade in place of the slide. */
+  .pg-slide {
+    transition: opacity 300ms ease;
+  }
+  .pg-slide[data-k="-1"],
+  .pg-slide[data-k="1"] {
+    opacity: 0.6;
+  }
+  .pg-key-face {
+    transition: none;
   }
 }
 
-/* Phone (below 700 px): the page is a PhoneSheet (see .pg-sheet); the box is the full-window canvas only, hidden until then. */
-.pg-box[data-narrow] {
-  animation: none;
-  border-width: 0;
-  transition: opacity 250ms ease;
+/* Phone (below 700 px): the whole spread, scaled to the sheet's width; the project's sheet stacks its panel above its gallery. */
+.pg-phone .ps-body {
+  container-type: inline-size;
 }
-.pg-box[data-narrow][data-mode="page"] {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none !important;
-}
-.pg-box[data-narrow][data-mode="canvas"] {
-  opacity: 1;
-}
-.pg-box[data-narrow] .pg-piece .ttl {
-  margin-top: 8px;
-  font-size: 15px;
-}
-.pg-box[data-narrow] .pg-piece .tg {
-  font-size: 12px;
-}
-.pg-box[data-narrow] .pg-piece .badge {
-  top: 6px;
-  left: 6px;
-  padding: 2px 7px;
-  font-size: 12px;
-}
-.pg-box[data-narrow] .pg-back {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  min-height: 44px;
-  min-width: 44px;
-  left: max(14px, env(safe-area-inset-left, 0px));
-  top: calc(14px + env(safe-area-inset-top, 0px));
-}
-.pg-box[data-narrow] .pg-hint {
-  right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  font-size: 22px;
+.pg-phone .pg-spread {
+  --u: calc(100cqw / 2478);
+  height: auto;
+  aspect-ratio: 2478 / 1601;
+  border-radius: 12px;
 }
 @media (max-width: 699px) {
-  .pg-scrim .pg-open .meta button {
-    min-height: 44px;
-    display: grid;
-    place-items: center;
-    box-sizing: border-box;
+  .pg-sheet-up {
+    --u: calc(100vw / 640);
+    overflow-y: auto;
+    background: var(--well);
+  }
+  .pg-sheet-up .pg-detail {
+    flex-direction: column;
+    height: auto;
+    gap: 16px;
+  }
+  .pg-sheet-up .pg-panel {
+    width: 100%;
+    height: auto;
+    gap: 20px;
+  }
+  .pg-sheet-up .pg-gallery {
+    overflow: visible;
+  }
+  .pg-sheet-up .pg-card {
+    padding: calc(40 * var(--u));
   }
 }
-.pg-sheet-h {
-  margin: 4px 0 18px;
-  font: 700 56px/1 "Caveat", "Cabin Sketch", cursive;
-  letter-spacing: 0.01em;
-  color: var(--accent);
+
+/* ---------- The open book (Dvija, 16 Dec; Figma 291:47997 and 292:48145; PlaygroundView.tsx, playPage.ts) ----------
+   Two pages, each the Figma frame (1239 x 1601) in Figma px, scaled to cover the page. Left: Figma's render. Right: the header and the
+   grid, against the desk's theme (the light page on the dark desk), as Writing. The values match playPage.ts PLAY_COLORS. */
+.pgx-box {
+  position: absolute;
+  z-index: 10;
+  pointer-events: auto;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+  animation: pg-in 240ms ease-out 800ms both;
+  /* The page on the light desk: the Figma page white. */
+  --x-page: #fdfeff;
+  --x-track: #f3f3f3;
+  --x-on: #e5e5e5;
+  --x-ink: #212121;
+  --x-chip: #e5e5e5;
+  --x-chip-on: #e2c4f8;
+  --x-chip-on-ink: #212121;
+  --x-title: #212121;
+  --x-soon: #f1eef7;
+  --x-soon-ink: #7a7486;
 }
-.pg-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 14px;
-  align-items: start;
+:root[data-desk-theme="dark"] .pgx-box,
+:root[data-desk-theme="dark"] .pgx-phone {
+  /* The dark page (Dvija, 16 Dec): #232323, light text, the Figma dark frame's pills. */
+  --x-page: #232323;
+  --x-track: #383a3d;
+  --x-on: #878686;
+  --x-ink: #cbcbcb;
+  --x-chip: #383a3d;
+  --x-chip-on: #ccaceb;
+  --x-chip-on-ink: #212121;
+  --x-title: #cbcbcb;
+  --x-soon: #2f3135;
+  --x-soon-ink: #8f8b97;
 }
-.pg-gtile {
-  all: unset;
+.pgx-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.pgx-page {
+  position: absolute;
+  width: 50%;
+  overflow: hidden;
+}
+.pgx-left {
+  background: #0c0025;
+}
+.pgx-right {
+  left: 50%;
+  background: var(--x-page);
+}
+.pgx-fig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.pgx-art {
+  display: block;
+  width: 1239px;
+  height: 1601px;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The header: the toggle on the left, the chips flush right (Figma 292:48142). */
+.pgx-head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1239px;
   box-sizing: border-box;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  min-height: 44px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 1;
 }
-.pg-gtile .art {
+.pgx-toggle {
+  display: flex;
+  gap: 10px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--x-track);
+}
+.pgx-tab,
+.pgx-chip {
+  border: 0;
+  border-radius: 999px;
+  font: 600 24px/1 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+  color: var(--x-ink);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.pgx-tab {
+  padding: 20px 24px;
+  background: transparent;
+}
+.pgx-tab[aria-pressed="true"] {
+  background: var(--x-on);
+}
+.pgx-chips {
+  display: flex;
+  gap: 12px;
+  /* Flush with the page's 32 px edge, as the toggle and the cards (16 Dec). */
+  padding: 0;
+}
+.pgx-chip {
+  padding: 12px 24px;
+  background: var(--x-chip);
+}
+.pgx-chip[aria-pressed="true"] {
+  background: var(--x-chip-on);
+  color: var(--x-chip-on-ink);
+}
+.pgx-tab:focus-visible,
+.pgx-chip:focus-visible,
+.pgx-item:focus-visible {
+  outline: 3px solid #aa7dff;
+  outline-offset: 4px;
+}
+
+/* The grid, scrolling under the header. Places come from playPage.ts layoutPlayGrid. */
+.pgx-scroll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.pgx-scroll::-webkit-scrollbar {
+  display: none;
+}
+.pgx-grid {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pgx-cell {
+  position: absolute;
+}
+.pgx-item {
   display: block;
   width: 100%;
-  min-height: 44px;
-  border-radius: 3px;
-  background: var(--ink);
-  box-shadow: 0 6px 14px rgba(33, 33, 33, 0.18);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--x-title);
+  cursor: pointer;
 }
-.pg-gtile .art[data-hot] {
-  background: var(--accent);
+.pgx-pic {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--x-soon);
 }
-.pg-gtile .ttl {
-  font: 500 16px/1.25 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+.pgx-pic > img,
+.pgx-pic > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.pg-gtile:active .art {
-  translate: 0 -3px;
+.pgx-pic > .hs-thumb {
+  width: 100%;
+  height: 100%;
 }
-.pg-gtile:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
+.pgx-item:hover .pgx-pic > img,
+.pgx-item:hover .pgx-pic > video {
+  transform: scale(1.02);
+}
+.pgx-pic > img,
+.pgx-pic > video {
+  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pgx-soon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 500 24px "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--x-soon-ink);
+}
+.pgx-title {
+  display: block;
+  font: 500 40px/52px "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+.pgx-line {
+  display: block;
+  white-space: pre;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgx-pic > img,
+  .pgx-pic > video {
+    transition: none;
+  }
+  .pgx-item:hover .pgx-pic > img,
+  .pgx-item:hover .pgx-pic > video {
+    transform: none;
+  }
+}
+
+/* The phone: the picture as a banner, then the header and the cards in two columns. */
+.pgx-phone {
+  --x-page: #fdfeff;
+  --x-track: #f3f3f3;
+  --x-on: #e5e5e5;
+  --x-ink: #212121;
+  --x-chip: #e5e5e5;
+  --x-chip-on: #e2c4f8;
+  --x-chip-on-ink: #212121;
+  --x-title: #212121;
+  --x-soon: #f1eef7;
+  --x-soon-ink: #7a7486;
+  background: var(--x-page);
+  border-radius: 12px;
+  overflow: hidden;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+/* The phone banner: the left page's bottom 800 frame px, its title included (SpreadTitle, scaled by --sp-u). */
+.pgx-banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1239 / 800;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #0c0025;
+}
+.pgx-banner-fig {
+  --sp-u: calc(100cqw / 1239);
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(1239 * var(--sp-u));
+  height: calc(1601 * var(--sp-u));
+}
+.pgx-banner-fig img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pgx-phone .pgx-head {
+  position: static;
+  width: auto;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px !important;
+}
+.pgx-phone .pgx-tab,
+.pgx-phone .pgx-chip {
+  font-size: 14px;
+}
+.pgx-phone .pgx-tab {
+  padding: 10px 14px;
+}
+.pgx-phone .pgx-chip {
+  padding: 8px 12px;
+}
+.pgx-phone .pgx-chips {
+  padding: 0;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pgx-plist {
+  columns: 2;
+  column-gap: 12px;
+  margin: 0;
+  padding: 0 12px 16px;
+  list-style: none;
+}
+.pgx-plist > li {
+  break-inside: avoid;
+  margin-bottom: 16px;
+}
+.pgx-phone .pgx-pic {
+  border-radius: 12px;
+}
+.pgx-phone .pgx-title {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.3;
 }

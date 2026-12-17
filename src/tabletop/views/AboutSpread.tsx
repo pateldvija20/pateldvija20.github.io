@@ -1,76 +1,146 @@
-import { useMemo, type CSSProperties } from "react";
-import { BOOK_POSE, spreadDesk } from "../bookPose.ts";
-import { spreadRect } from "../deskSpace.ts";
-import type { ViewProps } from "../views.ts";
-import {
-  ABOUT_HEADING,
-  ABOUT_INTRO,
-  ABOUT_PHOTOS as P,
-  HOW_I_WORK,
-  OFF_THE_CLOCK,
-  WHAT_I_STUDIED,
-  WHERE_IVE_BEEN,
-  type AboutBlock,
-  type AboutPhoto,
-} from "./aboutCopy.ts";
-import PhoneSheet from "./PhoneSheet.tsx";
-import { useNarrow } from "./useNarrow.ts";
-import "./aboutSpread.css";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react"
+import { BOOK_BOARD, BOOK_POSE, BOOK_SIZE, SPREAD_PAGE, spreadDesk } from "../bookPose.ts"
+import { DP_PER_UNIT, spreadRect } from "../deskSpace.ts"
+import type { ViewProps } from "../views.ts"
+import type { DeskAction } from "../deskState.ts"
+import { ABOUT_LINK_PATH, ABOUT_X_URL } from "./aboutCopy.ts"
+import { ABOUT_FIG, ABOUT_FONT, ABOUT_PAGE_SRC, ABOUT_POLAROID, ABOUT_TEXT, aboutPieces, layoutAboutText, type AbPiece } from "./aboutPage.ts"
+import PhoneSheet from "./PhoneSheet.tsx"
+import { useNarrow } from "./useNarrow.ts"
+import "./aboutSpread.css"
 
 /**
- * The About book, open: the existing About text and photos laid out like the sketch (photos with small captions among text
- * blocks, across both pages), over the 3D pages exactly as WorkSpread is. Below 700 px it is one scrolling column in a PhoneSheet.
+ * The About book, open (Dvija, 16 Dec): on the left, the Figma "about thumbnail" (287:47732) as Figma renders it (orange refraction pattern, the
+ * polaroid); on the right, the paragraph on the page white (287:47734). Both pages are in Figma px, scaled to cover a page, as the
+ * Writing book. Line breaks come from aboutPage.ts, the same ones the 3D pages draw. Below 700 px: the picture over the paragraph.
  */
 
-function Block({ b }: { b: AboutBlock }) {
-  return (
-    <section className="ab-block">
-      <h3>{b.heading}</h3>
-      {b.body.map((t) => (
-        <p key={t}>{t}</p>
-      ))}
-    </section>
-  );
+const BLEED_X = (BOOK_SIZE.w - BOOK_BOARD / 2 - SPREAD_PAGE.w) * DP_PER_UNIT
+const BLEED_Y = ((1.136 - SPREAD_PAGE.h) / 2) * DP_PER_UNIT
+
+let measure: CanvasRenderingContext2D | null = null
+const ctx = () => (measure ??= document.createElement("canvas").getContext("2d"))
+
+type Go = (a: DeskAction) => void
+
+/** The coffee chat link: a real /contact link, which opens the chat on the desk instead of loading a page. */
+function chatLink(dispatch: Go) {
+  return {
+    href: ABOUT_LINK_PATH,
+    onClick: (e: { preventDefault(): void }) => {
+      e.preventDefault()
+      dispatch({ type: "openChat" })
+    },
+  }
 }
 
-function Photo({ p, ratio, className }: { p: AboutPhoto; ratio: string; className?: string }) {
+/** The X handle's link: opens the profile in a new tab (Dvija, 15 Dec). */
+const xLink = { href: ABOUT_X_URL, target: "_blank", rel: "noreferrer" } as const
+
+function Piece({ p, dispatch }: { p: AbPiece; dispatch: Go }) {
+  if (p.kind === "emoji") return <span aria-hidden>{p.ch}</span>
+  if (p.link === "x")
+    return (
+      <a className="ab-link" {...xLink}>
+        {p.text}
+      </a>
+    )
+  if (p.link)
+    return (
+      <a className="ab-link" {...chatLink(dispatch)}>
+        {p.text}
+      </a>
+    )
+  return <>{p.text}</>
+}
+
+function Art() {
   return (
-    <figure className={className ? `ab-photo ${className}` : "ab-photo"}>
-      <div className="ab-img" style={{ aspectRatio: ratio }}>
-        <img src={p.src} alt={p.alt} loading="eager" decoding="sync" draggable={false} />
+    <div className="ab-art">
+      <img className="ab-art-img" src={ABOUT_PAGE_SRC} alt="" draggable={false} />
+      {/* The polaroid without the page's grain. */}
+      <img
+        className="ab-polaroid"
+        src={ABOUT_POLAROID.src}
+        alt="Dvija, in a polaroid"
+        draggable={false}
+        style={{ left: ABOUT_POLAROID.x, top: ABOUT_POLAROID.y, width: ABOUT_POLAROID.w, height: ABOUT_POLAROID.h }}
+      />
+    </div>
+  )
+}
+
+/** The paragraph, its lines as aboutPage.ts breaks them (set again once DM Sans has loaded). */
+function Text({ dispatch }: { dispatch: Go }) {
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    let live = true
+    void document.fonts?.load(ABOUT_FONT).then(() => live && setTick((n) => n + 1))
+    return () => {
+      live = false
+    }
+  }, [])
+  const t = useMemo(() => {
+    void tick
+    const g = ctx()
+    return g ? layoutAboutText(g) : null
+  }, [tick])
+  if (!t) return null
+  return (
+    <p className="ab-text" style={{ left: ABOUT_TEXT.x, top: t.top, width: ABOUT_TEXT.w }}>
+      {t.lines.map((line, i) => (
+        <span key={i} className="ab-line">
+          {line.pieces.map((p, j) => (
+            <Piece key={j} p={p} dispatch={dispatch} />
+          ))}
+        </span>
+      ))}
+    </p>
+  )
+}
+
+/** One page: the Figma frame, scaled to cover the page (and its bleed) and centred, the overflow cropped. */
+function Page({ side, w, h, children }: { side: "left" | "right"; w: number; h: number; children: ReactNode }) {
+  const bw = w + BLEED_X
+  const bh = h + 2 * BLEED_Y
+  const k = Math.max(bw / ABOUT_FIG.w, bh / ABOUT_FIG.h)
+  const page: CSSProperties = { top: -BLEED_Y, width: bw, height: bh, ...(side === "left" ? { left: -BLEED_X } : null) }
+  const fig: CSSProperties = {
+    width: ABOUT_FIG.w,
+    height: ABOUT_FIG.h,
+    transform: `translate(${(bw - ABOUT_FIG.w * k) / 2}px, ${(bh - ABOUT_FIG.h * k) / 2}px) scale(${k})`,
+  }
+  return (
+    <div className={`ab-page ab-${side}`} style={page}>
+      <div className="ab-fig" style={fig}>
+        {children}
       </div>
-      {p.caption ? <figcaption>{p.caption}</figcaption> : null}
-    </figure>
-  );
+    </div>
+  )
 }
 
 export default function AboutSpread({ frame, dispatch }: ViewProps) {
-  const narrow = useNarrow();
+  const narrow = useNarrow()
   const box = useMemo(() => {
-    const d = spreadDesk();
-    return { d, r: spreadRect(frame, BOOK_POSE, d.w, d.h) };
-  }, [frame]);
+    const d = spreadDesk()
+    return { d, r: spreadRect(frame, BOOK_POSE, d.w, d.h) }
+  }, [frame])
 
   if (narrow) {
     return (
       <PhoneSheet label="About" onBack={() => dispatch({ type: "back" })}>
         <div className="ab-col">
-          <h2 className="ab-h">{ABOUT_HEADING}</h2>
-          <p className="ab-intro">{ABOUT_INTRO}</p>
-          <Photo p={P.me} ratio="4 / 5" />
-          <Block b={HOW_I_WORK} />
-          <Photo p={P.desk} ratio="4 / 3" />
-          <Block b={WHERE_IVE_BEEN} />
-          <Photo p={P.kayak} ratio="4 / 3" />
-          <Block b={WHAT_I_STUDIED} />
-          <Photo p={P.grad} ratio="3 / 4" />
-          <Block b={OFF_THE_CLOCK} />
-          <Photo p={P.wall} ratio="4 / 5" />
-          <Photo p={P.stadium} ratio="4 / 3" />
-          <Photo p={P.cat} ratio="4 / 5" />
+          <div className="ab-banner">
+            <Art />
+          </div>
+          <p className="ab-flowcopy">
+            {aboutPieces().map((p, i) => (
+              <Piece key={i} p={p} dispatch={dispatch} />
+            ))}
+          </p>
         </div>
       </PhoneSheet>
-    );
+    )
   }
 
   const boxStyle: CSSProperties = {
@@ -79,40 +149,21 @@ export default function AboutSpread({ frame, dispatch }: ViewProps) {
     width: box.r.width,
     height: box.r.height,
     transform: `rotate(${box.r.rotDeg}deg)`,
-  };
-  const innerStyle: CSSProperties = { width: box.d.w, height: box.d.h, transform: `scale(${frame.scale})` };
+  }
+  const innerStyle: CSSProperties = { width: box.d.w, height: box.d.h, transform: `scale(${frame.scale})` }
+  const pw = box.d.w / 2
 
   return (
     <div className="ab-box" data-blocks-scene style={boxStyle} role="region" aria-label="About">
       <div className="ab-inner" style={innerStyle}>
-        <div className="ab-page ab-left">
-          <h2 className="ab-h">{ABOUT_HEADING}</h2>
-          <p className="ab-intro">{ABOUT_INTRO}</p>
-          <div className="ab-row ab-l2">
-            <Photo p={P.me} ratio="4 / 5" />
-            <div className="ab-stack">
-              <Block b={HOW_I_WORK} />
-              <Block b={OFF_THE_CLOCK} />
-            </div>
-          </div>
-          <div className="ab-row ab-l3">
-            <Photo p={P.desk} ratio="4 / 3" />
-            <Photo p={P.kayak} ratio="4 / 3" />
-          </div>
-        </div>
-        <div className="ab-page ab-right">
-          <Block b={WHERE_IVE_BEEN} />
-          <div className="ab-row ab-r2">
-            <Block b={WHAT_I_STUDIED} />
-            <Photo p={P.grad} ratio="3 / 4" />
-          </div>
-          <div className="ab-row ab-r3">
-            <Photo p={P.wall} ratio="4 / 3" />
-            <Photo p={P.stadium} ratio="4 / 3" />
-            <Photo p={P.cat} ratio="4 / 3" />
-          </div>
-        </div>
+        <Page side="left" w={pw} h={box.d.h}>
+          <Art />
+        </Page>
+        <Page side="right" w={pw} h={box.d.h}>
+          <h2 className="t-sr">About</h2>
+          <Text dispatch={dispatch} />
+        </Page>
       </div>
     </div>
-  );
+  )
 }

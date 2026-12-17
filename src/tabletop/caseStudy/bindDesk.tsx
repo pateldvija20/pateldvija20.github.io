@@ -3,7 +3,8 @@ import type { CaseStudySection } from "./CaseStudy";
 import { MONO, RelatedProjects } from "./caseStudyBits";
 import { Button } from "./Button";
 import { PhaseExplorer } from "./BindDeskPhases";
-import { COLOR, OVERLINE, TYPE } from "./tokens";
+import { COLOR, OVERLINE, OVERLINE_HEAD, TYPE } from "./tokens";
+import { PROTOTYPE } from "./bindDeskLinks";
 
 /**
  * The Bind Desk case study, authored as CaseStudy sections.
@@ -22,7 +23,6 @@ import { COLOR, OVERLINE, TYPE } from "./tokens";
  */
 
 const ART = "/assets/projects/bind-desk";
-const PROTOTYPE = "/bind-desk/#/prototype";
 const TOUR = `${PROTOTYPE}?tour=1`;
 
 /* Colour comes from the semantic tokens in index.css (light and dark), type
@@ -187,7 +187,7 @@ function Eyebrow({ children, className = "", style, item = false }: { children: 
 function SectionHead({ title, lede }: { title: string; lede?: ReactNode }) {
   return (
     <div data-ui="Section header" data-src="src/pieces/bindDesk.tsx › SectionHead" className="mb-8">
-      <h3 data-ui="Headline" data-src="src/pieces/bindDesk.tsx › SectionHead" className={`max-w-3xl ${STATEMENT}`}>{title}</h3>
+      <h3 data-ui="Overline" data-src="src/pieces/bindDesk.tsx › SectionHead" className="max-w-3xl" style={OVERLINE_HEAD}>{title}</h3>
       {lede ? (
         <p data-ui="Body" data-src="src/pieces/bindDesk.tsx › SectionHead" className={`mt-3 max-w-2xl ${MD}`} style={ink2}>
           {lede}
@@ -203,7 +203,7 @@ const P = ({ children, className = "" }: { children: ReactNode; className?: stri
   </p>
 );
 const Strong = ({ children }: { children: ReactNode }) => (
-  <strong className="font-semibold" style={ink}>
+  <strong className="font-semibold" style={{ color: "var(--cs-strong, var(--cs-ink, #18191a))" }}>
     {children}
   </strong>
 );
@@ -242,7 +242,7 @@ function Band({ label, children }: { label: string; children: ReactNode }) {
 /** Opens the prototype in its own tab. It is a separate app, not a page of this one. */
 function PrototypeLink({ href = PROTOTYPE, children, outline = false }: { href?: string; children: ReactNode; outline?: boolean }) {
   return (
-    <Button href={href} target="_blank" rel="noreferrer" variant={outline ? "outlined" : "filled"}>
+    <Button href={href} target="_blank" rel="noreferrer" variant={outline ? "filled-light" : "filled"}>
       {children}
       <span className="sr-only">(opens in a new tab)</span>
     </Button>
@@ -449,9 +449,7 @@ function Decision({ title, ratio, before, after }: { title: string; ratio: strin
 /** The hero. CaseStudy renders this under the meta row in place of its default title line: the title, where it came from, and three facts in a row. */
 const INTRO = (
   <div>
-    <h1 className={`max-w-3xl ${TITLE}`}>
-      Redesigning Bind Desk for faster, safer binding
-    </h1>
+    <h1 className={`max-w-3xl ${TITLE}`}>Redesigning Bind Desk for faster, safer binding</h1>
     <dl data-ui="Facts" data-src="src/pieces/bindDesk.tsx › INTRO" className="mt-6 flex flex-wrap gap-x-12 gap-y-4">
       {META.map(([k, v]) => (
         <div key={k}>
@@ -592,6 +590,6 @@ export const BIND_DESK_SECTIONS: CaseStudySection[] = [
     id: "also-checkout",
     title: "Also checkout",
     inRail: false,
-    children: <RelatedProjects slugs={["greenera", "billy-and-buddy"]} />,
+    children: <RelatedProjects slugs={["solace", "billy-and-buddy"]} />,
   },
 ];

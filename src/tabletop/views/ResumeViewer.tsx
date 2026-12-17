@@ -10,19 +10,17 @@ const PAGE_ASPECT = 612 / 792; // US Letter; the image's own size takes over onc
 const GROW_MS = 500;
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Where the risen sheet is in window px, as a transform that squeezes the full-window overlay onto it. */
-function sheetTransform(frame: ViewProps["frame"]): string {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+/** Where the risen sheet is in window px, as a transform that puts the first page (at its own rect `r`) exactly on top of it. */
+function sheetTransform(frame: ViewProps["frame"], r: DOMRect): string {
   const c = toPx(frame, RESUME_RISEN.x, RESUME_RISEN.y);
-  const sx = (RESUME_RISEN.w * frame.scale) / vw;
-  const sy = (RESUME_RISEN.h * frame.scale) / vh;
-  return `translate(${c.x - vw / 2}px, ${c.y - vh / 2}px) rotate(${RESUME_RISEN.rot}deg) scale(${sx}, ${sy})`;
+  const s = (RESUME_RISEN.w * frame.scale) / r.width;
+  return `translate(${c.x - (r.left + r.width / 2)}px, ${c.y - (r.top + r.height / 2)}px) rotate(${RESUME_RISEN.rot}deg) scale(${s})`;
 }
 
 /** How many pages there are: written by scripts/rasterise-resume.mjs. */
-function usePageCount(): number | null {
-  const [n, setN] = useState<number | null>(null);
+function usePageCount(): number {
+  // 1 to start: page 1 is the sheet already drawn on the desk (cached), so it shows at once and the rest join when the count arrives.
+  const [n, setN] = useState(1);
   useEffect(() => {
     let live = true;
     fetch("/assets/resume/pages.json")
@@ -71,36 +69,58 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
   }, []);
 
   // 1x fits the page in the window (width and height), so 0.5x..4x is relative to "fit".
-  const barH = 64;
+  // The controls float over the bottom of the window (the menu bar's place), so the page leaves room for them below.
+  const barH = 84;
   const fitW = Math.max(160, Math.min(vw - (vw <= 520 ? 24 : 48), (vh - barH - 40) * PAGE_ASPECT, 980));
   const pageW = fitW * zoom;
 
   // --- grow out of the sheet, and back -------------------------------------------------
-  useLayoutEffect(() => {
+  // The risen sheet already is the résumé, so it is not loaded or faded in again (Dvija, 11 Dec): the first page moves from the
+  // sheet to its place at full opacity, and only the viewer's own UI (backdrop, bar, any later pages) fades in around it.
+  const firstPage = useRef<HTMLImageElement>(null);
+  const motion = (forward: boolean, ms: number, easing: string): Animation[] => {
     const el = root.current;
-    if (!ready || !el || reduced()) return;
-    const a = el.animate([{ transform: sheetTransform(frameRef.current), opacity: 0.2 }, { transform: "none", opacity: 1 }], {
-      duration: GROW_MS,
-      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-    });
-    return () => a.cancel();
+    const pg = firstPage.current;
+    if (!el || !pg) return [];
+    const at = sheetTransform(frameRef.current, pg.getBoundingClientRect());
+    const bg = getComputedStyle(el).backgroundColor;
+    const ui = [...el.querySelectorAll<HTMLElement>(".rv-bar, .rv-page:not(:first-child)")];
+    const kf = <T,>(a: T, b: T) => (forward ? [a, b] : [b, a]);
+    const opts: KeyframeAnimationOptions = { duration: ms, easing, fill: forward ? "none" : "forwards" };
+    return [
+      el.animate({ backgroundColor: kf("transparent", bg) }, opts),
+      pg.animate({ transform: kf(at, "none") }, opts),
+      ...ui.map((u) => u.animate({ opacity: kf(0, 1) }, opts)),
+    ];
+  };
+  useLayoutEffect(() => {
+    if (!ready || reduced()) return;
+    const anims = motion(true, GROW_MS, "cubic-bezier(0.22, 1, 0.36, 1)");
+    return () => anims.forEach((a) => a.cancel());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
   const close = useCallback(() => {
     if (closing.current) return;
     closing.current = true;
-    const el = root.current;
-    if (!el || reduced()) {
+    if (reduced()) {
       dispatch({ type: "back" });
       return;
     }
-    const a = el.animate([{ transform: "none", opacity: 1 }, { transform: sheetTransform(frameRef.current), opacity: 0.2 }], {
-      duration: 300,
-      easing: "cubic-bezier(0.4, 0, 1, 1)",
-      fill: "forwards",
-    });
-    a.onfinish = () => dispatch({ type: "back" });
-    a.oncancel = () => dispatch({ type: "back" });
+    const anims = motion(false, 300, "cubic-bezier(0.4, 0, 1, 1)");
+    if (!anims.length) {
+      dispatch({ type: "back" });
+      return;
+    }
+    let done = false;
+    const back = () => {
+      if (done) return;
+      done = true;
+      dispatch({ type: "back" });
+    };
+    anims[0].onfinish = back;
+    anims[0].oncancel = back;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);
 
   // --- focus: in on open, back to the sheet on close ------------------------------------
@@ -264,13 +284,11 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
       >
-        {pages === null ? (
-          <p className="rv-status">Loading</p>
-        ) : (
-          <div className="rv-pages">
+        <div className="rv-pages">
             {Array.from({ length: pages }, (_, i) => (
               <img
                 key={i}
+                ref={i === 0 ? firstPage : undefined}
                 className="rv-page"
                 src={`/assets/resume/page-${i + 1}.png`}
                 alt={`Dvija Patel résumé, page ${i + 1} of ${pages}`}
@@ -279,8 +297,7 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
                 draggable={false}
               />
             ))}
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );

@@ -40,7 +40,7 @@ export const PERSONAS: Persona[] = [
           "transform-origin": "left center",
           "z-index": "3"
         },
-        "text": "I wish someone would just tell me what actually matters."
+        "text": "I wish someone would just tell me which ingredients actually matter."
       },
       {
         "style": {
@@ -50,7 +50,7 @@ export const PERSONAS: Persona[] = [
           "background": "#FFC766",
           "transform-origin": "left center"
         },
-        "text": "I don’t know which brands to trust."
+        "text": "I don’t know which skincare brands to trust."
       }
     ]
   },
@@ -73,7 +73,7 @@ export const PERSONAS: Persona[] = [
           "background": "#FFF0BA",
           "transform-origin": "right center"
         },
-        "text": "If I have to research every product, I probably won’t."
+        "text": "If I have to research every serum and cleanser, I probably won’t."
       },
       {
         "style": {
@@ -83,7 +83,7 @@ export const PERSONAS: Persona[] = [
           "background": "#FFF0BA",
           "transform-origin": "right center"
         },
-        "text": "I make my decision based on the front packaging, price and offers."
+        "text": "I pick skincare based on the front packaging, price and offers."
       }
     ]
   },
@@ -106,7 +106,7 @@ export const PERSONAS: Persona[] = [
           "background": "#E8CEFF",
           "transform-origin": "right center"
         },
-        "text": "I only look something up if its expensive."
+        "text": "I only look a product up if it’s expensive."
       },
       {
         "style": {
@@ -116,7 +116,7 @@ export const PERSONAS: Persona[] = [
           "background": "#E8CEFF",
           "transform-origin": "right center"
         },
-        "text": "If some explained it simply, I’d care more"
+        "text": "If someone explained my skincare simply, I’d care more."
       }
     ]
   },
@@ -139,7 +139,7 @@ export const PERSONAS: Persona[] = [
           "background": "#A4D7FF",
           "transform-origin": "right center"
         },
-        "text": "I want to buy sustainable products, but I don’t know which claims to trust."
+        "text": "I want to buy clean skincare, but I don’t know which claims to trust."
       },
       {
         "style": {
@@ -149,7 +149,7 @@ export const PERSONAS: Persona[] = [
           "background": "#A4D7FF",
           "transform-origin": "right center"
         },
-        "text": "Reading ingredient lists feels overwhelming."
+        "text": "Reading the ingredient list on the back of a bottle feels overwhelming."
       }
     ]
   }

@@ -1,4 +1,4 @@
-// Greenera prototype: navigation between the four screens, the scan card, and
+// Solace prototype: navigation between the four screens, the scan card, and
 // the looping demo used to record the case study's hero.
 //
 // Everything that moves runs on springs (Apple's damping + response, see spring()),
@@ -385,7 +385,7 @@
   const money = (n) => `$${n.toFixed(2)}`;
 
   // Ingredient notes, shared across products: `line` for the list, `about` for the
-  // sheet. Calma's come from the Greenera Figma screens; the rest are written in the
+  // sheet. Calma's come from the Solace Figma screens; the rest are written in the
   // same short voice for the prototype's mock products.
   const NOTES = {
     "Aqua / Water / Eau": ["The base solvent. No known concerns.", "The base solvent that carries the other ingredients. No known concerns."],
@@ -485,7 +485,7 @@
         ["Soap-Free", "soap", "ai", "No soap-based cleansers in the ingredient list; it cleans with mild synthetic surfactants."],
         ["Fragrance-Free", "fragrance", "ai", "No fragrance, parfum or scent allergens in the ingredient list."],
         ["Oil-Free", "oil", "ai", "No plant or mineral oils in the ingredient list."],
-        ["Non-Comedogenic", "comedogenic", "brand", "Reported by the brand. No test results are published, so Greenera can't confirm it."],
+        ["Non-Comedogenic", "comedogenic", "brand", "Reported by the brand. No test results are published, so Solace can't confirm it."],
         ["Paraben-Free", "paraben", "ai", "No parabens in the ingredient list."],
         ["Dermatologist-Tested", "derm", "brand", "Reported by the brand. The test itself hasn't been published."],
         ["Sulfate-Free", "sulfate", "ai", "No sulfate cleansers, such as SLS or SLES, in the ingredient list."],
@@ -517,7 +517,7 @@
         ["Sulfate-Free", "sulfate", "ai", "No sulfate cleansers in the ingredient list."],
         ["Paraben-Free", "paraben", "ai", "No parabens in the ingredient list; it is preserved with sodium benzoate and potassium sorbate."],
         ["Oil-Free", "oil", "ai", "No plant or mineral oils in the ingredient list."],
-        ["Non-Comedogenic", "comedogenic", "brand", "Reported by the brand. No test results are published, so Greenera can't confirm it."],
+        ["Non-Comedogenic", "comedogenic", "brand", "Reported by the brand. No test results are published, so Solace can't confirm it."],
       ],
       ai: "Fern is Leaping Bunny certified cruelty-free, and every ingredient is named on the label. Fern hasn't published packaging or recycled-content data.",
       claim: ["“Recyclable tube”", "The brand's own claim. Whether the tube is accepted for recycling depends on where you live, and Fern hasn't said what it's made of."],
@@ -550,7 +550,7 @@
       ingredients: formula(["Aqua / Water / Eau", "Glycerin", "Caprylic/Capric Triglyceride", "Cetearyl Alcohol", "Glyceryl Stearate", "Sodium Cocoyl Glutamate", "Butyrospermum Parkii (Shea) Butter", "Squalane", "Ceramide NP", "Xanthan Gum", "Tocopherol", "Phenoxyethanol*", "Ethylhexylglycerin*"]),
     },
     birch: {
-      name: "Birch Clarifying Gel Cleanser", brand: "Birch", tint: PALETTE.ink[200],
+      name: "Birch Clarifying Gel Cleanser", brand: "Birch", photo: "assets/birch.jpg", tint: PALETTE.ink[200],
       sub: "Clarifying Cleanser for Oily Skin", form: "Gel", skin: "Oily", pack: "Bottle with pump",
       tags: ["Clarifying", "Oily skin"], desc: "Salicylic acid gel cleanser for oily and blemish-prone skin",
       was: 14.99, sizes: [["8 fl oz (Pack of 1)", 12.99, 8], ["16 fl oz (Pack of 1)", 21.99, 16]], size: 0, scents: ["Citrus", "Unscented"],
@@ -883,7 +883,7 @@
       ["Product details", `<dl><dt>Brand</dt><dd>${pr.brand}</dd><dt>Form</dt><dd>${pr.form}</dd><dt>Skin type</dt><dd>${pr.skin}</dd><dt>Scent</dt><dd>${pr.scents.join(", ")}</dd></dl>`],
       ["Specification", `<dl><dt>Size</dt><dd>${pr.sizes.map((s) => s[0]).join("; ")}</dd><dt>Ingredients</dt><dd>${pr.ingredients.length}</dd><dt>Packaging</dt><dd>${pr.pack}</dd><dt>Made in</dt><dd><span class="nd">Not disclosed</span></dd></dl>`],
       ["Shipping & Returns", "<p>Ships in 1 to 2 business days. Free returns within 30 days on unopened items.</p>"],
-      ["Policies, terms & Conditions", "<p>Prices and offers are set by the seller. Greenera scores are independent: brands can't pay to change them.</p>"],
+      ["Policies, terms & Conditions", "<p>Prices and offers are set by the seller. Solace scores are independent: brands can't pay to change them.</p>"],
       ["Warnings & Disclosure", `<p>For external use only. Avoid contact with eyes; if it gets in them, rinse well with water.${care.length ? ` Use with care if your skin reacts to ${care.slice(0, 3).join(", ")}${care.length > 3 ? " or similar" : ""}.` : ""}</p>`],
     ];
   };
@@ -910,7 +910,7 @@
       return care >= 0 ? [...good, care] : good;
     })();
     // The gallery: the photo, the front of the pack, and the label's ingredient list
-    const photo = key === "calma" ? '<div class="slide-photo calma-photo" role="img" aria-label="Calma Gentle Foaming Cleanser in a splash of water"></div>' : `<div class="slide-photo" style="background:${pr.tint}">${pr.photo ? `<img src="${pr.photo}" alt="${esc(pr.name)}, a plain unbranded bottle">` : BIRCH_ART}</div>`;
+    const photo = `<div class="slide-photo" style="background:${pr.tint}">${pr.photo ? `<img src="${pr.photo}" alt="${esc(pr.name)}">` : BIRCH_ART}</div>`;
     const slides = [
       photo,
       `<div class="slide-card front"><span class="front-brand">${pr.brand}</span><span class="front-name">${pr.name.replace(pr.brand + " ", "")}</span><span class="front-tags">${pr.claims.slice(0, 4).map((c) => c[0]).join(" · ")}</span><span class="front-size">${pr.oz}</span><span class="front-cap">On the front of the pack</span></div>`,
@@ -937,7 +937,7 @@
             <button type="button" class="p-btn green" data-act="cart">Add to Cart</button>
             <button type="button" class="p-btn ink" data-act="buy">Buy Now</button>
             <div class="p-more" data-more><div><dl>
-              <dt>Ships from</dt><dd>Greenera</dd><dt>Sold by</dt><dd>${pr.brand}</dd>
+              <dt>Ships from</dt><dd>Solace</dd><dt>Sold by</dt><dd>${pr.brand}</dd>
               <dt>Delivery</dt><dd>Tomorrow, order within 3 hrs</dd><dt>Returns</dt><dd>Free within 30 days</dd>
             </dl></div></div>
             <button type="button" class="p-more-btn" data-act="more" aria-expanded="false"><span>See more details</span>${DOWN}</button>
@@ -954,7 +954,7 @@
               </svg>
               <span class="p-ring-num">${pr.score}%</span>
               <div class="p-score-copy">
-                <p class="p-score-title">Verified Score <span class="t-tag">(AI-Generated )</span></p>
+                <p class="p-score-title">Solace Score <span class="t-tag">(AI-Generated )</span></p>
                 <button type="button" class="p-verdict" data-act="score">${pr.verdict} — expand for the full breakdown →</button>
                 <button type="button" class="p-criteria" data-act="score" aria-label="Show scoring criteria">Show scoring criteria</button>
               </div>
@@ -962,7 +962,7 @@
             <div class="p-tiles">${pr.bars.map((v, i) => `<button type="button" class="p-tile" data-act="score" data-cat="${i}" aria-label="${BAR_NAMES[i]}: ${v}%"><i style="width:${v}%;background:${tone(v)[200]}"></i><span>${BAR_NAMES[i].replace(" ", "<br>")}</span><b>${v}%</b></button>`).join("")}</div>
             <button type="button" class="p-next" data-act="score">See full breakdown ${CHEV}</button>
             <div class="p-claims">${pr.claims.map((c, i) => `<button type="button" class="p-claim" data-act="claim" data-i="${i}">${claimIcon(c)}<span>${c[0]}</span></button>`).join("")}</div>
-            ${pick ? `<button class="row pick p-pick" type="button" data-to="${pick}" aria-label="Better pick: ${esc(PRODUCTS[pick].name)}">${art(pick)}<span class="row-text"><span class="pick-line"><span class="t-small">Better pick</span><span class="pill" style="${pillStyle(PRODUCTS[pick].score)}">${PRODUCTS[pick].score}%</span></span><span class="t-name">${PRODUCTS[pick].name}</span></span><span class="row-end"><span class="t-price-sm">${PRODUCTS[pick].price}</span><span class="t-link">details ${CHEV}</span></span></button>` : `<p class="p-best">The highest-scoring cleanser Greenera has checked.</p>`}
+            ${pick ? `<button class="row pick p-pick" type="button" data-to="${pick}" aria-label="Better pick: ${esc(PRODUCTS[pick].name)}">${art(pick)}<span class="row-text"><span class="pick-line"><span class="t-small">Better pick</span><span class="pill" style="${pillStyle(PRODUCTS[pick].score)}">${PRODUCTS[pick].score}%</span></span><span class="t-name">${PRODUCTS[pick].name}</span></span><span class="row-end"><span class="t-price-sm">${PRODUCTS[pick].price}</span><span class="t-link">details ${CHEV}</span></span></button>` : `<p class="p-best">The highest-scoring cleanser Solace has checked.</p>`}
           </div>
 
           <h3 class="p-h">Ingredient Breakdown <span class="t-tag">(AI-Generated)</span></h3>
@@ -1024,7 +1024,7 @@
         case "claim": claimSheet(pr.claims[i]); break;
         case "ing": openBreakdown(key, i); break;
         case "all": openBreakdown(key); break;
-        case "brand": openSheet(`<span class="chip src ink">Brand-reported</span><h3 class="gs-title">${pr.claim[0]}</h3><p class="gs-text">${pr.claim[1]}</p><p class="gs-note">Brand-reported claims are shown as the brand wrote them, but they don't count toward the Verified Score until someone independent checks them.</p><button type="button" class="p-btn ink sm" data-close>Got it</button>`); break;
+        case "brand": openSheet(`<span class="chip src ink">Brand-reported</span><h3 class="gs-title">${pr.claim[0]}</h3><p class="gs-text">${pr.claim[1]}</p><p class="gs-note">Brand-reported claims are shown as the brand wrote them, but they don't count toward the Solace Score until someone independent checks them.</p><button type="button" class="p-btn ink sm" data-close>Got it</button>`); break;
         case "cert": certSheet(pr.certs[i]); break;
         case "acc": {
           const open = b.getAttribute("aria-expanded") !== "true";
@@ -1115,7 +1115,7 @@
   }
   function claimSheet(c) {
     const [label, cls] = SOURCE[c[2]];
-    openSheet(`<span class="chip src ${cls}">${label}</span><h3 class="gs-title with-ico">${claimIcon(c)}${c[0]}</h3><p class="gs-text">${c[3]}</p><p class="gs-note">${c[2] === "brand" ? "Brand-reported claims don't count toward the Verified Score until someone independent checks them." : c[2] === "cert" ? "Checked by an independent certifier, so it counts toward the score." : "Checked by Greenera against the published ingredient list."}</p><button type="button" class="p-btn ink sm" data-close>Got it</button>`);
+    openSheet(`<span class="chip src ${cls}">${label}</span><h3 class="gs-title with-ico">${claimIcon(c)}${c[0]}</h3><p class="gs-text">${c[3]}</p><p class="gs-note">${c[2] === "brand" ? "Brand-reported claims don't count toward the Solace Score until someone independent checks them." : c[2] === "cert" ? "Checked by an independent certifier, so it counts toward the score." : "Checked by Solace against the published ingredient list."}</p><button type="button" class="p-btn ink sm" data-close>Got it</button>`);
   }
   function certSheet(c) {
     const [name, by, text, checks] = CERT_STD[c[2]];
@@ -1131,14 +1131,14 @@
 
   for (const key of Object.keys(PRODUCTS)) buildProductPage(key);
 
-  /* ------------------------------ the Verified Score breakdown ------------------------------ */
+  /* ------------------------------ the Solace Score breakdown ------------------------------ */
 
   // One screen for every product, rebuilt when opened. Each factor opens to say what
   // it measures; a factor the brand hasn't disclosed is marked, never counted as zero.
   const bd = document.createElement("section");
   bd.className = "screen scroller";
   bd.id = "breakdown";
-  bd.setAttribute("aria-label", "Verified Score breakdown");
+  bd.setAttribute("aria-label", "Solace Score breakdown");
   // The AI note is pinned to the foot of the screen, as on the ingredient breakdown, and opens the sources
   bd.innerHTML = `<div class="scroll bd-scroll"></div><button type="button" class="ing-foot bd-foot">AI summary from published safety data ${ARROW}</button><div class="fixed-head" style="background-image:url(assets/breakdown.png)"></div><button class="hot" data-back style="left:12px;top:71px;width:40px;height:40px;border-radius:50%" aria-label="Back"></button>`;
   stage.insertBefore(bd, $("ingredients"));
@@ -1149,7 +1149,7 @@
   function openScore(key, cat) {
     const pr = PRODUCTS[key], sc = bd.querySelector(".scroll");
     sc.innerHTML = `
-      <h2 class="bd-title">Verified Score Breakdown</h2>
+      <h2 class="bd-title">Solace Score Breakdown</h2>
       <p class="bd-intro">${key === "calma" ? "" : `${pr.name}. `}Each category is the average of its factors. Missing data is marked, not counted as zero.</p>
       ${CATS.map(([name, note, factors], c) => {
         const vals = pr.factors.slice(c * 3, c * 3 + 3), known = vals.filter((v) => v != null).length, v = pr.bars[c];
@@ -1169,7 +1169,7 @@
     go("breakdown", Math.max(0, at));
   }
   function sourcesSheet() {
-    openSheet(`<span class="chip src lav">AI-Generated</span><h3 class="gs-title">How the summary is made</h3><p class="gs-text">Greenera reads the published ingredient list and the brand's disclosures, then checks each ingredient against public safety data. Certifications are checked against the certifier's own register.</p><p class="gs-label">Sources</p><ul class="gs-ul"><li>Cosmetic Ingredient Review safety assessments</li><li>EU CosIng ingredient database</li><li>Certifier registers (Cradle to Cradle, Leaping Bunny)</li><li>The brand's own published disclosures</li></ul><button type="button" class="p-btn ink sm" data-close>Close</button>`);
+    openSheet(`<span class="chip src lav">AI-Generated</span><h3 class="gs-title">How the summary is made</h3><p class="gs-text">Solace reads the published ingredient list and the brand's disclosures, then checks each ingredient against public safety data. Certifications are checked against the certifier's own register.</p><p class="gs-label">Sources</p><ul class="gs-ul"><li>Cosmetic Ingredient Review safety assessments</li><li>EU CosIng ingredient database</li><li>Certifier registers (Cradle to Cradle, Leaping Bunny)</li><li>The brand's own published disclosures</li></ul><button type="button" class="p-btn ink sm" data-close>Close</button>`);
   }
 
   /* ------------------------------ ingredient breakdown ------------------------------ */

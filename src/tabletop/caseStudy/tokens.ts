@@ -65,7 +65,7 @@ export const WEIGHT: Record<number, string> = { 400: "regular", 500: "medium", 6
  * matches against.
  */
 export const TYPE = {
-  display: "font-['Roboto_Slab'] font-normal text-[28px] leading-[30.8px]",
+  display: "font-['DM_Sans'] font-bold text-[clamp(36px,3.7vw,56px)] leading-[1.05] tracking-[-0.01em]", // H1 (type/type.css), in the title face (Title.tsx)
   headline: "text-[22px] font-medium leading-[28.6px] tracking-[-0.2px]",
   title: "text-[18px] font-medium leading-[27px]",
   body: "text-[16px] leading-[22.4px]",
@@ -79,6 +79,14 @@ export const OVERLINE = {
   fontSize: 15,
   lineHeight: "18.4px",
   letterSpacing: "0.4px",
+} as const;
+
+/** A section or sub-section heading set as an overline (the "TL;DR" look): mono caps, secondary colour. Keep the h2/h3 element; spread this into its style. */
+export const OVERLINE_HEAD = {
+  ...OVERLINE,
+  textTransform: "uppercase",
+  color: "var(--color-text-secondary)",
+  margin: 0,
 } as const;
 
 export const TYPE_ROLES: { name: string; size: number; line: number }[] = [

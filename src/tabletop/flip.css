@@ -13,6 +13,10 @@
   opacity: 0;
   transition: opacity 170ms ease-out;
 }
+/* With the leaf, the old HTML only has to be gone by the time the paper has lifted (it holds for HOLD_R first, about 50 ms): the leaf carries the same page drawn on it. */
+.tt-views[data-leaf][data-hidden] {
+  transition: opacity 50ms linear;
+}
 /* Nothing in the wrapper takes a click while a turn is under way (the views set pointer-events: auto on themselves). */
 .tt-views[data-busy] *,
 .tt-views[data-ghost] * {
@@ -28,7 +32,7 @@
   }
 }
 /* Once a page has been turned the book is already open: a view that mounts now shows at once, without its first-open entrance delay. */
-.tt-views[data-turned] :is(.ws-box, .ws-crease, .ab-box, .pg-box, .ps-sheet) {
+.tt-views[data-turned] :is(.ws-box, .ws-crease, .ab-box, .pg-box, .wr-box, .ps-sheet) {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {

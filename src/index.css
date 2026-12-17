@@ -1,5 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:ital,wght@0,500;1,500&family=Roboto+Slab:wght@400;500;700&family=Space+Mono:wght@400;700&family=Poppins:wght@500;600;700&family=Cabin+Sketch:wght@400;700&family=Caveat:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:ital,wght@0,500;1,500&family=Roboto+Slab:wght@400;500;700&family=Space+Mono:wght@400;700&family=Poppins:wght@500;600;700&family=Cabin+Sketch:wght@400;700&family=Caveat:wght@600;700&family=Funnel+Display:wght@300..800&family=Aleo:ital,wght@0,500;1,400;1,500;1,600;1,700&family=Archivo+Narrow:wght@700&display=swap');
 @import 'tailwindcss';
+
+/* The section spreads' left-page titles (views/spreadTitle.ts): DM Sans 600 pinned at opsz 14, as the Figma frames set it. */
+@font-face {
+  font-family: "DM Sans Title";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/dm-sans-title-600.woff2") format("woff2");
+}
 
 /* DM Mono ships both faces on purpose: the import used to fetch only the
    italic (ital@1), so anything asking for 'DM Mono' came out slanted whether
@@ -333,6 +342,20 @@ html[data-custom-cursor] * {
   cursor: none !important;
 }
 
+/* The googly-eyes cursor (src/tabletop/EyeCursor.tsx) takes over the pointer while it runs (a mouse, not a touch screen: it removes
+   the flag there). Text fields keep the native caret. Specificity beats the pointer/grab/default rules on the desk, the lab and
+   the 3D scene's body cursor; the inspector keeps its crosshair. */
+html[data-eyes]:not([data-inspect]),
+html[data-eyes]:not([data-inspect]) * {
+  cursor: none !important;
+}
+html[data-eyes]:not([data-inspect]) textarea,
+html[data-eyes]:not([data-inspect]) input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="image"]),
+html[data-eyes]:not([data-inspect]) [contenteditable=""],
+html[data-eyes]:not([data-inspect]) [contenteditable="true"] {
+  cursor: text !important;
+}
+
 html,
 body {
   height: 100%;
@@ -572,6 +595,23 @@ html[data-inspect] [data-app-cursor] {
   }
 }
 
+.btn-filled-light {
+  background: #e4e4e2;
+  border-color: transparent;
+  color: #212121;
+  transition:
+    background-color 200ms ease-out,
+    transform 120ms ease-out;
+}
+@media (hover: hover) {
+  .btn-filled-light:not(:disabled):hover {
+    background: #ededeb;
+  }
+}
+.btn-filled-light:not(:disabled):active {
+  transform: scale(0.98);
+}
+
 .btn-outlined {
   background: transparent;
   border-color: var(--color-text-secondary);
@@ -605,5 +645,32 @@ html[data-inspect] [data-app-cursor] {
   .btn-outlined::before,
   .btn-outlined:hover::before {
     transition: none;
+  }
+}
+
+/* Phone tap areas (QA, 15 Dec; Dvija: 44 px on phones): small buttons keep their look but catch taps over at least 44 x 44 px,
+   through an invisible layer centred on them. Desktop is unchanged. */
+@media (max-width: 699px) {
+  .tap-44,
+  .dchat-pill,
+  .dchat-chip,
+  .dchat-acts button,
+  .dchat-acts a,
+  .dchat-send {
+    position: relative;
+  }
+  .tap-44::after,
+  .dchat-pill::after,
+  .dchat-chip::after,
+  .dchat-acts button::after,
+  .dchat-acts a::after,
+  .dchat-send::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
   }
 }

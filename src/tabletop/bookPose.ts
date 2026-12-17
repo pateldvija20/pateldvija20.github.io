@@ -1,19 +1,25 @@
 /** Where the Work book and cup lie on the desk. Pure: no React, no three. */
+import { BOOK_BOX, COASTER_BOX, LID_BOX } from "./figmaLayout.ts";
 import { DP_PER_UNIT, READ_CENTRE, READ_SCALE, isPhoneWidth, readCentre, type Frame } from "./deskSpace.ts";
 
 export { READ_CENTRE, READ_SCALE };
 
 /**
- * The book's centre in desk px, its tilt in degrees (clockwise on screen; negative leans the top to
- * the left, as in sketch 01), and how much its thickness is squeezed (width and height are unchanged).
- * Traced from sketch 01: book corners (718,428) (1210,330) (1330,940) (840,1045) in sketch px.
+ * The book's centre in desk px and its tilt in degrees (clockwise on screen), from the Figma mockup (figmaLayout.ts BOOK_BOX: its visible outline,
+ * 677 x 839 mockup px, turned 4.473 degrees). `thicknessScale` is how much its thickness is squeezed (width and height are unchanged).
  */
-export const BOOK_POSE = { x: 775, y: 490, rotDeg: -11, thicknessScale: 0.55 };
+export const BOOK_POSE = { x: BOOK_BOX.cx, y: BOOK_BOX.cy, rotDeg: BOOK_BOX.rot, thicknessScale: 0.55 };
 
 /** The work book's size in scene units (work.tsx meta). */
 export const BOOK_SIZE = { w: 0.92, h: 1.14, depth: 0.19 };
 
 /** The board (cover) thickness in scene units (work.tsx `B`). */
+/**
+ * How much larger than its modelled size the closed book lies on the desk, so its outline is the mockup's 677 x 839 mockup px (about 1.146).
+ * READ_SCALE (the waiting and open book) is a little more than this, so the book still grows as it comes forward.
+ */
+export const BOOK_REST_SCALE = BOOK_BOX.w / (BOOK_SIZE.w * DP_PER_UNIT);
+
 export const BOOK_BOARD = 0.014;
 
 /**
@@ -22,12 +28,15 @@ export const BOOK_BOARD = 0.014;
  */
 export const OPEN_SLIDE = BOOK_SIZE.w / 2 - BOOK_BOARD / 2;
 
+/** The cup lid's widest radius at scale 1, scene units (objects/Cup.tsx: the lid is 0.305 across). */
+export const LID_R = 0.1525;
+
 /**
- * The cup: its foot's desk px, and how much it is scaled up so its orange ring is the size of the
- * sketch's circle (the sleeve is about 0.27 units across at 1x). The lid is always on. `lidAngleDeg` turns the cup about its
- * axis on the desk (where the sip spout points); in the chat the cup is turned to face the viewer instead.
+ * The cup: where its axis stands in desk px (the lid's centre in the mockup, 214 mockup px across) and how much it is scaled so the lid is that
+ * wide. The lid is always on. `lidAngleDeg` turns the cup about its axis (where the sip spout points); in the chat the cup is turned to face the
+ * viewer instead. It stands straight up (`tiltDeg` 0), so from above only the lid shows and it sits over its foot.
  */
-export const CUP_POSE = { x: 1262, y: 700, scale: 1.5, lidAngleDeg: 135, tiltDeg: 11 };
+export const CUP_POSE = { x: LID_BOX.c.x, y: LID_BOX.c.y, scale: LID_BOX.d / DP_PER_UNIT / (2 * LID_R), lidAngleDeg: 127, tiltDeg: 0 };
 
 /** Desk px to world: desk (x, y) is world (x / DP_PER_UNIT, 0, y / DP_PER_UNIT). */
 export function deskToWorld(x: number, y: number): { x: number; y: number; z: number } {
@@ -55,8 +64,8 @@ export function spreadDesk(): { w: number; h: number } {
 
 export type BookPoseState = { x: number; y: number; rotDeg: number; scale: number };
 
-/** On the desk: the sketch's tilt, unscaled. */
-export const REST_POSE: BookPoseState = { x: BOOK_POSE.x, y: BOOK_POSE.y, rotDeg: BOOK_POSE.rotDeg, scale: 1 };
+/** On the desk: the mockup's tilt and size. */
+export const REST_POSE: BookPoseState = { x: BOOK_POSE.x, y: BOOK_POSE.y, rotDeg: BOOK_POSE.rotDeg, scale: BOOK_REST_SCALE };
 /** Brought up and waiting: straight, centred, larger. */
 export const WAIT_POSE: BookPoseState = { x: READ_CENTRE.x, y: READ_CENTRE.y, rotDeg: 0, scale: READ_SCALE };
 /** Open: straight, centred on the spine, the same size as waiting (so opening is only the cover swinging). */
@@ -77,8 +86,25 @@ export const PHONE_WAIT_FILL = 0.96;
 
 export const DESK_PLACE: ReadPlace = { x: READ_CENTRE.x, y: READ_CENTRE.y, openScale: READ_SCALE, waitScale: READ_SCALE, phone: false };
 
+/** Window px kept clear under the open book for the pill nav: its 16 px from the bottom, its 49 px, and a 16 px gap (Dvija, 16 Dec: no overlap). */
+export const NAV_RESERVE = 81;
+
+/**
+ * How large the open (and waiting) book is on a window of 700 px or more: READ_SCALE, unless the window is too short for it to clear the
+ * pill nav; then smaller, just enough for its bottom edge to stop NAV_RESERVE above the window's bottom. It stays centred on READ_CENTRE.
+ */
+export function readScaleFor(f: Frame, vh: number): number {
+  const half = ((BOOK_SIZE.h * DP_PER_UNIT) / 2) * f.scale;
+  const room = vh / 2 - NAV_RESERVE;
+  if (!(half > 0) || !Number.isFinite(room)) return READ_SCALE;
+  return Math.max(0.6, Math.min(READ_SCALE, room / half));
+}
+
 export function readPlace(f: Frame, vw: number, vh: number): ReadPlace {
-  if (!isPhoneWidth(vw, vh)) return DESK_PLACE;
+  if (!isPhoneWidth(vw, vh)) {
+    const s = readScaleFor(f, vh);
+    return s >= READ_SCALE ? DESK_PLACE : { x: READ_CENTRE.x, y: READ_CENTRE.y, openScale: s, waitScale: s, phone: false };
+  }
   const c = readCentre(f, vw, vh);
   // Open, the two pages fit the width; waiting, the book stays inside the window, centred.
   const fit = (PHONE_OPEN_FILL * vw) / (2 * BOOK_SIZE.w * DP_PER_UNIT * f.scale);
@@ -135,11 +161,23 @@ export function mixPose(a: BookPoseState, b: BookPoseState, m: number): BookPose
 }
 
 /**
- * The frame the spread views (Work, Playground, About) are given: the desk frame grown by READ_SCALE about the desk's centre.
+ * The frame the spread views (Work, Playground, About) are given: the desk frame grown by READ_SCALE (or `k`, the open book's scale for
+ * this window: readPlace's openScale) about the desk's centre.
  * Then `spreadRect(readFrame(f), OPEN_POSE, d.w, d.h)` is exactly the open book's pages, and the view's own `scale(frame.scale)`
  * grows its content with them. The centre stays where it was in the window.
  */
-export function readFrame(f: Frame, centre: { x: number; y: number } = READ_CENTRE): Frame {
-  const k = READ_SCALE;
+export function readFrame(f: Frame, centre: { x: number; y: number } = READ_CENTRE, k: number = READ_SCALE): Frame {
   return { scale: f.scale * k, ox: f.ox + centre.x * f.scale * (1 - k), oy: f.oy + centre.y * f.scale * (1 - k) };
 }
+
+/**
+ * The coaster under the cup: round kraft board, 256 mockup px across (1.196 times the lid), centred on (1492, 870) while the lid is centred on
+ * (1498, 860), so the board is offset from the cup's axis by `shiftX`, `shiftZ` (scene units; +x right, +z down the screen). 0.0125 scene units
+ * thick is about 3 mm (the cup, 0.42 tall at 1x, is about 150 mm at 1.09x).
+ */
+export const COASTER = {
+  diameter: COASTER_BOX.d / DP_PER_UNIT,
+  thick: 0.0125,
+  shiftX: (COASTER_BOX.c.x - LID_BOX.c.x) / DP_PER_UNIT,
+  shiftZ: (COASTER_BOX.c.y - LID_BOX.c.y) / DP_PER_UNIT,
+};

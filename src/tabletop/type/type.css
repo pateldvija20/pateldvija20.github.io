@@ -1,0 +1,84 @@
+/*
+ * The site's type scale (Dvija, 13 Dec).
+ *   Titles: DM Sans, vowels in Aleo italic at the same weight, sized so their capitals (and x-height) stand exactly as tall as DM Sans's:
+ *           Aleo's cap height is 0.721 em, DM Sans's 0.700, so a vowel is 0.9705 em (Dvija, 13 Dec, replacing "2px smaller").
+ *           DM Sans at its standard optical size (opsz 14), as Figma and the canvas page copies set it: the browser's automatic
+ *           display cut ran PLAYGROUND 835 long against the Figma's 877.
+ *   Body: DM Sans.  Labels and captions: DM Mono 500.
+ * Book spreads use the Figma's frame px as `--u` units (the book scales them); HTML pages use screen px.
+ *
+ *   Spreads (frame px)                                     Pages (screen px)
+ *   Display   128 / 600 / 1.00 / 0       UPPER           H1   clamp(36–56) / 700 / 1.05 / -0.01em
+ *   Title L    84 / 600 / 1.00 / 0       UPPER           H2   32 / 600 / 1.15 / 0
+ *   Title M    64 / 700 / 1.00 / +0.03em                 H3   22 / 600 / 1.25 / 0
+ *   Body L     24 / 500 / 1.40                          Body L 18 / 500 / 1.40   Body 17 / 400 / 1.60   Body S 15 / 400 / 1.50
+ *   Label      24 / 500 / 1.20 / +0.04em UPPER           Label 13 / 500 / 1.20 / +0.04em UPPER   Caption 12 / 500 / 1.40 / +0.02em
+ */
+:root {
+  --font-title: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-vowel: "Aleo", Georgia, serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "DM Mono", ui-monospace, monospace;
+
+  --type-h1: clamp(36px, 3.7vw, 56px);
+  --type-h2: 32px;
+  --type-h3: 22px;
+  --type-body-l: 18px;
+  --type-body: 17px;
+  --type-body-s: 15px;
+  --type-label: 13px;
+  --type-caption: 12px;
+}
+
+.t-title {
+  font-family: var(--font-title);
+  font-variation-settings: "opsz" 14;
+}
+.t-v {
+  font-family: var(--font-vowel);
+  font-style: italic;
+  font-weight: inherit;
+  font-size: 0.9705em;
+}
+
+.t-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Pages (screen px). */
+.t-h1 {
+  font: 700 var(--type-h1) / 1.05 var(--font-title);
+  font-variation-settings: "opsz" 14;
+  letter-spacing: -0.01em;
+}
+.t-h2 {
+  font: 600 var(--type-h2) / 1.15 var(--font-title);
+  letter-spacing: 0;
+}
+.t-h3 {
+  font: 600 var(--type-h3) / 1.25 var(--font-title);
+  letter-spacing: 0;
+}
+.t-body-l {
+  font: 500 var(--type-body-l) / 1.4 var(--font-body);
+}
+.t-body {
+  font: 400 var(--type-body) / 1.6 var(--font-body);
+}
+.t-body-s {
+  font: 400 var(--type-body-s) / 1.5 var(--font-body);
+}
+.t-label {
+  font: 500 var(--type-label) / 1.2 var(--font-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.t-caption {
+  font: 500 var(--type-caption) / 1.4 var(--font-label);
+  letter-spacing: 0.02em;
+}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "./Button";
 import { MONO } from "./caseStudyBits";
-import { COLOR, OVERLINE, TYPE } from "./tokens";
+import { COLOR, OVERLINE, OVERLINE_HEAD, TYPE } from "./tokens";
 
 /**
  * The Bind Desk case study's parts, made reusable: full-bleed bands, looping
@@ -35,6 +35,7 @@ export const STATEMENT = TYPE.headline;
 export const H3 = TYPE.title;
 export const H4 = `${TYPE.body} font-medium`;
 export const TITLE = TYPE.display;
+export { OVERLINE_HEAD };
 export const LABEL = OVERLINE;
 export const ITEM_LABEL = { ...OVERLINE, fontSize: 12 };
 
@@ -48,7 +49,7 @@ const SRC = "src/pieces/caseStudyKit.tsx";
 /** The small uppercase eyebrow, in the portfolio's mono. */
 export function Eyebrow({ children, className = "", style, item = false }: { children: ReactNode; className?: string; style?: CSSProperties; item?: boolean }) {
   return (
-    <p data-ui="Overline" data-src={`${SRC} › Eyebrow`} className={`uppercase ${className}`} style={{ ...(item ? ITEM_LABEL : LABEL), color: MUTED, ...style }}>
+    <p data-ui="Overline" data-src={`${SRC} › Eyebrow`} className={`uppercase ${className}`} style={{ ...(item ? ITEM_LABEL : LABEL), color: item ? MUTED : "var(--cs-accent, " + MUTED + ")", ...style }}>
       {children}
     </p>
   );
@@ -57,7 +58,7 @@ export function Eyebrow({ children, className = "", style, item = false }: { chi
 /** A subsection's headline, 32px above what it introduces. */
 export function SectionHead({ title }: { title: string }) {
   return (
-    <h3 data-ui="Headline" data-src={`${SRC} › SectionHead`} className={`mb-8 max-w-3xl ${STATEMENT}`}>
+    <h3 data-ui="Overline" data-src={`${SRC} › SectionHead`} className="mb-8 max-w-3xl" style={{ ...OVERLINE_HEAD, marginBottom: 32 }}>
       {title}
     </h3>
   );
@@ -70,12 +71,12 @@ export const P = ({ children, className = "" }: { children: ReactNode; className
 );
 
 export const Strong = ({ children }: { children: ReactNode }) => (
-  <strong className="font-semibold" style={ink}>
+  <strong className="font-semibold" style={{ color: "var(--cs-strong, var(--cs-ink, #18191a))" }}>
     {children}
   </strong>
 );
 
-/** Copy with its key phrases marked `**like this**`: the phrases set bright and semibold, the rest left muted. */
+/** Copy with its key phrases marked `**like this**`: the phrases set near-white and semibold, the rest left muted. */
 export function Marked({ text }: { text: string }) {
   return <>{text.split("**").map((part, i) => (i % 2 === 1 ? <Strong key={i}>{part}</Strong> : part))}</>;
 }
@@ -101,7 +102,7 @@ export function Band({ label, children }: { label: string; children: ReactNode }
         borderBlock: `1px solid ${DIVIDER}`,
       }}
     >
-      <p data-ui="Overline" data-src={`${SRC} › Band`} className="mb-3 uppercase" style={{ ...LABEL, color: MUTED }}>
+      <p data-ui="Overline" data-src={`${SRC} › Band`} className="mb-3 uppercase" style={{ ...LABEL, color: "var(--cs-accent, " + MUTED + ")" }}>
         {label}
       </p>
       <div className="max-w-3xl">{children}</div>
@@ -112,7 +113,7 @@ export function Band({ label, children }: { label: string; children: ReactNode }
 /** Opens a prototype in its own tab. It is a separate app, not a page of this one. */
 export function PrototypeLink({ href, children, outline = false }: { href: string; children: ReactNode; outline?: boolean }) {
   return (
-    <Button href={href} target="_blank" rel="noreferrer" variant={outline ? "outlined" : "filled"}>
+    <Button href={href} target="_blank" rel="noreferrer" variant={outline ? "filled-light" : "filled"}>
       {children}
       <span className="sr-only">(opens in a new tab)</span>
     </Button>

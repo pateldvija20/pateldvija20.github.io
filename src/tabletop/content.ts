@@ -43,3 +43,20 @@ export const CONTACT_LINKS: { label: string; href: string | null }[] = [
 export const CALENDLY_URL: string | null = null;
 /** Where "open my mail app" goes (the address the contact API already delivers to). */
 export const MAIL_TO = "pateldvija20@gmail.com";
+
+/**
+ * When Dvija takes 15-minute calls (the chat's "Request a 15-min call" slot picker). `days` are weekdays (0 = Sunday), `windows`
+ * are local [start, end] times in `timeZone` ("24:00" is midnight at the day's end), and `leadDays` is how many days ahead the first
+ * offered day is. A slot is a 15-minute call on a 30-minute grid, so a window's last start is the last grid time that still ends by
+ * its end. Dvija, 14 Dec: Pacific time, 9am–5pm and 9pm–midnight. api/_lib/callFormat.ts keeps a copy of the zone for the email.
+ */
+export type CallHours = { timeZone: string; days: number[]; windows: [string, string][]; leadDays: number };
+export const CALL_HOURS: CallHours = {
+  timeZone: "America/Los_Angeles",
+  days: [1, 2, 3, 4, 5],
+  windows: [
+    ["09:00", "17:00"],
+    ["21:00", "24:00"],
+  ],
+  leadDays: 1,
+};

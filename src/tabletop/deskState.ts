@@ -1,18 +1,21 @@
 /** Which view the desk is showing, and how URLs and actions move between views. Pure: no React, no three. */
-import { WORK_ROWS, rowBySlug } from "./workIndex.ts";
+import { rowBySlug } from "./workIndex.ts";
+import { externalCaseOf } from "./caseStudy/externalCases.ts";
 
-export type Section = "work" | "playground" | "about";
+export type Section = "work" | "playground" | "writing" | "about";
 
 /**
- * One place the open book can be turned to: a section's own spread, or (in Work) one project's spread. Turning the page goes one
- * step along PAGE_STOPS: Work index, then each AVAILABLE project, then Playground, then About.
+ * One place the open book can be turned to: a section's own spread. Turning the page goes one step along PAGE_STOPS: Work, Playground,
+ * Writing, About. The projects have no spreads of their own any more (Dvija, 12 Dec): the Work spread opens each one in place, as an accordion.
+ * `slug` stays in the type for the Work book's pinned row (see DeskView), but a stop never carries one.
  */
 export type Stop = { section: Section; slug?: string };
 
 export const PAGE_STOPS: readonly Stop[] = [
   { section: "work" },
-  ...WORK_ROWS.filter((r) => r.available).map((r): Stop => ({ section: "work", slug: r.slug })),
   { section: "playground" },
+  // Writing comes before About, which is the last spread (Dvija, 16 Dec; it was after About).
+  { section: "writing" },
   { section: "about" },
 ];
 
@@ -43,17 +46,18 @@ export function bookAt(s: Stop): DeskView {
   return s.slug ? { kind: "book", section: s.section, page: 0, slug: s.slug } : { kind: "book", section: s.section, page: 0 };
 }
 
-/** The stop an open-book view is at (null for any other view). */
+/** The stop an open-book view is at (null for any other view). A pinned Work row is not a stop of its own: the Work spread is. */
 export function stopOf(v: DeskView): Stop | null {
-  return v.kind === "book" ? { section: v.section, ...(v.slug ? { slug: v.slug } : null) } : null;
+  return v.kind === "book" ? { section: v.section } : null;
 }
 
 export type DeskView =
   | { kind: "desk" }
   /** A book brought up toward the camera and waiting to be opened at `section` (the shelf's "focus"). It has no route: its address is "/". */
   | { kind: "focus"; section: Section }
-  /** The open book. `slug` is set on a Work project's own spread (left page its hero, right page its text and the "Read the case study" button). */
-  | { kind: "book"; section: Section; page: number; slug?: string }
+  /** The open book. In Work, `slug` is the row kept open (clicked) in the index, so /work/<slug> lands with that project open. */
+  /** `keepRow`: on Play or About, the Work row that was open when the page turned away, so turning back finds it still open (not in the URL). */
+  | { kind: "book"; section: Section; page: number; slug?: string; keepRow?: string }
   | { kind: "case"; slug: string }
   | { kind: "canvas"; pieceId: string | null }
   | { kind: "resume" }
@@ -67,7 +71,7 @@ export type DeskAction =
   /** Turn the page of the open book: on to the next stop (PAGE_STOPS) or back. Nothing past either end. */
   | { type: "nextSection" }
   | { type: "prevSection" }
-  /** An available row of the Work index was chosen: turn to that project's spread. */
+  /** A row of the Work index was clicked: keep it open (its address becomes /work/<slug>). `openSection` work lets it go again. */
   | { type: "openProject"; slug: string }
   /** From the spread (button or scrolling down), or a link inside a case: the case study itself. */
   | { type: "openCase"; slug: string }
@@ -96,11 +100,17 @@ export function reduce(view: DeskView, a: DeskAction): DeskView {
       if (view.kind !== "book") return view;
       const at = stopOf(view)!;
       const to = a.type === "nextSection" ? nextStopOf(at) : prevStopOf(at);
-      return to ? bookAt(to) : view;
+      if (!to) return view;
+      // An open Work row survives the page turn (Dvija, 12 Dec): carried while on the other sections, open again on the way back.
+      const row = view.section === "work" ? view.slug : view.keepRow;
+      if (!row) return bookAt(to);
+      return to.section === "work" ? bookAt({ section: "work", slug: row }) : { ...bookAt(to), keepRow: row } as DeskView;
     }
     case "openProject":
       return available(a.slug) ? bookAt({ section: "work", slug: a.slug }) : view;
     case "openCase":
+      // A project whose case study lives on another site has no reader here: the spread's button opens that page itself.
+      if (externalCaseOf(a.slug)) return view;
       return { kind: "case", slug: a.slug };
     case "openCanvas":
       return { kind: "canvas", pieceId: a.pieceId };
@@ -111,7 +121,7 @@ export function reduce(view: DeskView, a: DeskAction): DeskView {
     case "back":
       switch (view.kind) {
         case "case":
-          // Back from a case study returns to that project's spread.
+          // Back from a case study returns to the Work spread with that project open.
           return available(view.slug) ? bookAt({ section: "work", slug: view.slug }) : bookWork(0);
         case "canvas":
           return { kind: "book", section: "playground", page: 0 };
@@ -148,7 +158,9 @@ export function pathToView(path: string): DeskView {
       return s;
     }
   });
-  const [rawHead, second, third] = parts;
+  const [rawHead, rawSecond, third] = parts;
+  // Greenera was renamed Solace (14 Dec 2026, briefly Aveneer): old links still open it.
+  const second = rawSecond?.toLowerCase() === "greenera" || rawSecond?.toLowerCase() === "aveneer" ? "solace" : rawSecond;
   switch (rawHead?.toLowerCase()) {
     case undefined:
     case "room":
@@ -156,18 +168,20 @@ export function pathToView(path: string): DeskView {
     case "work": {
       const row = second ? rowBySlug(second.toLowerCase()) : undefined;
       if (!row?.available) return bookWork(0);
-      // /work/<slug> is the project's spread; /work/<slug>/read is its case study.
-      return third?.toLowerCase() === "read" ? { kind: "case", slug: row.slug } : bookAt({ section: "work", slug: row.slug });
+      // /work/<slug> is the Work spread with that project open; /work/<slug>/read is its case study.
+      return third?.toLowerCase() === "read" && !externalCaseOf(row.slug) ? { kind: "case", slug: row.slug } : bookAt({ section: "work", slug: row.slug });
     }
     case "projects": {
-      // The legacy address goes to the spread (the case study is one step on from it).
+      // The legacy address goes to the Work spread with that project open.
       const row = second ? rowBySlug(second.toLowerCase()) : undefined;
       return row?.available ? bookAt({ section: "work", slug: row.slug }) : bookWork(0);
     }
     case "play":
     case "playground":
-      if (second === "all") return { kind: "canvas", pieceId: third ?? null };
+      // The old canvas addresses (/playground/all/...) land on the spread that replaced it (Dvija, 13 Dec).
       return { kind: "book", section: "playground", page: 0 };
+    case "writing":
+      return { kind: "book", section: "writing", page: 0 };
     case "about":
       return { kind: "book", section: "about", page: 0 };
     case "resume":

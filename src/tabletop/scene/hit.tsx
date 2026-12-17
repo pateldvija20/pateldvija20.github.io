@@ -54,5 +54,13 @@ export function isBlocked(e: { nativeEvent?: Event }): boolean {
 
 /** How dark the chat's scrim has made the desk, 0..1 (the scrim's own opacity), written by the book each frame and read by its landing shadow so it fades with it. */
 export const bookDim = { v: 0 };
-/** The scrim's colour and strength (chatPanel.css .dchat-scrim: rgb(16 16 16 / 0.62)). */
-export const SCRIM = { color: "#101010", alpha: 0.62 };
+/** The closed book's shine, written by the book each frame: `hover` 0..1 (the pointer over it), `open` 0..1 and the cover's world normal (n). The light follows the cursor (Dvija, 11 Dec). */
+export const bookGlow = { hover: 0, open: 0, nx: 0, ny: 1, nz: 0 };
+/** How far the desk has gone dark behind a selected (waiting) book, 0..1, like the résumé's backdrop (Dvija, 11 Dec). Eased by the book; read by the cup, coaster and shadows. */
+export const deskDark = { v: 0 };
+/** The desk menu's Work, Play or About link is hovered: the book lifts as if hovered (DeskChrome). */
+export const menuHint = { book: false };
+/** Eased about as fast as the HTML backdrop's 320 ms opacity transition (tabletop.css .desk-dark). */
+export const DARK_RATE = 9;
+/** The chat scrim no longer dims the desk (alpha 0); kept so the coaster/book share one value. */
+export const SCRIM = { color: "#101010", alpha: 0 };

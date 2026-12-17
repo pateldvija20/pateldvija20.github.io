@@ -9,6 +9,7 @@ import { deskToWorld } from "../bookPose.ts";
 import type { DeskAction, DeskView } from "../deskState.ts";
 import DeskBook from "./DeskBook";
 import { HitProvider, isBlocked } from "./hit";
+import Coaster from "./Coaster";
 import DeskCup from "./DeskCup";
 import DeskLight from "./DeskLight";
 import LandShadow from "./LandShadow";
@@ -54,7 +55,7 @@ export function bookOpenFor(view: DeskView): number {
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The cover hinge, 0..1: tweened (700 ms ease-in-out) as the view changes, instantly under reduced motion. A ref, so the frame loop reads it without re-rendering. */
+/** The cover hinge, 0..1: tweened (1 s, a clear ease in and out: Dvija, 11 Dec, slower and noticeable without dragging) as the view changes, instantly under reduced motion. A ref, so the frame loop reads it without re-rendering. */
 function useOpenRef(view: DeskView) {
   const target = bookOpenFor(view);
   const ref = useRef({ current: target });
@@ -65,7 +66,7 @@ function useOpenRef(view: DeskView) {
       o.current = target;
       return;
     }
-    const tween = gsap.to(o, { current: target, duration: 0.7, ease: "power2.inOut", overwrite: true });
+    const tween = gsap.to(o, { current: target, duration: 1, ease: "power3.inOut", overwrite: true });
     return () => {
       tween.kill();
     };
@@ -147,6 +148,7 @@ export default function DeskScene({ frame, view, dispatch }: Props) {
           <DeskBook view={view} dispatch={dispatch} open={open} frame={frame} />
           <LandShadow which="book" />
           <LandShadow which="cup" />
+          <Coaster />
           <DeskCup dispatch={dispatch} lift={0} spin={0} />
           <Ready
             onReady={() => {

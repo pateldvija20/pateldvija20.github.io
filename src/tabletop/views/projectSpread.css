@@ -8,7 +8,7 @@
   z-index: 10;
   /* The box takes no click itself; only the button does. */
   pointer-events: none;
-  animation: pj-in 220ms ease-out 520ms both;
+  animation: pj-in 240ms ease-out 800ms both;
   --ink: #212121;
   --paper: #fdfeff;
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
@@ -106,7 +106,22 @@
   }
 }
 
-/* The phone sheet: image, text, button. */
+/* The phone sheet: image, text, button. Light like the other sheets; only Bind Desk's (pj-editorial) is the dark paper. */
+.ps-sheet.pj-sheet.pj-editorial {
+  background: #140c04;
+  --page: #140c04;
+  --paper: #140c04;
+  --ink: #ba8c66;
+  --dim: #9c7757;
+  color: #ba8c66;
+}
+.pj-editorial .ps-grab {
+  background: rgba(186, 140, 102, 0.3);
+}
+.pj-editorial .ps-back {
+  background: var(--ink);
+  color: var(--page);
+}
 .pj-sheet .ps-body {
   display: flex;
   flex-direction: column;
@@ -115,7 +130,7 @@
 .pj-img {
   position: relative;
   width: 100%;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   background: var(--bg, #eceef2);
 }

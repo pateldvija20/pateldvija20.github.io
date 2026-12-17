@@ -4,6 +4,16 @@ import * as THREE from "three";
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { sleeveInk } from "../scene/cupState";
 import { toy } from "../three/materials";
+import { penInk, penVersion } from "../pen/pen";
+import { fitStrokes, inkWidth, revealStrokes, smoothStroke, strokeLength, strokeTaper, type Stroke } from "../pen/penStrokes";
+
+/** The pen's strokes smoothed once per name (the model gives jagged polylines). */
+const smoothed = new WeakMap<Stroke[], Stroke[]>();
+const smoothOf = (raw: Stroke[]) => {
+  let s = smoothed.get(raw);
+  if (!s) smoothed.set(raw, (s = raw.map((x) => smoothStroke(x, 3))));
+  return s;
+};
 
 /**
  * The takeaway cup: a white paper cup with a slight taper and a rolled rim, a white sip lid (a skirt and bead that grip the rim, a tall
@@ -18,7 +28,69 @@ import { toy } from "../three/materials";
 export const CUP_SIZE = { width: 0.31, height: 0.42, depth: 0.31 };
 
 /** The wordmark on the sleeve. */
-const WORDMARK = "dvija";
+/** Dvija's logo (Figma 231:45309), drawn on the sleeve where the "dvija" wordmark was: a paper-white wave and a yellow star with eyes. */
+const LOGO_W = 1011;
+const LOGO_H = 1068;
+const LOGO_WAVE = "M392 285.001V284.998C495.7 284.998 595.152 326.193 668.479 399.52C741.805 472.847 783 572.299 783 675.998C783 779.698 741.805 879.15 668.479 952.477C599.675 1021.28 507.869 1061.79 411.135 1066.53C404.73 1067.5 398.174 1068 391.5 1068H131V1067.99C130.833 1068 130.667 1068 130.5 1068C58.4268 1068 0 1009.57 0 937.498C0 865.425 58.4268 806.998 130.5 806.998C130.667 806.998 130.833 807.001 131 807.001V805.994C202.843 805.725 261 747.405 261 675.498C261 608.917 211.138 553.984 146.718 545.998H131V545.994C130.833 545.995 130.667 545.998 130.5 545.998C58.4268 545.998 0 487.571 0 415.498C0 343.425 58.4268 284.998 130.5 284.998C130.667 284.998 130.833 285.001 131 285.001V284.998H391.5C391.667 284.998 391.833 285.001 392 285.001ZM392 546.001V545.998H391.5C391.667 545.998 391.833 546.001 392 546.001Z";
+const LOGO_STAR = "M286.435 728.472C224.693 741.448 180.986 669.543 220.933 620.709L336.413 479.541L249.836 308.658C221.322 252.378 279.465 191.549 336.974 217.496L503.221 292.505L645.874 164.647C692.856 122.538 766.659 162.956 756.482 225.221L727.059 405.219L887.48 509.917C940.314 544.4 920.374 626.153 857.596 632.437L676.117 650.605L616.503 832.657C596.869 892.615 512.745 894.513 490.427 835.501L437.91 696.638L286.435 728.472Z";
+let logoPaths: { wave: Path2D; star: Path2D } | null = null;
+/** Fills a shape with satin stitches: close parallel threads at `angle`, each with a lit side and a shaded side, like embroidery. */
+function satin(g: CanvasRenderingContext2D, path: Path2D, base: string, lit: string, shade: string, angle: number, gap: number) {
+  g.save();
+  g.clip(path);
+  g.fillStyle = base;
+  g.fill(path);
+  g.translate(LOGO_W / 2, LOGO_H / 2);
+  g.rotate(angle);
+  g.lineCap = "butt";
+  for (let x = -900; x < 900; x += gap) {
+    g.strokeStyle = shade;
+    g.lineWidth = gap * 0.28;
+    g.beginPath();
+    g.moveTo(x, -900);
+    g.lineTo(x, 900);
+    g.stroke();
+    g.strokeStyle = lit;
+    g.lineWidth = gap * 0.3;
+    g.beginPath();
+    g.moveTo(x + gap * 0.42, -900);
+    g.lineTo(x + gap * 0.42, 900);
+    g.stroke();
+  }
+  g.restore();
+}
+
+/** The logo as an embroidered patch on the sleeve (Dvija, 14 Dec: "like it is stitched"): satin-stitch fills, a raised edge, a soft shadow. */
+function drawLogo(g: CanvasRenderingContext2D) {
+  logoPaths ??= { wave: new Path2D(LOGO_WAVE), star: new Path2D(LOGO_STAR) };
+  const { wave, star } = logoPaths;
+  // Raised off the card: a soft shadow under the thread (shadow sizes are canvas px, not logo units).
+  g.save();
+  g.shadowColor = "rgba(70, 20, 6, 0.55)";
+  g.shadowBlur = 2.5;
+  g.shadowOffsetY = 1.2;
+  g.fillStyle = "#E9E1D6";
+  g.fill(wave);
+  g.fill(star);
+  g.restore();
+  // Satin fills, the threads of each shape at their own angle so the two read as separate pieces of stitching.
+  // Each piece gets its tight darker border stitch right after its fill, so the star (sewn last) sits over the wave's edge.
+  g.lineJoin = "round";
+  g.lineWidth = 22;
+  satin(g, wave, "#F2ECE3", "#FBF7F2", "#D9CFC2", Math.PI / 3, 34);
+  g.strokeStyle = "rgba(150, 120, 90, 0.55)";
+  g.stroke(wave);
+  satin(g, star, "#F7D35A", "#FFE58A", "#D9AE34", -Math.PI / 5, 34);
+  g.strokeStyle = "rgba(170, 120, 20, 0.7)";
+  g.stroke(star);
+  // Eyes: two French knots.
+  g.fillStyle = "#212121";
+  for (const [cx, cy] of [[573, 333.519], [669.753, 381.517]]) {
+    g.beginPath();
+    g.ellipse(cx, cy, 34, 26, (120 * Math.PI) / 180, 0, Math.PI * 2);
+    g.fill();
+  }
+}
 
 /* ---------- Measurements (from the photo, scaled to 0.42 tall) ---------- */
 
@@ -400,21 +472,17 @@ function sleeveMap() {
     g.fillRect(0, e * 0.6, W, e * 0.5);
     g.fillStyle = "rgba(110,40,20,0.35)";
     g.fillRect(0, H - e, W, e);
-    // The wordmark: small, wide, spaced, at the front, low on the band.
+    // The logo: small, at the front, low on the band, where the wordmark sat (its bottom on the wordmark's baseline).
     const pxY = H / h;
     const rText = rc(0.09) + t;
     const pxX = W / (Math.PI * 2 * rText);
-    const capH = 0.0175 * pxY;
-    const size = capH / 0.72;
+    const logoH = 0.034 * pxY;
+    const k = logoH / LOGO_H;
     g.save();
     g.translate(W / 2, H - (0.081 - y0) * pxY);
-    g.scale((pxX / pxY) * 0.82, 1);
-    g.font = `600 ${size}px "DM Sans", "Helvetica Neue", Arial, sans-serif`;
-    (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${size * 0.16}px`;
-    g.textAlign = "center";
-    g.textBaseline = "alphabetic";
-    g.fillStyle = "#FBF7F2";
-    g.fillText(WORDMARK, size * 0.1, 0);
+    g.scale((pxX / pxY) * k, k); // true proportions: only the sleeve texture's own stretch is undone, no squeeze
+    g.translate(-LOGO_W / 2, -LOGO_H);
+    drawLogo(g);
     g.restore();
     tex.needsUpdate = true;
   };
@@ -424,9 +492,70 @@ function sleeveMap() {
   const [cc, cg] = canvas(1, 1);
   let drawn = 0;
   let maskKey = "";
+  /** The pen's strokes, centred where the font's name sits, laid down by arc length with a round marker tip. */
+  const penLayer = (raw: Stroke[], p: number) => {
+    const strokes = smoothOf(raw);
+    const pxY = H / h;
+    const rText = rc(0.09) + t;
+    const pxX = W / (Math.PI * 2 * rText);
+    const sx = (pxX / pxY) * 0.82;
+    const boxH = 0.085 * pxY * 0.95;
+    const boxW = inkLayout.maxFrac > 0 ? (inkLayout.maxFrac * W) / sx : Infinity;
+    const fit = fitStrokes(strokes, boxW, boxH * 2);
+    if (!fit) return;
+    // A fixed size per line of writing (so "Jo" and "Alexandra" have the same letter height), shrunk only to fit the width.
+    // Letters about as tall as the font's name was (a pen line's x-height and loops fill ~0.4 of a line), shrunk only to fit the width.
+    const scale = Math.min(boxH / 0.4, fit.scale);
+    const lw = 0.0375 * scale; // a felt marker on card, a quarter finer than it was (Dvija, 15 Dec)
+    g.save();
+    g.translate(W / 2, H * 0.42); // a little high, so descenders clear the logo below
+    g.scale(sx, 1);
+    g.rotate(-0.03);
+    g.strokeStyle = "#16120F";
+    g.fillStyle = "#16120F";
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    let arc = 0;
+    for (const s of revealStrokes(strokes, p)) {
+      const X = (q: { x: number }) => (q.x - fit.cx) * scale;
+      const Y = (q: { y: number }) => (q.y - fit.cy) * scale;
+      if (s.length < 2) {
+        g.beginPath();
+        g.arc(X(s[0]), Y(s[0]), lw * 0.5, 0, Math.PI * 2);
+        g.fill();
+        continue;
+      }
+      // Lighter where the pen lands and lifts; measured on the whole stroke, so a stroke still being revealed keeps its taper.
+      const full = strokes.find((f) => f[0] === s[0]) ?? s;
+      const L = Math.max(1e-6, strokeLength(full));
+      let along = 0;
+      for (let i = 1; i < s.length; i++) {
+        const seg = Math.hypot(s[i].x - s[i - 1].x, s[i].y - s[i - 1].y);
+        arc += seg;
+        along += seg;
+        g.lineWidth = lw * inkWidth(arc) * strokeTaper((along - seg / 2) / L);
+        g.beginPath();
+        g.moveTo(X(s[i - 1]), Y(s[i - 1]));
+        g.lineTo(X(s[i]), Y(s[i]));
+        g.stroke();
+      }
+    }
+    g.restore();
+    tex.needsUpdate = true;
+  };
   tex.userData.writeInk = (name: string, p: number) => {
     draw();
     if (!name || p <= 0) return;
+    // The pen's strokes when it has them (nothing while they are still coming); the font only if the pen can't write this name.
+    const pen = penInk(name);
+    if (pen.state === "pending") {
+      tex.needsUpdate = true;
+      return;
+    }
+    if (pen.state === "ready") {
+      penLayer(pen.strokes, p);
+      return;
+    }
     const plan = inkPlan(name);
     const pxY = H / h;
     const rText = rc(0.09) + t;
@@ -467,7 +596,7 @@ function sleeveMap() {
     }
     cg.globalCompositeOperation = "source-over";
     g.save();
-    g.translate(W / 2, H * 0.47);
+    g.translate(W / 2, H * 0.42); // a little high, so descenders clear the logo below
     g.scale(sx, 1);
     g.rotate(-0.03);
     g.drawImage(cc, (-plan.w / 2) * scale, (-plan.h / 2) * scale, plan.w * scale, plan.h * scale);
@@ -574,7 +703,7 @@ const SPOUT_AT = THREE.MathUtils.degToRad(-138);
 const VENT_AT = THREE.MathUtils.degToRad(122);
 
 export default function Cup() {
-  const lastInk = useRef({ name: "", p: -1 });
+  const lastInk = useRef({ name: "", p: -1, pen: -1 });
   const k = useMemo(() => {
     const sleeveMat = toy("#FFFFFF", {
       map: sleeveMap(),
@@ -617,7 +746,8 @@ export default function Cup() {
   useFrame(() => {
     // The name on the sleeve, written as sleeveInk.p goes 0 to 1.
     const li = lastInk.current;
-    if (li.p !== sleeveInk.p || li.name !== sleeveInk.name) {
+    if (li.p !== sleeveInk.p || li.name !== sleeveInk.name || li.pen !== penVersion()) {
+      li.pen = penVersion();
       li.p = sleeveInk.p;
       li.name = sleeveInk.name;
       // The function lives on the texture itself, so it always repaints the texture this cup is wearing.
@@ -638,7 +768,9 @@ export default function Cup() {
       <group rotation={[0, VENT_AT, 0]}>
         <mesh geometry={k.vent} material={k.hole} position={[0, LID_DISH_Y - 0.0004, 0.104]} />
       </group>
-      <mesh geometry={k.shadowGeo} material={k.shadowMat} position={[0, 0.0008, 0]} renderOrder={-1} />
+      {/* The shadow takes no pointer (QA, 15 Dec): it is a wide square on the desk, and as part of the cup its hover and click
+          opened the chat from the empty desk around the cup. */}
+      <mesh geometry={k.shadowGeo} material={k.shadowMat} position={[0, 0.0008, 0]} renderOrder={-1} userData={{ floorShadow: true }} raycast={() => null} />
     </group>
   );
 }

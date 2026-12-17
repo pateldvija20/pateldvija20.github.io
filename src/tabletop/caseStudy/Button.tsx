@@ -11,13 +11,16 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
  *             button) and the label inverts; it closes back into the pointer
  *             where it leaves.
  *
+ *   filled-light  a soft light-grey fill (#E4E4E2) with dark text, no ring; a touch
+ *             lighter on hover, pressed to 0.98.
+ *
  * Colours are the `--color-action-*` and `--color-text-*` tokens (index.css),
  * so both variants follow light and dark. Pass `style` to override those
  * variables where a surface has its own palette (the contact modal does).
  * Renders a link when given an `href`, a button otherwise.
  */
 type Common = {
-  variant?: "filled" | "outlined";
+  variant?: "filled" | "outlined" | "filled-light";
   children: ReactNode;
   className?: string;
   style?: CSSProperties;

@@ -1,10 +1,10 @@
-/* The open book's page edges: slim strips down the outer edges and a square at each lower outer corner, over the spread. */
+/* The open book's page edges: a slim strip down each outer edge and a square at each of the four outer corners, over the spread. */
 .pt-box {
   position: absolute;
   z-index: 11;
   pointer-events: none;
   /* Appears with the spread, after the cover has swung open. */
-  animation: pt-in 220ms ease-out 520ms both;
+  animation: pt-in 240ms ease-out 800ms both;
 }
 .pt-box.pt-now {
   animation: none;
@@ -18,7 +18,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 0;
+  width: 50%;
+  pointer-events: none;
 }
 .pt-next {
   right: 0;
@@ -36,13 +37,21 @@
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  user-select: none;
+}
+/* A corner is dragged to turn the page: the touch must reach it, not scroll. */
+.pt-corner {
+  touch-action: none;
 }
 .pt-edge {
   top: 0;
   bottom: 0;
 }
-.pt-corner {
+.pt-corner.pt-bottom {
   bottom: 0;
+}
+.pt-corner.pt-top {
+  top: 0;
 }
 .pt-next .pt-edge,
 .pt-next .pt-corner {
@@ -57,55 +66,99 @@
   outline: none;
 }
 
-/* The dog-ear: the corner of the page folded over. The cut shows the paper beneath, the flap is the folded-over tip. */
-.pt-curl {
-  position: absolute;
-  bottom: 0;
-  width: var(--sz);
-  height: var(--sz);
-  transform: scale(0);
-  transform-origin: 100% 100%;
-  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  pointer-events: none;
-}
-.pt-next .pt-curl {
-  right: 0;
-}
-.pt-prev .pt-curl {
-  left: 0;
-  transform-origin: 0 100%;
-}
-.pt-prev .pt-curl > i {
-  transform: scaleX(-1);
-}
-.pt-side[data-hot="true"] .pt-curl {
-  transform: scale(1);
-}
-.pt-curl > i {
+/* The peel (drawn by PageTurn from flip.ts's fold): a canvas: the page's own corner folded over (the back of the sheet), the page beneath showing where it was lifted. */
+.pt-peel {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pt-box.pt-busy:not([data-dragging]) .pt-edge,
+.pt-box.pt-busy:not([data-dragging]) .pt-corner {
+  pointer-events: none;
+}
+
+/* The arrows in the margins either side of the open book, centred in the gutter (--gutter, set by PageTurn), never off the window. */
+/* The margin arrows, drawn as keycaps like the Playground's up and down keys, in grey, black and white (Dvija, 15 Dec):
+   a grey base with the white cap on top and a black glyph; pressed, the cap drops onto the base. */
+:root {
+  --pt-cap: #fdfeff;
+  --pt-key: #8c8c90;
+  --pt-ink: #212121;
+}
+.pt-arrow {
+  position: absolute;
+  top: 50%;
   display: block;
+  width: 34px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pt-ink);
+  cursor: pointer;
+  pointer-events: auto;
+  translate: 0 -50%;
+  -webkit-tap-highlight-color: transparent;
 }
-.pt-under {
-  clip-path: polygon(100% 0, 0 100%, 100% 100%);
-  background: linear-gradient(135deg, #e3e6eb, #cdd1d8);
+.pt-key-base,
+.pt-key-face {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 33px;
+  box-sizing: border-box;
+  border: 1px solid var(--pt-key);
+  border-radius: 4px;
 }
-.pt-flap {
-  clip-path: polygon(100% 0, 0 100%, 0 0);
-  background: linear-gradient(to top left, #c9ced6 0%, #fdfeff 48%, #eef0f4 100%);
-  filter: drop-shadow(-2px -2px 3px rgb(33 33 33 / 0.22));
+.pt-key-base {
+  top: 3px;
+  background: var(--pt-key);
 }
-/* No hover on touch: leave a small dog-ear showing so the edge reads as turnable. */
-@media (hover: none) {
-  .pt-side .pt-curl {
-    transform: scale(0.45);
+.pt-key-face {
+  top: 0;
+  display: grid;
+  place-items: center;
+  background: var(--pt-cap);
+  font: 600 11px/1 var(--font-sans, "DM Sans", system-ui, sans-serif);
+  letter-spacing: 0.02em;
+  transition: transform 80ms ease-out;
+}
+.pt-key-face svg {
+  width: 14px;
+  height: 14px;
+}
+.pt-arrow:active .pt-key-face {
+  transform: translateY(3px);
+}
+@media (hover: hover) {
+  .pt-arrow:hover .pt-key-face {
+    transform: translateY(1px);
   }
-  .pt-side[data-hot="true"] .pt-curl {
-    transform: scale(1);
-  }
 }
-@media (prefers-reduced-motion: reduce) {
-  .pt-curl {
-    transition: none;
-  }
+/* The Close key carries a word, so it is wider. */
+.pt-arrow-close {
+  width: 54px;
+}
+/* Centred in the margin beside the book, but never past the window's edge: when the margin is narrow, the key keeps 6px
+   from the edge and overlaps the page instead. */
+.pt-prev .pt-arrow {
+  left: calc(-1 * max(0px, min(var(--gutter) / 2 + 17px, var(--gutter) - 6px)));
+}
+.pt-next .pt-arrow {
+  right: calc(-1 * max(0px, min(var(--gutter) / 2 + 17px, var(--gutter) - 6px)));
+}
+.pt-prev .pt-arrow-close {
+  left: calc(-1 * max(0px, min(var(--gutter) / 2 + 27px, var(--gutter) - 6px)));
+}
+.pt-next .pt-arrow-close {
+  right: calc(-1 * max(0px, min(var(--gutter) / 2 + 27px, var(--gutter) - 6px)));
+}
+.pt-arrow:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.pt-box.pt-busy:not([data-dragging]) .pt-arrow {
+  pointer-events: none;
+  opacity: 0.4;
 }

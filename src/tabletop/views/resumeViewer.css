@@ -5,42 +5,77 @@
   z-index: 50;
   display: flex;
   flex-direction: column;
-  background: var(--desk-bg, #141414);
-  color: var(--paper, #e9e4d8);
+  background: var(--desk-bg, #020407);
+  color: var(--desk-fg, #e9e4d8);
   font: 500 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
   will-change: transform;
 }
+/* The controls sit where the desk's menu bar is, and look like it (Dvija, 15 Dec: "turn the menu into this bar for the resume"): the
+   same glass pill at the same place, its buttons spaced and coloured like the menu's links. */
 .rv-bar {
-  flex: none;
+  --nav-bg: rgb(240 239 236 / 0.9);
+  --nav-hi-soft: rgb(253 254 255 / 0.7);
+  --nav-fg: #212121;
+  --nav-dim: #5c5b58;
+  --nav-shadow: 0 1px 2px rgb(40 28 18 / 0.08), 0 8px 24px rgb(40 28 18 / 0.12);
+  position: absolute;
+  z-index: 2;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  padding-top: max(10px, env(safe-area-inset-top));
-  border-bottom: 1px solid rgba(233, 228, 216, 0.18);
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--nav-bg);
+  box-shadow: var(--nav-shadow);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  font: 500 15px/1 var(--font-sans, "DM Sans", system-ui, sans-serif);
+  white-space: nowrap;
 }
-.rv-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.8; }
+:root[data-desk-theme="dark"] .rv-bar {
+  --nav-bg: rgb(36 36 40 / 0.88);
+  --nav-hi-soft: rgb(70 70 77 / 0.6);
+  --nav-fg: #edeae6;
+  --nav-dim: #a9a6a0;
+  --nav-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 8px 24px rgb(0 0 0 / 0.3);
+}
+/* The title is for screen readers only now; the pill holds just the controls. */
+.rv-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rv-spacer { display: none; }
 .rv-btn {
   appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 40px;
-  height: 40px;
-  padding: 0 12px;
-  border: 1.5px solid rgba(233, 228, 216, 0.55);
-  border-radius: 10px;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 999px;
   background: transparent;
-  color: inherit;
+  color: var(--nav-dim);
   font: inherit;
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background 120ms ease, color 120ms ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
-.rv-btn:hover { background: var(--paper, #e9e4d8); color: var(--ink, #212121); }
-.rv-btn:disabled { opacity: 0.35; cursor: default; background: transparent; color: inherit; }
-.rv-pct { min-width: 56px; font-variant-numeric: tabular-nums; }
+.rv-btn:hover,
+.rv-btn:focus-visible { background: var(--nav-hi-soft); color: var(--nav-fg); }
+.rv-btn:focus-visible { outline: 2px solid #2f7cf6; outline-offset: 1px; }
+.rv-btn:disabled { opacity: 0.35; cursor: default; background: transparent; color: var(--nav-dim); }
+/* Zoom out, the percentage and zoom in sit closer together, as one control. */
+.rv-btn[aria-label="Zoom out"],
+.rv-btn[aria-label="Zoom in"] { padding: 13px 16px; }
+.rv-pct { min-width: 64px; padding: 13px 8px; font-variant-numeric: tabular-nums; }
 .rv-scroll {
   flex: 1;
   min-height: 0;
@@ -51,13 +86,14 @@
   outline-offset: -3px;
 }
 .rv-scroll.rv-grabbing { cursor: grabbing; user-select: none; }
-.rv-pages { padding: 20px 24px 32px; display: flex; flex-direction: column; align-items: center; gap: 20px; min-width: max-content; }
+.rv-pages { padding: 24px 24px 104px; display: flex; flex-direction: column; align-items: center; gap: 20px; min-width: max-content; }
 .rv-page { display: block; flex: none; height: auto; background: var(--paper, #e9e4d8); box-shadow: 0 6px 30px rgba(0, 0, 0, 0.45); user-select: none; -webkit-user-drag: none; }
 .rv-status { margin: auto; opacity: 0.7; }
+@media (max-width: 640px) {
+  .rv-bar { font-size: 13px; }
+  .rv-btn { padding: 11px 12px; min-height: 44px; }
+  .rv-pct { min-width: 52px; padding: 11px 4px; }
+}
 @media (max-width: 520px) {
-  .rv-bar { padding: 8px 10px; gap: 6px; }
-  .rv-title { display: none; }
-  .rv-bar .rv-spacer { flex: 1; }
-  .rv-btn { min-width: 44px; height: 44px; padding: 0 10px; }
-  .rv-pages { padding: 12px 12px 24px; }
+  .rv-pages { padding: 12px 12px 96px; }
 }

@@ -1,0 +1,68 @@
+/* The Playground's category stickers (CategoryStickers.tsx). Sizes in the spread's --u. */
+.cs-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.cs-sticker {
+  --lift: 0;
+  --peel: 0;
+  /* How far the corner is peeled back, along each edge. */
+  --pk: calc(var(--peel) * 40 * var(--u));
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  filter: drop-shadow(0 calc((2 + var(--lift) * 14) * var(--u)) calc((3 + var(--lift) * 22) * var(--u)) rgb(40 28 18 / calc(0.18 + var(--lift) * 0.1)));
+}
+.cs-sticker:active {
+  cursor: grabbing;
+}
+/* The die-cut: a warm paper rim round the label, never pure white. Its bottom-right corner is cut away on a diagonal as it peels. */
+.cs-body {
+  display: block;
+  padding: calc(6 * var(--u));
+  border-radius: calc(22 * var(--u));
+  background: #fbfaf5;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--pk)), calc(100% - var(--pk)) 100%, 0 100%);
+}
+.cs-face {
+  display: block;
+  padding: calc(12 * var(--u)) calc(26 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: var(--bg);
+  color: var(--ink);
+  font: 700 calc(28 * var(--u)) / 1 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+/* The peel (Dvija, 15 Dec): the cut-away corner folds back over the sticker as a flap of its paper back, a triangle mirrored across
+   the fold line, with a soft shade where it bends. Grows from nothing as --peel goes 0 to 1. */
+.cs-curl {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--pk);
+  height: var(--pk);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  background: linear-gradient(135deg, #d9d4c6 0%, #f3f0e7 45%, #fbfaf5 52%, #cfc9b8 100%);
+  pointer-events: none;
+}
+
+/* Filtering: the picked sticker stays bright with a ring; the others fade back until it is clicked off. */
+.cs-sticker {
+  transition: opacity 0.2s ease;
+}
+.cs-layer[data-filtering] .cs-sticker:not([data-active]) {
+  opacity: 0.45;
+}
+.cs-sticker[data-active] .cs-face {
+  box-shadow: 0 0 0 calc(3 * var(--u)) var(--ink);
+}
+.cs-sticker:focus-visible {
+  outline: calc(3 * var(--u)) solid #8a63e0;
+  outline-offset: calc(4 * var(--u));
+}

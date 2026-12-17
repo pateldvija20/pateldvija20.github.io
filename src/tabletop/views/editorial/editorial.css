@@ -1,0 +1,311 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@800&display=swap");
+
+/*
+ * The Bind Desk editorial spread. The font family is one variable: add the real face's @font-face (Truetypewriter PolyglOTT, Regular)
+ * and nothing else changes. Until then a typewriter-like monospace stands in.
+ */
+:root {
+  --ed-font: "Truetypewriter PolyglOTT", "Courier Prime", "Courier New", Courier, "American Typewriter", monospace;
+}
+
+.ed,
+.ed-sheet {
+  --paper-left: #0b0806;
+  --paper-right: #f5f5f5;
+  --body-ink: #514a45;
+  --right-ink: #0b0806;
+  --sheet-body-ink: #6b635d;
+  font-family: var(--ed-font);
+}
+.ed {
+  position: absolute;
+  left: 0;
+  /* Pointer events are the image's, the button's and nothing else's: the box under takes none. */
+  pointer-events: none;
+}
+.ed-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+  isolation: isolate;
+  background: var(--paper-left);
+}
+.ed-page {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+  background: var(--paper-right);
+  isolation: isolate;
+}
+.ed-left {
+  background: var(--paper-left);
+}
+.ed-text {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: lighten;
+}
+.ed-left .ed-text {
+  color: var(--body-ink);
+}
+.ed-right .ed-text {
+  color: var(--right-ink);
+  mix-blend-mode: normal;
+}
+.ed-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: pre;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  font-weight: 400;
+  letter-spacing: 0;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* The fine grain over the paper and its text. */
+.ed-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--ed-noise);
+  background-size: 256px 256px;
+  pointer-events: none;
+}
+/* The gutter: a soft shade into the spine, over both pages. */
+.ed-crease {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  z-index: 1;
+  /* The gradient is set inline from editorialShade.ts (one for each page: warm, narrow, eased, with a faint highlight outside). */
+}
+
+.ed-cta {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: pre;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  font-kerning: none;
+  transition: color 0.16s ease-out;
+}
+.ed-cta .ed-cta-label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.ed-cta:hover {
+  color: #6b635d;
+}
+.ed-cta:focus-visible {
+  outline: 2px solid #e2631b;
+  outline-offset: 4px;
+}
+
+/* The stamps lie over everything, pressed into the paper and the picture alike. */
+.ed-stamps {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  /* One blend for the whole layer: it is its own stacking context, so the multiply has to be on it to reach the pages and the picture under. */
+  mix-blend-mode: multiply;
+}
+.ed-stamp {
+  position: absolute;
+  transform-origin: 0 0;
+}
+
+/* The picture: grabbed and dragged anywhere in the book. */
+.ed-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.ed-img[data-grab] {
+  cursor: grabbing;
+}
+.ed-img-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #e9e7e3;
+  box-shadow: 0 0 0 1px rgba(246, 240, 232, 0), 0 1px 2px rgba(11, 8, 6, 0.1), 0 2px 14px rgba(11, 8, 6, 0.06);
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.2s ease-out;
+  will-change: transform;
+}
+.ed-img img,
+.ed-img video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+  user-select: none;
+  pointer-events: none;
+}
+/* Hover: a faint rim and a small hint that it can be moved. */
+.ed-img:hover .ed-face-rim,
+.ed-img:focus-visible .ed-face-rim {
+  opacity: 1;
+}
+.ed-face-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px rgba(226, 99, 27, 0.55);
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+  pointer-events: none;
+}
+.ed-hint {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  padding: 5px 11px 6px;
+  border-radius: 999px;
+  background: rgba(20, 12, 4, 0.86);
+  color: #ba8c66;
+  font: 400 19px/1.2 var(--ed-font);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.ed-img:hover .ed-hint,
+.ed-img:focus-visible .ed-hint {
+  opacity: 1;
+  transform: none;
+}
+/* The prototype link, a pill in the picture's bottom-left corner. It rides with the picture; its own pointer-down never starts a drag. */
+.ed-proto {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1;
+  padding: 6px 15px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 140, 102, 0.5);
+  background: rgba(20, 12, 4, 0.85);
+  color: #ba8c66;
+  font: 400 19px/1.2 var(--ed-font);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease-out, color 0.2s ease-out;
+}
+.ed-proto:hover {
+  border-color: rgba(226, 190, 156, 0.85);
+  color: #e2be9c;
+}
+.ed-proto:focus-visible {
+  outline: 2px solid #e2be9c;
+  outline-offset: 2px;
+}
+.ed-sheet .ed-proto {
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 10px 5px;
+  font-size: 13px;
+}
+/* Grabbed: a slight lift, a soft shadow, a touch larger. */
+.ed-img[data-grab] .ed-img-face {
+  transform: translateY(-5px) scale(1.018);
+  box-shadow: 0 0 0 1px rgba(246, 240, 232, 0.06), 0 14px 32px -8px rgba(11, 8, 6, 0.18), 0 4px 12px rgba(11, 8, 6, 0.1);
+}
+.ed-img[data-grab] .ed-hint,
+.ed-img[data-grab] .ed-face-rim {
+  opacity: 0;
+}
+/* On a screen with no hover the hint stays up until the picture has been moved once. */
+@media (hover: none) {
+  .ed-img:not([data-moved]) .ed-hint {
+    opacity: 0.9;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-img-face,
+  .ed-hint,
+  .ed-proto,
+  .ed-face-rim,
+  .ed-cta {
+    transition: none;
+  }
+}
+
+/* Screen readers get the words whole, once. */
+.ed-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The phone's single page. */
+.ed-sheet {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  isolation: isolate;
+  background: var(--paper-right);
+  --ed-w: 100%;
+}
+.ed-sheet .ed-page {
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ed-sheet .ed-text {
+  color: var(--right-ink);
+  mix-blend-mode: normal;
+}
+.ed-sheet .ed-body {
+  color: var(--sheet-body-ink);
+}
+.ed-sheet .ed-stamps {
+  z-index: 3;
+}
+.ed-sheet .ed-img {
+  z-index: 2;
+}
+.ed-sheet .ed-hint {
+  font-size: 12px;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 8px 4px;
+}
+.ed-sheet .ed-img-face,
+.ed-sheet .ed-face-rim {
+  border-radius: 8px;
+}
+
+.pj-editorial .ps-body {
+  padding-bottom: 20px;
+}

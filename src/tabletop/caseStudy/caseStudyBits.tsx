@@ -26,16 +26,18 @@ import { PROJECTS } from "./projects";
  * middle term is the Figma value over 1512, so the desktop rendering is
  * unchanged to the pixel and only the small end moves.
  */
-export const BODY_FONT = "clamp(16px, 1.466vw, 22.163px)";
-export const BODY_TRACK = 0.2216;
+/** Body (type/type.css): DM Sans 400, 17, 1.6. */
+export const BODY_FONT = "var(--type-body, 17px)";
+export const BODY_TRACK = 0;
+export const BODY_LH = 1.6;
 export const MUTED = "var(--cs-muted, #626262)";
 export const INK = "var(--cs-ink, #18191a)";
 export const DIVIDER = "var(--cs-divider, #e3e5e8)";
 export const MONO = "'DM Mono', monospace";
 /** The eyebrow size `CaseStudy` sets its own section headings in. */
-export const LABEL_FONT = "clamp(13px, 1.099vw, 16.622px)";
+export const LABEL_FONT = "var(--type-label, 13px)";
 /** Figure captions — a step under body copy at both ends. */
-export const CAPTION_FONT = "clamp(12px, 1.058vw, 16px)";
+export const CAPTION_FONT = "var(--type-caption, 12px)";
 /**
  * The gap a two-up block keeps between its halves, and the block padding a
  * ruled row carries. Both collapse toward the phone, where the two halves are
@@ -50,7 +52,7 @@ export function SectionLead({ children }: { children: ReactNode }) {
   return (
     <p
       className="font-medium"
-      style={{ fontSize: BODY_FONT, letterSpacing: BODY_TRACK, lineHeight: "normal" }}
+      style={{ fontSize: BODY_FONT, letterSpacing: BODY_TRACK, lineHeight: BODY_LH }}
     >
       {children}
     </p>
@@ -64,7 +66,7 @@ export function SectionBody({ children }: { children: ReactNode }) {
       style={{
         fontSize: BODY_FONT,
         letterSpacing: BODY_TRACK,
-        lineHeight: "normal",
+        lineHeight: BODY_LH,
         color: MUTED,
       }}
     >
@@ -78,7 +80,7 @@ export function Label({ children }: { children: ReactNode }) {
   return (
     <p
       className="uppercase"
-      style={{ fontFamily: MONO, fontWeight: 500, fontSize: LABEL_FONT, color: MUTED }}
+      style={{ fontFamily: MONO, fontWeight: 500, fontSize: LABEL_FONT, color: "var(--cs-accent, " + MUTED + ")" }}
     >
       {children}
     </p>
@@ -159,9 +161,12 @@ export function Caption({ children }: { children: ReactNode }) {
   return (
     <p
       style={{
+        // Caption (type/type.css): DM Mono 500, 12, 1.4, +0.02em.
+        fontFamily: MONO,
+        fontWeight: 500,
         fontSize: CAPTION_FONT,
-        letterSpacing: BODY_TRACK,
-        lineHeight: "normal",
+        letterSpacing: "0.02em",
+        lineHeight: 1.4,
         color: MUTED,
       }}
     >

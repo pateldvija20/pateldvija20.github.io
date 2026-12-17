@@ -12,8 +12,8 @@ export const MIN_SCALE = 0.05;
 
 /** Under this width the desk is cover-fitted around the book and cup instead of contain-fitted whole. */
 export const PHONE_MAX_W = 700;
-/** Phone focus, desk px: the book (~775, 490) and the cup (~1262, 700) sit about this wide a span. */
-export const PHONE_FOCUS = { x: 985, y: 595, span: 820 };
+/** Phone focus, desk px: the book (~811, 500) and the cup (~1318, 770) sit about this wide a span. */
+export const PHONE_FOCUS = { x: 962, y: 560, span: 1020 };
 
 /** Is a window this wide a phone (cover-fitted desk, the open book shown as a sheet)? Never true for a zero, negative or NaN size. */
 export function isPhoneWidth(vw: number, vh: number = 1): boolean {
@@ -63,9 +63,11 @@ export const READ_CENTRE = { x: 750, y: 500 };
 
 /**
  * How much bigger than on the desk a book is once it has come up toward the camera, waiting or open. It is chosen so the
- * open spread (two pages and the covers) stays inside the 1500 x 1000 desk with the desk visible around it.
+ * open spread (two pages and the covers) stays inside the 1500 x 1000 desk with the desk visible around it. It must stay above the closed book's
+ * size on the desk (BOOK_REST_SCALE, about 1.146, from the Figma mockup) so the book never shrinks as it comes forward.
  */
-export const READ_SCALE = 1.1;
+// 1.34 (Dvija, 13 Dec): the open book fills the window to a thin margin, the spread with its covers just inside the desk's width.
+export const READ_SCALE = 1.34;
 
 /**
  * Where the open book's spread sits in window pixels: `openW` x `h` desk px, centred on the open book's spine (READ_CENTRE) and
