@@ -72,6 +72,7 @@ export default async function handler(req: Request): Promise<Response> {
   // Stage and reason can be a pill's label or the visitor's own words, so they are length-capped text, not a fixed list.
   const stage = oneLine(body.stage, 60);
   const reason = oneLine(body.reason, 60);
+  const role = oneLine(body.role, 80);
   const when = oneLine(body.when, 200);
   const timeZone = oneLine(body.timeZone, 64);
 
@@ -82,8 +83,8 @@ export default async function handler(req: Request): Promise<Response> {
   if (kind === "call") {
     if (!reason) return fail("Missing reason");
     if (project.length < 40) return fail("Message too short");
-    // The chat no longer asks for times (Dvija reaches out to set the call up, 15 Dec): the zone, read from their browser, and
-    // any times are optional. Older clients may still send up to three.
+    // The chat asks for a time zone and up to three times again (17 Dec), but both stay optional: a visitor may type their own
+    // words for when suits instead, or skip past.
     if (timeZone && !validZone(timeZone)) return fail("Invalid time zone");
     const raw = Array.isArray(body.slots) ? body.slots : [];
     if (raw.length > 3) return fail("Pick one to three times");
@@ -111,7 +112,7 @@ export default async function handler(req: Request): Promise<Response> {
   if (limited.some(Boolean)) return fail("Too many messages", 429, "rate");
 
   // Screened before it reaches Dvija. Spam is dropped while looking sent (like the honeypot); abuse is turned back.
-  const screen = await moderate([firstName, project, stage, reason, when, link].filter(Boolean).join("\n"));
+  const screen = await moderate([firstName, project, stage, reason, role, when, link].filter(Boolean).join("\n"));
   if (screen.verdict === "spam") {
     console.warn("Dropped as spam:", screen.reason);
     return json(200, { ok: true });
@@ -135,6 +136,7 @@ export default async function handler(req: Request): Promise<Response> {
   }
   if (kind === "call") {
     fields.push(["Reason", reason]);
+    if (role) fields.push(["Role", role]);
     fields.push(["Their time zone", timeZone || "Unknown"]);
     if (when) fields.push(["When suits them (their words)", when]);
     fields.push(["Link", link || "-"]);

@@ -808,7 +808,7 @@ html[data-theme="dark"] {
   user-select: none;
 }
 
-/* The header: the toggle on the left, the chips flush right (Figma 292:48142). */
+/* The header: the type chips on the left, the Exploration / Tools toggle flush right (swapped, Dvija 17 Dec). */
 .pgx-head {
   position: absolute;
   left: 0;
@@ -822,6 +822,8 @@ html[data-theme="dark"] {
 }
 .pgx-toggle {
   display: flex;
+  /* Stays at the right edge on Tools too, where there are no chips. */
+  margin-left: auto;
   gap: 10px;
   padding: 4px;
   border-radius: 999px;
@@ -1010,6 +1012,11 @@ html[data-theme="dark"] {
 }
 .pgx-phone .pgx-chip {
   padding: 8px 12px;
+}
+.pgx-phone .pgx-toggle {
+  /* The phone keeps its own order: the toggle first, then the chips. */
+  order: -1;
+  margin-left: 0;
 }
 .pgx-phone .pgx-chips {
   padding: 0;

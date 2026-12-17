@@ -11,7 +11,7 @@ import "./EyeCursor.css";
  * Where a click puts the book down (`[data-cursor-close]`, or `html[data-close-cursor]` that PageTurn sets over the book's outer pages),
  * eyes and hand give way to a cross in a circle (Dvija, 16 Dec).
  */
-const CLOSE = "[data-cursor-close]:not([data-hot])";
+const CLOSE = "[data-cursor-close]:not([data-hot]):not([data-over-book])";
 const INTERACTIVE = "a[href], button, [role='button'], [role='link'], [role='tab'], [role='menuitem'], summary, label[for], select, input, textarea, [data-cursor-frame]";
 const TEXT_FIELD = "textarea, [contenteditable=''], [contenteditable='true'], input:not([type]), input[type='text'], input[type='search'], input[type='email'], input[type='url'], input[type='tel'], input[type='password'], input[type='number']";
 // 16px eyes (smaller: Dvija, 14 Dec; were 21); keep in step with EyeCursor.css.

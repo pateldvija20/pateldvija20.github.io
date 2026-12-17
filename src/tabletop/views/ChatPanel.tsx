@@ -4,6 +4,7 @@ import { CALL_HOURS, CONTACT_LINKS, MAIL_TO } from "../content.ts";
 import {
   MAX_SLOTS,
   REASONS,
+  needsRole,
   STAGES,
   KIND_LABEL,
   callMessageOk,
@@ -56,8 +57,8 @@ const DESIGN_H = 825;
 const KINDS: ChatKind[] = ["hello", "project", "call"];
 /** The emoji beside each way in, from Figma 228:45135. */
 const START_EMOJI: Record<string, string> = { [KIND_LABEL.hello]: "👋🏻", [KIND_LABEL.project]: "📂", [KIND_LABEL.call]: "☎️" };
-type Data = { kind: ChatKind | null; message: string; stage: string; reason: string; tz: string; slots: string[]; name: string; email: string; link: string; when: string };
-const blank = (): Data => ({ kind: null, message: "", stage: "", reason: "", tz: "", slots: [], name: "", email: "", link: "", when: "" });
+type Data = { kind: ChatKind | null; message: string; stage: string; reason: string; role: string; tz: string; slots: string[]; name: string; email: string; link: string; when: string };
+const blank = (): Data => ({ kind: null, message: "", stage: "", reason: "", role: "", tz: "", slots: [], name: "", email: "", link: "", when: "" });
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -193,6 +194,8 @@ export default function ChatPanel({ dispatch, frame }: ViewProps) {
         return [{ from: "them", kind: "chips", text: COPY.askStage, group: "stage", opts: [...STAGES] }];
       case "reason":
         return [{ from: "them", kind: "chips", text: COPY.askReason, group: "reason", opts: [...REASONS] }];
+      case "role":
+        return [say(COPY.askRole)];
       case "tz": {
         const z = detectZone();
         if (!z) return [say(COPY.askZoneTyped)];
@@ -205,7 +208,7 @@ export default function ChatPanel({ dispatch, frame }: ViewProps) {
       case "name":
         return [say(COPY.askName)];
       case "email":
-        return [say(COPY.askEmail)];
+        return d.kind === "call" ? [say(COPY.callEmailNote), say(COPY.askEmail)] : [say(COPY.askEmail)];
       case "link":
         return [{ from: "them", kind: "chips", text: COPY.askLink, group: "link", opts: [COPY.skip] }];
       default:
@@ -286,7 +289,8 @@ export default function ChatPanel({ dispatch, frame }: ViewProps) {
     if (kind === "project") p.stage = d.stage;
     if (kind === "call") {
       p.reason = d.reason;
-      // Their zone is read from the browser (they are no longer asked), so the email says where they are.
+      if (d.role) p.role = d.role;
+      // The zone they confirmed (or the browser's, if they skipped past it), so the email says where they are.
       p.timeZone = d.tz || detectZone() || "";
       p.slots = d.slots;
       if (d.when) p.when = d.when;
@@ -299,7 +303,8 @@ export default function ChatPanel({ dispatch, frame }: ViewProps) {
   const advance = () => {
     const d = data.current;
     let next = go("answer");
-    while ((next === "name" && d.name) || (next === "email" && d.email)) next = go("answer");
+    // The role is only asked when the call is about hiring.
+    while ((next === "name" && d.name) || (next === "email" && d.email) || (next === "role" && !needsRole(d.reason))) next = go("answer");
     if (next === "sending") {
       const payload = buildPayload();
       lastPayload.current = payload;
@@ -326,8 +331,7 @@ export default function ChatPanel({ dispatch, frame }: ViewProps) {
     freshTopic();
     data.current.kind = k;
     go("pick");
-    if (k === "call") reply([say(COPY.callNote), ...ask("reason")]);
-    else reply(ask("message"));
+    reply(ask(k === "call" ? "reason" : "message"));
   };
 
   const chip = (m: Extract<Msg, { kind: "chips" }>, value: string) => {
@@ -425,6 +429,12 @@ export default function ChatPanel({ dispatch, frame }: ViewProps) {
       return;
     }
 
+    if (at === "role") {
+      d.role = raw.slice(0, 80);
+      advance();
+      return;
+    }
+
     if (at === "message") {
       if (d.kind === "call" && !callMessageOk(raw)) {
         reply([say(COPY.callTooShort)]);
@@ -513,7 +523,7 @@ export default function ChatPanel({ dispatch, frame }: ViewProps) {
 
   const open = canType(step);
   const placeholder =
-    step === "email" ? COPY.hint.email : step === "name" ? COPY.hint.name : step === "link" ? COPY.hint.link : step === "tzChange" || step === "tz" ? COPY.hint.zone : step === "greet" ? COPY.hint.greet : step === "slots" ? COPY.hint.slots : step === "stage" || step === "reason" ? COPY.hint.pick : COPY.hint.message;
+    step === "email" ? COPY.hint.email : step === "name" ? COPY.hint.name : step === "link" ? COPY.hint.link : step === "tzChange" || step === "tz" ? COPY.hint.zone : step === "greet" ? COPY.hint.greet : step === "slots" ? COPY.hint.slots : step === "stage" || step === "reason" ? COPY.hint.pick : step === "role" ? COPY.hint.role : COPY.hint.message;
 
   // The answers for the current question, as one row of small pills just above the input (Figma 229:45232), not inside the bubble.
   const active = busy ? undefined : [...msgs].reverse().find((x): x is Extract<Msg, { kind: "chips" }> => x.kind === "chips" && !x.picked && GROUP_STEP[x.group] === step);
@@ -635,7 +645,7 @@ export default function ChatPanel({ dispatch, frame }: ViewProps) {
               type={step === "email" ? "email" : "text"}
               inputMode={step === "email" ? "email" : "text"}
               autoComplete={step === "name" ? "given-name" : step === "email" ? "email" : "off"}
-              maxLength={step === "name" ? 40 : step === "email" ? 120 : step === "stage" || step === "reason" ? 60 : step === "link" || step === "slots" ? 200 : 2000}
+              maxLength={step === "name" ? 40 : step === "email" ? 120 : step === "stage" || step === "reason" ? 60 : step === "role" ? 80 : step === "link" || step === "slots" ? 200 : 2000}
               enterKeyHint="send"
             />
             <button type="submit" className="dchat-send" data-on={(open && !busy && draft.trim().length > 0) || undefined} aria-label="Send" tabIndex={open && draft.trim() ? 0 : -1}>

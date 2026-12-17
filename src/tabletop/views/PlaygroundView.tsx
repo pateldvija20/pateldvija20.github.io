@@ -398,13 +398,6 @@ function Head({ filter, onChange }: { filter: PlayFilter; onChange: (f: PlayFilt
   }, [filter, tick]);
   return (
     <div className="pgx-head" style={{ padding: PLAY_HEAD.pad }}>
-      <div className="pgx-toggle" role="group" aria-label="Show">
-        {(["Exploration", "Tools"] as const).map((side) => (
-          <button key={side} type="button" className="pgx-tab" aria-pressed={filter.side === side} onClick={() => onChange({ side, chip: null })}>
-            {side}
-          </button>
-        ))}
-      </div>
       {filter.side === "Exploration" && head ? (
         <div className="pgx-chips" role="group" aria-label="Filter by type">
           {head.chips.map((c) => (
@@ -420,6 +413,13 @@ function Head({ filter, onChange }: { filter: PlayFilter; onChange: (f: PlayFilt
           ))}
         </div>
       ) : null}
+      <div className="pgx-toggle" role="group" aria-label="Show">
+        {(["Exploration", "Tools"] as const).map((side) => (
+          <button key={side} type="button" className="pgx-tab" aria-pressed={filter.side === side} onClick={() => onChange({ side, chip: null })}>
+            {side}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

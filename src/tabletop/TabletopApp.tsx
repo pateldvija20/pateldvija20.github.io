@@ -381,6 +381,12 @@ export default function TabletopApp() {
           <div
             className="desk-catch"
             data-cursor-close
+            onPointerMove={(e) => {
+              // Over the waiting book a click opens it, so no close cross there (Dvija, 17 Dec): drop the hook while the pointer is on the cover.
+              const p = toDesk(frame, e.clientX, e.clientY);
+              const over = overWaitingBook(p.x, p.y, waitPoseFor(place));
+              if (over !== e.currentTarget.hasAttribute("data-over-book")) e.currentTarget.toggleAttribute("data-over-book", over);
+            }}
             onClick={(e) => {
               // A click on the waiting book or its tabs is the scene's (R3F sees it on the page and opens the book): do nothing here, or the two would cancel out.
               const p = toDesk(frame, e.clientX, e.clientY);

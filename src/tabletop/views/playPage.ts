@@ -103,24 +103,26 @@ export function layoutPlayGrid(g: CanvasRenderingContext2D, list: PlayProject[])
 
 export type PlayPill = { label: string; x: number; y: number; w: number; h: number; on: boolean }
 
-/** The header's pills, laid out from the right page's top left: the toggle track and its two halves, then the chips flush right. */
+/** The header's pills, laid out from the right page's top left: the chips from the left, then the toggle track and its two halves flush right (17 Dec). */
 export function layoutPlayHead(g: CanvasRenderingContext2D, f: PlayFilter): { track: { x: number; y: number; w: number; h: number }; toggle: PlayPill[]; chips: PlayPill[] } {
   const H = PLAY_HEAD
   g.font = H.font
   const tw = (s: string) => g.measureText(s).width
   const th = 24 + 2 * H.tPadY
-  let x = H.pad + H.tTrack
-  const toggle = (["Exploration", "Tools"] as const).map((label) => {
-    const w = tw(label) + 2 * H.tPadX
-    const pill = { label, x, y: H.pad + H.tTrack, w, h: th, on: f.side === label }
-    x += w + H.tGap
+  const sides = ["Exploration", "Tools"] as const
+  const tws = sides.map((s) => tw(s) + 2 * H.tPadX)
+  const trackW = tws.reduce((a, b) => a + b, 0) + H.tGap * (sides.length - 1) + 2 * H.tTrack
+  const track = { x: PLAY_FIG.w - H.pad - trackW, y: H.pad, w: trackW, h: th + 2 * H.tTrack }
+  let x = track.x + H.tTrack
+  const toggle = sides.map((label, i) => {
+    const pill = { label, x, y: H.pad + H.tTrack, w: tws[i], h: th, on: f.side === label }
+    x += tws[i] + H.tGap
     return pill
   })
-  const track = { x: H.pad, y: H.pad, w: x - H.tGap + H.tTrack - H.pad, h: th + 2 * H.tTrack }
   const ch = 24 + 2 * H.cPadY
   const labels = ["All", ...PLAY_CHIPS]
   const widths = labels.map((l) => tw(l) + 2 * H.cPadX)
-  let cx = PLAY_FIG.w - H.pad - H.cWrap - widths.reduce((a, b) => a + b, 0) - H.cGap * (labels.length - 1)
+  let cx = H.pad
   const cy = H.pad + (track.h - ch) / 2
   const chips =
     f.side === "Tools"

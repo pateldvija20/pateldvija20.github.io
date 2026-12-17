@@ -81,6 +81,10 @@
   inset: 0;
   cursor: var(--close-cursor);
 }
+/* Over the waiting book itself a click opens it, so the plain cursor (17 Dec). */
+.desk-catch[data-over-book] {
+  cursor: pointer;
+}
 
 /* ---------- The opening (opening/Opening.tsx): parts set down on the empty desk ---------- */
 

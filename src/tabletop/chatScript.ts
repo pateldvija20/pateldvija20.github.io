@@ -47,35 +47,37 @@ export function cleanName(raw: string): string | null {
  * rewrite is in docs/chat-copy.md for review; these are the lines live now. Template lines take their values as arguments.
  */
 export const COPY = {
-  greeting: "Hi, thanks for stopping by! How can I help?",
-  askHello: "Lovely to hear from you. What would you like to say?",
-  askIdea: "I'd love to hear it. Tell me a little about your idea.",
-  askCall: "Happy to chat. What would you like to talk about?",
-  callNote: "I'll reach out to you to set up a call. If a call isn't possible, I'll definitely email you back.",
-  callTooShort: "Could you share a little more detail? It helps me prepare.",
+  greeting: "Hi! What brings you here?",
+  askHello: "Go ahead.",
+  askIdea: "What's the idea?",
+  askCall: "What do you want to cover?",
+  callTooShort: "A bit more detail, please.",
   askStage: "How far along is it?",
-  askReason: "What would the call be about?",
-  askZone: "Which time zone are you in?",
-  askZoneTyped: "Which time zone are you in? A zone like Europe/London or a nearby city works.",
+  askReason: "What's it about?",
+  askRole: "Which role?",
+  askZone: "Your time zone?",
+  askZoneTyped: "Your time zone? A zone like Europe/London or a nearby city.",
   zoneConfirm: (zone: string) => `${zone}, that's right`,
   zoneChange: "Change",
-  askZoneAgain: "Type your time zone, like Europe/London, or a nearby city.",
-  zoneUnknown: "Sorry, I didn't recognise that. Could you try a zone like Europe/London, or a city like Berlin?",
-  askSlots: (max: number, zone: string) => `Please pick up to ${max} times that suit you (shown in ${zone}).`,
-  askName: "May I have your first name?",
-  nameUnclear: "Sorry, I didn't catch that. What's your first name?",
-  niceToMeet: (name: string) => `Nice to meet you, ${name}.`,
-  askEmail: "What's the best email to reach you?",
-  emailUnclear: "That email doesn't look quite right. Could you check it?",
-  askLink: "A link to you or your company (optional)",
+  askZoneAgain: "Type a zone like Europe/London, or a nearby city.",
+  zoneUnknown: "Didn't recognise that. Try Europe/London, or a city like Berlin.",
+  askSlots: (max: number, zone: string) => `When works for you? Pick up to ${max} (in ${zone}), or type your own.`,
+  askName: "Your first name?",
+  nameUnclear: "Didn't catch that. First name?",
+  niceToMeet: (name: string) => `Hi ${name}.`,
+  askEmail: "Your email?",
+  /** Said before the email question on a call (Dvija, 17 Dec): she always writes back, call or no call. */
+  callEmailNote: "I'll email you about the call. I reply to everyone, so you'll hear back even if we can't find a time.",
+  emailUnclear: "That email looks off. Check it?",
+  askLink: "A link to you or your company? (optional)",
   skip: "Skip",
-  sent: "Thank you! I reply to every message, so you'll hear from me soon.",
-  sentCall: "Thank you! I'll reach out to set up a call, and if a call isn't possible, I'll definitely email you back.",
-  anythingElse: "Is there anything else I can help with?",
-  failed: "Sorry, that didn't send.",
-  rate: "Thanks for your messages! Please try again a little later.",
-  blocked: "Sorry, that didn't go through. Could you rephrase it?",
-  tryAgain: "Please pick one to try again",
+  sent: "Got it. I reply to every message, so you'll hear back.",
+  sentCall: "Got it. I'll email you about the call.",
+  anythingElse: "Anything else?",
+  failed: "That didn't send.",
+  rate: "Too many messages. Try again later.",
+  blocked: "That didn't go through. Try rewording it.",
+  tryAgain: "Pick one to try again",
   hint: {
     greet: "Say hello",
     message: "Message",
@@ -85,6 +87,7 @@ export const COPY = {
     zone: "Time zone or city",
     slots: "Or type times that suit you",
     pick: "Pick one, or type your own",
+    role: "Role title",
   },
 };
 
@@ -98,7 +101,7 @@ export const CALL_MESSAGE_MIN = 40;
 export const MAX_SLOTS = 3;
 
 /** greet: the first question. message: the hello text, the idea, or (for a call) what to cover. */
-export type ChatStep = "greet" | "message" | "stage" | "reason" | "tz" | "tzChange" | "slots" | "name" | "email" | "link" | "sending" | "sent" | "failed";
+export type ChatStep = "greet" | "message" | "stage" | "reason" | "role" | "tz" | "tzChange" | "slots" | "name" | "email" | "link" | "sending" | "sent" | "failed";
 /** again: after a send (or a send that cannot be retried), back to the greeting for another message in the same chat. */
 export type ChatEvent = "pick" | "answer" | "change" | "ok" | "fail" | "retry" | "again";
 
@@ -106,9 +109,17 @@ export type ChatEvent = "pick" | "answer" | "change" | "ok" | "fail" | "retry" |
 export const FLOWS: Record<ChatKind, ChatStep[]> = {
   hello: ["message", "name", "email"],
   project: ["message", "stage", "name", "email"],
-  // No time picking (Dvija, 15 Dec): the visitor says what it is about, and Dvija reaches out herself to set the call up.
-  call: ["reason", "message", "name", "email", "link"],
+  // Times are back (Dvija, 17 Dec): what it is about, the role when it is hiring, what to cover, then which days and times suit.
+  // "role" is only asked after "Hiring / a role" (the panel skips it otherwise; see needsRole).
+  call: ["reason", "role", "message", "tz", "slots", "name", "email", "link"],
 };
+
+/** The hiring reason, the one that gets a follow-up asking which role. */
+export const HIRING = REASONS[0];
+/** Whether the call's reason asks for the role next: the hiring pill, or typed words that say so. */
+export function needsRole(reason: string): boolean {
+  return reason === HIRING || /\b(hir(e|ing)|role|position|job|opening)\b/i.test(reason);
+}
 
 /** The step after an event. An event that does not fit the step leaves it where it is. */
 export function nextStep(step: ChatStep, ev: ChatEvent, kind: ChatKind | null = null): ChatStep {
@@ -126,7 +137,7 @@ export function nextStep(step: ChatStep, ev: ChatEvent, kind: ChatKind | null = 
 }
 
 /** Typing free text at the greeting counts as "Say hello" with that text as the message. */
-export const isTextStep = (step: ChatStep) => step === "greet" || step === "message" || step === "name" || step === "email" || step === "link" || step === "tz" || step === "tzChange";
+export const isTextStep = (step: ChatStep) => step === "greet" || step === "message" || step === "role" || step === "name" || step === "email" || step === "link" || step === "tz" || step === "tzChange";
 
 /** Whether a call's "what would you like to cover" answer is long enough. */
 export function callMessageOk(text: string): boolean {
@@ -145,6 +156,8 @@ export type ContactPayload = {
   project: string;
   stage?: string;
   reason?: string;
+  /** The role, when the call is about hiring. */
+  role?: string;
   timeZone?: string;
   slots?: string[];
   /** Their own words for when suits, when they typed instead of (or as well as) tapping times. */
