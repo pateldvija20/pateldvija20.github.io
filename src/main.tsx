@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import './index.css'
+import './tabletop/type/type.css'
 import TabletopApp from './tabletop/TabletopApp'
 import { loadAnalytics } from './analytics'
 

@@ -566,6 +566,24 @@ html[data-theme="dark"] {
   background: var(--white-56);
   cursor: pointer;
 }
+/* Half cards, two to a row, the gallery's gap between them. */
+.pg-grid2 {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(12 * var(--u));
+}
+.pg-grid2 > .pg-card {
+  padding: calc(24 * var(--u));
+}
+/* The live piece fills its half card, so the two in a row match in height. */
+.pg-grid2 > .pg-card-tool > .pg-tool-live {
+  flex: 1 1 auto;
+  display: flex;
+}
+.pg-grid2 > .pg-card-tool > .pg-tool-live > * {
+  flex: 1 1 auto;
+}
 .pg-pair {
   flex: none;
   display: flex;
@@ -740,7 +758,8 @@ html[data-theme="dark"] {
   aspect-ratio: 2478 / 1601;
   border-radius: 12px;
 }
-@media (max-width: 699px) {
+/* The stacked page below 800 px, not just on phones (Dvija, 19 Dec): the side column was cramped at 700-799. */
+@media (max-width: 799px) {
   /* Dvija's phone screen (18 Dec): under the nav, which stays; the site's theme; the cross and the Previous / Next arrows across
      the top; the tag beside the title; then the story and the gallery, one column. */
   .pg-sheet-up {
@@ -796,7 +815,7 @@ html[data-theme="dark"] {
 /* Desktop, Figma 334:5635 again (Dvija, 19 Dec): a column on the left, 643 wide, with the cross, the tag over the title, the story
    with Code and Prompt, and Previous / Next at its foot; the gallery fills the rest and scrolls on its own. The phone keeps the
    stacked page above. The markup is the phone's: .pg-top dissolves so the cross and the steps can take their own rows. */
-@media (min-width: 700px) {
+@media (min-width: 800px) {
   .pg-sheet-up .pg-detail {
     display: grid;
     grid-template-columns: max(calc(643 * var(--u)), 320px) minmax(0, 1fr);
@@ -859,8 +878,8 @@ html[data-theme="dark"] {
     grid-column: 1;
     grid-row: 3;
     gap: max(32px, calc(64 * var(--u)));
-    /* At the column's right end (Dvija, 19 Dec), clear of the dev Inspect badge at the bottom left. */
-    justify-content: flex-end;
+    /* Previous at the column's left edge, Next at its right (Dvija, 19 Dec). */
+    justify-content: space-between;
     padding: max(20px, calc(40 * var(--u))) calc(64 * var(--u));
   }
   .pg-sheet-up .pg-link {
@@ -876,6 +895,40 @@ html[data-theme="dark"] {
   }
   .pg-sheet-up .pg-gallery::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* ---------- The project sheet's text on the site scale (type/type.css; Dvija, 19 Dec) ----------
+   It was sized from the window (--u): 21.6 px story and a 43 px title on a phone, but a 14 px story on the iPad and the desk. Now each
+   role is one of the scale's: Display title, Body story, Body for Code / Prompt and Previous / Next, Label tag. The pictures and the
+   pieces in the gallery keep their own sizes. */
+.pg-sheet-up .pg-name {
+  font-size: var(--type-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--track-caps);
+}
+.pg-sheet-up .pg-tag-sheet {
+  padding: 6px 12px;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+}
+.pg-sheet-up .pg-body {
+  font-size: var(--type-body);
+  line-height: var(--lh-body);
+  max-width: 68ch; /* a comfortable line, never wider */
+}
+.pg-sheet-up .pg-copy-btn {
+  gap: 6px;
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+.pg-sheet-up .pg-copy-btn svg {
+  width: 1em;
+  height: 1em;
+}
+@media (min-width: 800px) {
+  .pg-sheet-up .pg-link {
+    font-size: var(--type-body);
   }
 }
 
@@ -1186,27 +1239,45 @@ html[data-theme="dark"] {
   max-width: none;
   align-self: stretch;
 }
-/* Dvija's phone screen (18 Dec): two even columns, every card the same size, the picture cropped to fill it. */
-.pgx-plist {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-flow: row dense; /* a wide card's row never leaves a hole beside the card before it */
-  gap: 20px 10px;
+/* The phone grid as the desk's (Dvija, 19 Dec; was even cropped cards, 18 Dec): two columns of cards at their own shapes, each into the
+   shorter column, a wide card across both (PhoneList / phoneGrid). Columns 12 apart, cards 24 apart. */
+.pgx-plist,
+.pgx-pcol {
   margin: 0;
-  padding: 4px 0 16px;
+  padding: 0;
   list-style: none;
 }
+.pgx-plist {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 4px 0 16px;
+}
+.pgx-pcols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+}
+.pgx-pcol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
 .pgx-phone .pgx-pic {
-  aspect-ratio: 33 / 40 !important;
   border-radius: 12px;
 }
 .pgx-phone .pgx-soon {
-  font-size: 13px;
+  font-size: var(--type-label);
 }
+/* H3 (type/type.css), its category Body S beside it. */
 .pgx-phone .pgx-title {
   margin-top: 8px;
-  font-size: 15px;
-  line-height: 1.3;
+  font-size: var(--type-h3);
+  line-height: var(--lh-h3);
+}
+.pgx-phone .pgx-cat-inline {
+  font-size: var(--type-body-s);
 }
 
 /* While a piece's sheet is up, its own cross (back to the Playground) is the only one: the open book's cross under it hides. */
@@ -1220,16 +1291,13 @@ body:has(.pg-sheet-up) .dc-x[aria-label="Close the book"] {
   height: 32px;
   padding: 0 14px;
   border-width: 1px;
-  font-size: 13px;
+  font-size: var(--type-body-s);
   font-weight: 500;
 }
 .pgx-phone .pgx-chips {
   gap: 8px;
 }
-/* A wide card takes the whole row (playPage.ts playWide), at its own shape. */
-.pgx-plist > li[data-wide] {
-  grid-column: 1 / -1;
-}
+
 .pgx-plist > li[data-wide] .pgx-pic {
   aspect-ratio: auto !important;
 }

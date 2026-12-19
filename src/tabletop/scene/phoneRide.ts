@@ -116,3 +116,9 @@ export function ride(el: HTMLElement, ratio: number, o: number, camera: THREE.Ca
   el.style.transform = `matrix(${s * ux}, ${s * uy}, ${s * vx}, ${s * vy}, ${ox}, ${oy})`;
   el.style.clipPath = `inset(${top}px ${vw - right}px ${vh - bottom}px ${left}px)`;
 }
+
+/**
+ * The open sheet's own way of closing the book (its cross), for the keyboard: Esc, or the arrow past the last page, closes the book the
+ * same way, the page riding back onto it first, not in one jump (Dvija, 19 Dec). Null when no sheet that closes the book is up.
+ */
+export const liveSheet: { close: (() => void) | null } = { close: null };

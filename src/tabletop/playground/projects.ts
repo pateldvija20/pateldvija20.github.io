@@ -21,6 +21,8 @@ export type PlayCard =
       label: string;
       /** The card's colour, matched to the component's own background. */
       bg?: string;
+      /** Half width: runs of half cards sit two to a row. */
+      half?: boolean;
       /** A small looping clip of the piece in use, shown at the card's top right above the live component. */
       pip?: { src: string; webm?: string; poster: string; label: string };
     }
@@ -43,8 +45,8 @@ export const TAG_COLORS: Record<PlayTag, { bg: string; ink: string }> = {
  * The chips over the Playground's grid (Dvija, 16 Dec; Figma 291:47997): All, then these. A project can sit under more than one.
  * Tools (the toggle's other side) shows the Tool-tagged projects with no chips.
  */
-export type PlayChip = "UI" | "Brand" | "3D" | "Icon" | "Motion";
-export const PLAY_CHIPS: PlayChip[] = ["UI", "Brand", "3D", "Icon", "Motion"];
+export type PlayChip = "UI" | "Brand" | "3D" | "Icon" | "Motion" | "Visual";
+export const PLAY_CHIPS: PlayChip[] = ["UI", "Brand", "3D", "Icon", "Motion", "Visual"];
 
 /** Which side of the grid's toggle a project is on: Tools for the Tool tag, Exploration for everything else (Dvija, 16 Dec). */
 /** The grey label beside a title on the grid: its chips (Dvija, 19 Dec: HackSVIT is Brand, the footer UI, the card 3D and UI), else its tag. */
@@ -64,7 +66,7 @@ export type PlayProject = {
   /** The project's picture on the Playground spread, cropped to fill (`pos` as CSS object-position). None: a "coming soon" panel. */
   cover?: { src: string; pos?: string; /** "contain": the picture is shown whole on its own margin colour, never cropped. */ fit?: "contain" };
   /** A composed thumbnail for the current slide in place of `cover`, by name (the view maps it to its component, so this file stays loadable by the tests). */
-  thumb?: "hacksvit";
+  thumb?: "hacksvit" | "stamp";
   placeholder?: boolean;
   /** The pill on the project's page in place of its categories (the Folder: "UI component"; Dvija, 19 Dec). Without it the pill shows playCat, as the grid does. */
   label?: string;
@@ -197,16 +199,63 @@ const FOLDER: PlayProject = {
   },
 };
 
+const stickerCard = (pick: (m: typeof import("./items/stickers/Stickers.tsx")) => ComponentType, label: string, half = true): PlayCard => ({
+  kind: "tool",
+  load: () => import("./items/stickers/Stickers.tsx").then((m) => ({ default: pick(m) })),
+  label,
+  half,
+});
+
+const STICKERS: PlayProject = {
+  slug: "stickers",
+  title: "Stickers",
+  tag: "Exploration",
+  label: "Sticker exploration",
+  chips: ["Motion", "Visual"],
+  date: "Dec ‘26",
+  body: "Six stickers in three styles, for a light and a dark page. Each one acts out its idea. On its own card, drag the two lines to compare the styles; on the mat, pick a sticker up to peel it off and move it.",
+  cards: [
+    // The show reel first, then the singles two to a row, then the mat (Dvija, 19 Dec).
+    { kind: "video", src: "/assets/playground/stickers/loop.mp4", poster: "/assets/playground/stickers/poster.jpg", label: "The show reel: the stickers switching styles, then all eighteen dropping on the mat", ratio: 900 / 800 },
+    stickerCard((m) => m.BalanceCard, "The balance sticker: drag the lines to compare its three styles"),
+    stickerCard((m) => m.MagnifierCard, "The magnifier sticker: drag the lines to compare its three styles"),
+    stickerCard((m) => m.PuzzleCard, "The puzzle sticker: drag the lines to compare its three styles"),
+    stickerCard((m) => m.SignpostCard, "The signpost sticker: drag the lines to compare its three styles"),
+    stickerCard((m) => m.PapersCard, "The papers sticker: drag the lines to compare its three styles"),
+    stickerCard((m) => m.CursorCard, "The cursor sticker: drag the lines to compare its three styles"),
+    stickerCard((m) => m.Mat, "All eighteen stickers on the cutting mat: pick one up to peel it off and move it", false),
+  ],
+  cover: { src: "/assets/playground/stickers/loop.mp4" },
+};
+
+const STAMP: PlayProject = {
+  slug: "stamp",
+  title: "Stamp tool",
+  tag: "Tool",
+  chips: [],
+  date: "Dec ‘26",
+  // The card filled with prints, every stamp in a mix of inks (Dvija, 19 Dec), drawn live with the tool's own ink.
+  thumb: "stamp",
+  body: "Ten small rubber stamps and an inkpad. Hold the stamp on the inkpad to soak up ink (longer for more), then click anywhere on the card to stamp; hold the press longer for a fuller, darker print. The ink runs low as you go. Hover the circle on the pad to change its colour, and add your own picture as a stamp.",
+  cards: [
+    {
+      kind: "tool",
+      load: () => import("./items/stamp/Stamp.tsx"),
+      label: "The stamp tool, live: hold the stamp on the inkpad, click the card to stamp, hold for a darker print",
+    },
+  ],
+};
+
 export const PLAY_PROJECTS: PlayProject[] = [
   HACKSVIT,
   FOOTER,
   METAL_CARD,
   // Chips from Dvija's list (16 Dec); the Puzzle tool was dropped.
   FOLDER,
+  STICKERS,
   soon("lamp-swing", "Lamp & swing", "Exploration", ["3D"]),
   soon("letter", "Letter", "Exploration", ["UI"]),
-  soon("stamp", "Stamp tool", "Tool", []),
-  soon("stickers", "Stickers", "Exploration", ["Icon"]),
+  STAMP,
   soon("icons", "Icons", "Exploration", ["Motion", "Icon"]),
   soon("onboarding", "Onboarding", "Exploration", ["Motion"]),
   soon("nouri", "Nouri + meal planner", "Projects", ["UI"]),

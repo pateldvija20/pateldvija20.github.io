@@ -16,7 +16,7 @@ import { useViewReady } from "../viewReady.ts";
 import CloseX from "../CloseX.tsx";
 
 /** The composed thumbnails, by the name a project gives in `thumb`. */
-const THUMBS = { hacksvit: HacksvitThumb };
+const THUMBS = { hacksvit: HacksvitThumb, stamp: lazy(() => import("../playground/items/stamp/StampCover.tsx")) };
 
 /**
  * Playground (Dvija, 16 Dec; Figma 291:47997 and 292:48145; layout and colours in playPage.ts): the open book's left page is the purple
@@ -221,6 +221,18 @@ function CopyRows({ copy }: { copy: NonNullable<PlayProject["copy"]> }) {
   );
 }
 
+/** The gallery's rows: each card on its own, except runs of half cards, two to a row (the Stickers' singles, Dvija 19 Dec). */
+function galleryRows(cards: PlayCard[]) {
+  const rows: PlayCard[][] = [];
+  for (const c of cards) {
+    const half = c.kind === "tool" && c.half;
+    const last = rows[rows.length - 1];
+    if (half && last && last.length < 2 && last[0].kind === "tool" && last[0].half) last.push(c);
+    else rows.push([c]);
+  }
+  return rows;
+}
+
 function Card({ card }: { card: PlayCard }) {
   switch (card.kind) {
     case "lab":
@@ -288,7 +300,11 @@ const VIDEO = /\.(mp4|webm)$/i;
 function Pic({ p }: { p: PlayProject }) {
   if (p.thumb) {
     const T = THUMBS[p.thumb];
-    return <T active />;
+    return (
+      <Suspense fallback={null}>
+        <T active />
+      </Suspense>
+    );
   }
   if (p.cover && VIDEO.test(p.cover.src))
     return <video src={p.cover.src} poster={p.cover.src.replace(/loop\.(mp4|webm)$/, "poster.jpg")} autoPlay={!reduced()} muted playsInline loop />;
@@ -340,9 +356,17 @@ function Detail({ p, onBack, onStep }: { p: PlayProject; onBack: () => void; onS
         </div>
       </header>
       <div className="pg-gallery" key={`g-${p.slug}`} aria-label={`${p.title}: images`}>
-        {p.cards.map((c, i) => (
-          <Card key={i} card={c} />
-        ))}
+        {galleryRows(p.cards).map((row, i) =>
+          row.length > 1 || (row[0].kind === "tool" && row[0].half) ? (
+            <div key={i} className="pg-grid2">
+              {row.map((c, j) => (
+                <Card key={j} card={c} />
+              ))}
+            </div>
+          ) : (
+            <Card key={i} card={row[0]} />
+          ),
+        )}
       </div>
     </div>
   );
@@ -460,23 +484,81 @@ function Grid({ list, onOpen }: { list: PlayProject[]; onOpen: (i: number) => vo
   );
 }
 
-/** The phone's version: the picture as a banner, then the header and a plain two-column list of the same cards. */
+/**
+ * The phone's grid, laid out as the desk's (layoutPlayGrid; Dvija, 19 Dec): two columns, each card at its own shape into the shorter
+ * column, and a wide card across both once the columns are even. Heights are counted in column widths (a card is 1 / its ratio, plus
+ * its title), so the balance holds at any phone width; the columns themselves are plain flex, no absolute places.
+ */
+type PhoneBlock = { kind: "cols"; cols: [PlayProject[], PlayProject[]] } | { kind: "wide"; p: PlayProject };
+const PHONE_TITLE = 0.42; // a title line and the gaps around it, in column widths (about 68 px on a 162 px column)
+function phoneGrid(list: PlayProject[]): PhoneBlock[] {
+  const blocks: PhoneBlock[] = [];
+  let cols: [PlayProject[], PlayProject[]] = [[], []];
+  let h = [0, 0];
+  const even = () => Math.abs(h[0] - h[1]) < 0.3;
+  const flush = () => {
+    if (cols[0].length || cols[1].length) blocks.push({ kind: "cols", cols });
+    cols = [[], []];
+    h = [0, 0];
+  };
+  const placeWide = (p: PlayProject) => {
+    flush();
+    blocks.push({ kind: "wide", p });
+  };
+  const waiting: PlayProject[] = [];
+  for (const p of list) {
+    if (playWide(p)) {
+      if (even() && !waiting.length) placeWide(p);
+      else waiting.push(p);
+      continue;
+    }
+    const c = h[0] <= h[1] ? 0 : 1;
+    cols[c].push(p);
+    h[c] += 1 / playRatioOf(p) + PHONE_TITLE;
+    while (waiting.length && even()) placeWide(waiting.shift()!);
+  }
+  for (const p of waiting) placeWide(p);
+  flush();
+  return blocks;
+}
+
+function PhoneCard({ p, onOpen }: { p: PlayProject; onOpen: () => void }) {
+  return (
+    <button type="button" className="pgx-item" onClick={onOpen}>
+      <span className="pgx-pic" style={{ aspectRatio: String(playRatioOf(p)) }} data-soon={p.placeholder || undefined}>
+        <Pic p={p} />
+      </span>
+      <span className="pgx-title pgx-title-row">
+        <span>{p.title}</span>
+        <span className="pgx-cat-inline">{playCat(p)}</span>
+      </span>
+    </button>
+  );
+}
+
 function PhoneList({ list, onOpen }: { list: PlayProject[]; onOpen: (i: number) => void }) {
+  const blocks = useMemo(() => phoneGrid(list), [list]);
   return (
     <ul className="pgx-plist">
-      {list.map((p, i) => (
-        <li key={p.slug} data-wide={playWide(p) || undefined}>
-          <button type="button" className="pgx-item" onClick={() => onOpen(i)}>
-            <span className="pgx-pic" style={{ aspectRatio: String(playRatioOf(p)) }} data-soon={p.placeholder || undefined}>
-              <Pic p={p} />
-            </span>
-            <span className="pgx-title pgx-title-row">
-              <span>{p.title}</span>
-              <span className="pgx-cat-inline">{playCat(p)}</span>
-            </span>
-          </button>
-        </li>
-      ))}
+      {blocks.map((b, k) =>
+        b.kind === "wide" ? (
+          <li key={b.p.slug} className="pgx-pwide">
+            <PhoneCard p={b.p} onOpen={() => onOpen(list.indexOf(b.p))} />
+          </li>
+        ) : (
+          <li key={`cols-${k}`} className="pgx-pcols">
+            {b.cols.map((col, c) => (
+              <ul key={c} className="pgx-pcol">
+                {col.map((p) => (
+                  <li key={p.slug}>
+                    <PhoneCard p={p} onOpen={() => onOpen(list.indexOf(p))} />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </li>
+        ),
+      )}
     </ul>
   );
 }
@@ -526,7 +608,7 @@ export default function PlaygroundView({ dispatch, frame }: ViewProps) {
         keys.current.back();
       } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
         const t = e.target;
-        if (t instanceof Element && t.closest("input, textarea, [contenteditable]")) return;
+        if (t instanceof Element && t.closest("input, textarea, [contenteditable], [role=\"slider\"]")) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         keys.current.step(e.key === "ArrowRight" ? 1 : -1);

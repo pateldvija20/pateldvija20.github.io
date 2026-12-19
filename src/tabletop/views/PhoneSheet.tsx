@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import "./phoneSheet.css";
-import { PHONE_GLIDE_MS, leaveGhost, phoneRide } from "../scene/phoneRide.ts";
+import { PHONE_GLIDE_MS, leaveGhost, liveSheet, phoneRide } from "../scene/phoneRide.ts";
 
 /** The book's sections in page order: a sheet that takes over from one of these within a moment slides in from that side. */
 const ORDER = ["Work", "Playground", "Writing", "About"];
@@ -83,6 +83,16 @@ export default function PhoneSheet({
     }, PHONE_GLIDE_MS + 20); // once the book is back on its spread (phoneRide.ts PHONE_GLIDE_MS)
   };
   useEffect(() => () => document.documentElement.removeAttribute("data-sheet-leave"), []);
+  const backRef = useRef(back);
+  backRef.current = back;
+  useEffect(() => {
+    if (!closes) return;
+    const close = () => backRef.current();
+    liveSheet.close = close;
+    return () => {
+      if (liveSheet.close === close) liveSheet.close = null;
+    };
+  }, [closes]);
   // Sideways swipes turn the page (Dvija, 18 Dec), as the arrows by the nav do.
   const swipe = onSwipe ?? onStep;
   // "Swipe to turn the page": once a visit, as the book first opens on a page; it fades in, holds, fades out.

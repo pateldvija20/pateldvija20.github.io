@@ -385,7 +385,7 @@
   transition-delay: 60ms;
 }
 .dc-card-label {
-  font: 400 12px/1.2 var(--font-sans, "DM Sans", system-ui, sans-serif);
+  font: 400 var(--type-caption) / 1.2 var(--font-sans, "DM Sans", system-ui, sans-serif);
   color: var(--nav-dim);
 }
 .dc-card-links {
@@ -397,7 +397,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font: 500 18px/1.2 "Aleo", Georgia, serif;
+  font: 500 var(--type-body-l) / 1.2 "Aleo", Georgia, serif; /* Body L (type/type.css): 17 phone, 18 tablet and desk */
   color: var(--nav-fg);
   text-decoration: none;
   cursor: pointer;
@@ -420,9 +420,6 @@
 @media (max-width: 640px) {
   .dc-contact {
     width: min(210px, calc(100vw - 32px));
-  }
-  .dc-card-links :is(a, button) {
-    font-size: 17px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

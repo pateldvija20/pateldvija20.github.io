@@ -477,7 +477,7 @@ function EmpathyMap() {
     <div data-ui="Empathy map" data-src="src/pieces/greenera.tsx › EmpathyMap">
       {EMPATHY.map((q, i) => (
         <section key={q.label} className="flex flex-col gap-4 py-6 md:flex-row md:items-center md:gap-8" style={i ? { borderTop: `1px dashed ${DIVIDER}` } : undefined}>
-          <h4 className="m-0 shrink-0 text-[15px] font-medium uppercase tracking-[0.04em] md:w-[30%] md:text-[56px] md:normal-case md:leading-none md:tracking-[-1px]" style={{ color: MUTED, opacity: 0.6 }}>
+          <h4 className="m-0 shrink-0 text-[length:var(--type-body-s)] font-medium uppercase tracking-[0.04em] md:w-[30%] md:text-[length:var(--type-display)] md:normal-case md:leading-none md:tracking-[-1px]" style={{ color: MUTED, opacity: 0.6 }}>
             {q.label}
           </h4>
           <ul className="m-0 grid min-w-0 flex-1 list-none gap-3 p-0 sm:grid-cols-3">

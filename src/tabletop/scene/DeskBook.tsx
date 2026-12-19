@@ -19,12 +19,24 @@ import { viewReady } from "../viewReady.ts";
 
 /** The longest the drawn section pages wait for a slow view after a turn, ms. */
 const ART_WAIT_MS = 2500;
+
+/** The live spread (its HTML) is up and fully opaque, its entrance fades and the wrapper's included: only then may the printed pages go. */
+function spreadShown(): boolean {
+  const box = document.querySelector<HTMLElement>(".tt-views :is(.ws-box, .ab-box, .pgx-box, .wr-box)[data-ready]");
+  if (!box) return false;
+  for (let el: HTMLElement | null = box; el && el !== document.body; el = el.parentElement) {
+    const cs = getComputedStyle(el);
+    if (cs.visibility === "hidden" || Number(cs.opacity) < 0.99) return false;
+    if (el.classList.contains("tt-views")) break;
+  }
+  return true;
+}
 import { chatCup } from "./cupState";
 import { DARK_RATE, bookDim, bookGlow, deskDark, isBlocked, menuHint, useHit } from "./hit";
 import { heroFollow, heroRect, keepRect } from "./liftState.ts";
 import { opening } from "../opening/openingStore.ts";
 import { precompileLanded, setFade } from "./fade";
-import { ROLL_MS, SWING_MS, backClose, inOut3 } from "./backClose.ts";
+import { END_MS, LEAD_MS, SWING_MS, backClose, backCloseAge, backCloseAt, backCloseWhere, inOut3, inOutSine } from "./backClose.ts";
 import { PHONE_GLIDE_MS, dropGhost, endRide, phoneRide, ride } from "./phoneRide.ts";
 
 export { BOOK_POSE };
@@ -107,6 +119,8 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
   const swingG = useRef<THREE.Group>(null);
   const rollG = useRef<THREE.Group>(null);
   const bcShift = useRef(0);
+  /** Where the book was when a close from the back began (the iPad draws back from there). */
+  const bcFrom = useRef<BookPoseState | null>(null);
   /** The page the open book last showed (a page key, as caseHeroArt draws it), for the cover's swing. */
   const lastPage = useRef("");
   // If this unmounts while hovered, give the hover back so the canvas cannot stay pointer-events: auto.
@@ -149,24 +163,33 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
       const [u, w] = coverUv(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
       foilHolo(glow.current, u, w, 0.35 * pointer.x + 0.2 * pointer.y);
     } else foilHolo(0, 0.5, 0.5, 0.35 * pointer.x + 0.2 * pointer.y);
-    // Closing from the back: where it is in its swing (0..1) and roll (0..1); done once both have played.
+    // Closing from the back: where it is in its swing (0..1) and the rest of its timeline (backCloseAt); done once it is home.
     let bcSwing = 0;
-    let bcRoll = 0;
+    let bcAt = backCloseAt(0);
+    // The iPad's draw-back from its right page to the whole spread (0..1), before the swing.
+    let bcLead = 1;
+    backCloseWhere.pad = !!placeRef.current.rightPage;
+    backCloseWhere.phone = !!placeRef.current.phone;
     if (backClose.on) {
-      const e = performance.now() - backClose.t0;
-      if (v.kind !== "desk" || quick || e > SWING_MS + ROLL_MS) {
-        // Finished (or interrupted by opening again): rolled over, it lies a book's width left of where a front-cover close leaves it.
-        if (v.kind === "desk" && !quick) bcShift.current = -OPEN_SLIDE;
+      const e = backCloseAge();
+      if (backClose.lead > 0) bcLead = inOutSine((performance.now() - backClose.t0) / LEAD_MS);
+      // The view reaches the scene a frame or two after the close starts, so it only counts as opened again after a moment.
+      if ((v.kind !== "desk" && performance.now() - backClose.t0 > 200) || quick || e > END_MS) {
+        // Finished (it is home: the slide and pose below end exactly on the rest pose) or interrupted by opening again.
+        bcShift.current = 0;
         backClose.on = false;
       } else {
-        bcSwing = Math.min(1, e / SWING_MS);
-        bcRoll = inOut3((e - SWING_MS) / ROLL_MS);
+        bcSwing = v.kind === "desk" ? Math.min(1, Math.max(0, e / SWING_MS)) : 0;
+        bcAt = backCloseAt(e);
       }
     }
     const bc = backClose.on;
-    // The dark holds through the swing and fades as the book rolls over.
-    const darkWant = v.kind === "focus" || v.kind === "book" || (bc && bcRoll <= 0) ? 1 : 0;
-    deskDark.v += (darkWant - deskDark.v) * (quick ? 1 : 1 - Math.exp(-dt * DARK_RATE));
+    if (!bc) bcFrom.current = null;
+    const darkWant = v.kind === "focus" || v.kind === "book" ? 1 : 0;
+    // Closing from the back the scene's dark (the cup, coaster and shadows) lifts on the same set curve as the page's dark
+    // (tabletop.css), so nothing on the desk shows before the rest of it.
+    if (bc) deskDark.v = bcAt.dark;
+    else deskDark.v += (darkWant - deskDark.v) * (quick ? 1 : 1 - Math.exp(-dt * DARK_RATE));
     if (deskDark.v < 0.002) deskDark.v = 0;
     const g = root.current;
     if (!g) return;
@@ -174,23 +197,43 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
     bookGlow.open = o;
     openNow.current = o;
     // The slide that centres the open spread: held where it was while closing from the back (the spine stays put as the right half swings over).
-    bcShift.current += (0 - bcShift.current) * (quick ? 1 : 1 - Math.exp(-dt * 7));
+    bcShift.current += (0 - bcShift.current) * (quick ? 1 : 1 - Math.exp(-dt * 4));
     if (Math.abs(bcShift.current) < 1e-4) bcShift.current = 0;
-    if (slide.current) slide.current.position.x = (bc ? OPEN_SLIDE : OPEN_SLIDE * o) + bcShift.current;
+    // Closing from the back, once rolled the book lies a book's width left of home (the roll is about the closed book's middle): the slide
+    // home carries it from there (OPEN_SLIDE, rolled) to home (2 * OPEN_SLIDE, rolled: the same place as 0 unrolled).
+    if (slide.current) slide.current.position.x = (bc ? OPEN_SLIDE * (1 + bcAt.slide) : OPEN_SLIDE * o) + bcShift.current;
     // The right half swings about the spine as the cover hinge closes (so the cover, and the left pages, stay where they lie): +pi(1 - o) about
     // the spine. Then the closed book, back up, rolls a further half turn about its own middle onto its front.
     // (Its y is the upright book's height, which lies along the desk's -z: hence the sign.)
     if (swingG.current) swingG.current.rotation.y = bc ? -Math.PI * (1 - o) : 0;
     if (rollG.current) {
-      rollG.current.rotation.z = bc ? Math.PI * bcRoll : 0;
-      // Lifted a little as it rolls, so its edge never dips into the desk.
-      rollG.current.position.y = bc ? 0.03 * Math.sin(Math.PI * bcRoll) : 0;
+      rollG.current.rotation.z = bc ? Math.PI * bcAt.roll : 0;
+      // Picked up as it rolls (so its edge never dips into the desk), then set down with a small settle (backCloseAt).
+      rollG.current.position.y = bc ? bcAt.lift : 0;
     }
     if (closed.current) closed.current.visible = o <= 0.001;
 
     // Ease the pose toward the view's pose.
     // Closing from the back, the book stays up where it was open until it has rolled over; then it goes home.
     let tgt = poseForView(bc ? "book" : v.kind, placeRef.current);
+    // A phone's open spread is smaller than the closed book on the desk (both pages fit the width): closing, the book stays at its spread
+    // until the cover is nearly down, then goes home, so it never grows open over the whole screen first (Dvija, 19 Dec).
+    if (placeRef.current.phone && v.kind === "desk" && !bc && !quick && o > 0.15) tgt = poseForView("book", placeRef.current);
+    if (bc) {
+      // From where it was open to its rest place, on the slide's set curve, a touch larger while it is held up. On the iPad it is open on
+      // its right page: it first draws back to both pages (the lead-in), and swings from there.
+      let a = tgt;
+      const pl0 = placeRef.current;
+      if (pl0.rightPage) {
+        const spread = { x: pl0.x, y: pl0.y, rotDeg: 0, scale: pl0.spreadScale };
+        if (!bcFrom.current) bcFrom.current = { ...pose.current };
+        const f = bcFrom.current;
+        a = { x: f.x + (spread.x - f.x) * bcLead, y: f.y + (spread.y - f.y) * bcLead, rotDeg: f.rotDeg + (spread.rotDeg - f.rotDeg) * bcLead, scale: f.scale + (spread.scale - f.scale) * bcLead };
+      }
+      const b = restPoseFor(placeRef.current.layout);
+      const t = bcAt.slide;
+      tgt = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, rotDeg: a.rotDeg + (b.rotDeg - a.rotDeg) * t, scale: (a.scale + (b.scale - a.scale) * t) * bcAt.grow };
+    }
     // The iPad's right-page view (Dvija, 18 Dec): the book first opens where it waited, both pages in view, and only once it is open
     // glides over and grows to its right page.
     const pl = placeRef.current;
@@ -239,7 +282,7 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
       tgt = { x: a.x + (b.x - a.x) * glide, y: a.y + (b.y - a.y) * glide, rotDeg: a.rotDeg * (1 - glide), scale: a.scale + (b.scale - a.scale) * glide };
     } else glideFrom.current = null;
     if (staged && now - bookSince.current < DIP_MS) tgt = { ...tgt, scale: tgt.scale * DIP };
-    const k = quick || glide >= 0 ? 1 : 1 - Math.exp(-dt * 7);
+    const k = quick || glide >= 0 || bc ? 1 : 1 - Math.exp(-dt * 7);
     const cur = pose.current;
     cur.x += (tgt.x - cur.x) * k;
     cur.y += (tgt.y - cur.y) * k;
@@ -273,8 +316,11 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
     // They stay until the real HTML's short fade-in has finished (flip.ART_HOLD_MS), so no frame shows it half-faded over blank paper.
     const sectionArt = !flipState.on && caseHero.slug.startsWith("section:");
     // And longer if the section's HTML is not up yet (its code, pictures or fonts still loading: viewReady.ts), up to a cap.
-    const sinceEnd = performance.now() - flipState.endedAt;
-    const htmlUp = viewReady.key === caseHero.slug.slice("section:".length) && performance.now() - viewReady.at > ART_HOLD_MS;
+    // Timed from the end of a page turn, or from the cover coming fully open (Dvija, 19 Dec: opening from the cover showed blank paper
+    // between the printed spread and the HTML, while the HTML loaded and faded in).
+    const sinceEnd = performance.now() - Math.max(flipState.endedAt, openedAt.current);
+    // Ready is not yet seen: the spread may still be playing its own fade-in, so the printed pages stay until it is fully shown.
+    const htmlUp = viewReady.key === caseHero.slug.slice("section:".length) && performance.now() - viewReady.at > ART_HOLD_MS && spreadShown();
     const holdArt = sectionArt && (sinceEnd <= ART_HOLD_MS || (!htmlUp && sinceEnd < ART_WAIT_MS));
     if (sectionArt && !holdArt) {
       caseHero.slug = "";
@@ -288,7 +334,7 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
     }
     // On a phone the open book keeps its printed spread too: the page sheet grows out of its right page and then covers it (Dvija's phone screens, 18 Dec).
     const phoneOpen = placeRef.current.phone && v.kind === "book" && o >= 0.999;
-    const swingArt = !flipState.on && !isCase && v.kind !== "canvas" && !caseHero.held && follow.current === 0 && (bc ? bcSwing < 1 : (o > 0.001 && o < 0.999) || phoneOpen || stagingOn.current);
+    const swingArt = !flipState.on && !isCase && v.kind !== "canvas" && !caseHero.held && follow.current === 0 && (bc ? bcSwing < 1 : (o > 0.001 && (o < 0.999 || v.kind === "desk")) || phoneOpen || stagingOn.current);
     if (swingArt && lastPage.current) {
       caseHero.slug = lastPage.current;
       caseHero.mix = 1;
@@ -326,7 +372,9 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
     const w = deskToWorld(P.x, P.y);
     // How far it has come up toward the camera (0 on the desk, 1 waiting or open): higher, so it is drawn over the cup.
     const phone = placeRef.current.phone;
-    lifted.current += ((tgt === restPoseFor(placeRef.current.layout) ? 0 : 1) - lifted.current) * k;
+    // Closing from the back it comes down to the desk with the slide home, not after it.
+    if (bc) lifted.current = 1 - bcAt.slide;
+    else lifted.current += ((tgt === restPoseFor(placeRef.current.layout) ? 0 : 1) - lifted.current) * k;
     const top = placeRef.current.openScale - 1
     const up = phone || top < 0.05 ? Math.min(1, lifted.current) : Math.max(0, Math.min(1, lifted.current * ((P.scale - 1) / top)));
     // The opening sets the book down: held a touch larger above the desk, then landing at its rest pose (the plan's `scale` is exactly 1 once down).

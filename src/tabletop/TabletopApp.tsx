@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, useEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { caseHero } from "./caseHero.ts";
-import { ROLL_MS, SWING_MS, backClose } from "./scene/backClose.ts";
+import { DARK_AT, DARK_MS, END_MS, SETTLE_MS_AFTER, backClose, backCloseAge, startBackClose } from "./scene/backClose.ts";
 import { bookAt, nextStopOf, prevStopOf, stopOf } from "./deskState.ts";
 import { rowOf, useSectionFlip } from "./useSectionFlip.ts";
 import PageTurn from "./views/PageTurn.tsx";
@@ -23,6 +23,8 @@ import EyeCursor from "./EyeCursor.tsx";
 import "./tabletop.css";
 import "./flip.css";
 import CloseX from "./CloseX.tsx";
+import { liveSheet } from "./scene/phoneRide.ts";
+import { bookGlow } from "./scene/hit.tsx";
 
 type Action = DeskAction | { type: "set"; view: DeskView };
 
@@ -286,13 +288,20 @@ export default function TabletopApp() {
       if (viewRef.current.kind === "case" && caseExit.leave) caseExit.leave({ scroll: false, then: () => dispatch({ type: "set", view: landing.v ?? v }) });
       else dispatch({ type: "set", view: v });
     };
+    // On a phone the open page is a sheet: the keyboard closes the book the way its cross does, the page riding back onto the book first.
+    const closeBook = () => {
+      if (!backClose.on && liveSheet.close) liveSheet.close();
+      else dispatch({ type: "back" });
+    };
     const turn = (dir: 1 | -1, closeAtEnd = false) => {
       const v = viewRef.current;
       if (v.kind !== "book" || busyRef.current) return false;
       if (!(dir > 0 ? nextStopOf(stopOf(v)!) : prevStopOf(stopOf(v)!))) {
         // Past the last spread (or before the first) the arrow key closes the book, as the Close key there does (Dvija, 15 Dec).
         if (!closeAtEnd) return false;
-        dispatch({ type: "back" });
+        // Past the last spread it closes from the back, as a click on the last page's right side does.
+        if (dir > 0) startBackClose(v.section);
+        closeBook();
         return true;
       }
       dispatch({ type: dir > 0 ? "nextSection" : "prevSection" });
@@ -302,6 +311,7 @@ export default function TabletopApp() {
       if (e.key === "Escape") {
         // Esc leaves a case the way its Back button does: scroll up, fade out, then the book.
         if (viewRef.current.kind === "case" && caseExit.leave) caseExit.leave();
+        else if (viewRef.current.kind === "book") closeBook();
         else dispatch({ type: "back" });
         return;
       }
@@ -361,16 +371,34 @@ export default function TabletopApp() {
 
   // Closing from the back (scene/backClose): the desk stays dark through the swing, then fades slowly as the book rolls onto its front.
   const [, bumpDark] = useState(0);
-  const bcAge = backClose.on ? performance.now() - backClose.t0 : Infinity;
-  const backDark = view.kind === "desk" && bcAge < SWING_MS;
-  const backFading = view.kind === "desk" && bcAge < SWING_MS + ROLL_MS;
+  const bcAge = backClose.on ? backCloseAge() : Infinity;
+  const backDark = view.kind === "desk" && bcAge < DARK_AT;
+  const backFading = view.kind === "desk" && bcAge < DARK_AT + DARK_MS;
   useEffect(() => {
     if (!backFading) return;
-    const t = window.setTimeout(() => bumpDark((n) => n + 1), (backDark ? SWING_MS : SWING_MS + ROLL_MS) - bcAge + 10);
+    const t = window.setTimeout(() => bumpDark((n) => n + 1), (backDark ? DARK_AT : DARK_AT + DARK_MS) - bcAge + 10);
     return () => window.clearTimeout(t);
   }, [backDark, backFading, bcAge]);
   const lean = useRef<HTMLDivElement>(null);
   useLean(lean, leansIn(view.kind));
+  // The desk's own things (the standby phone, the tinted bar) come back once the cover is down, not as the close starts: the view is the
+  // desk from the first frame of the close, while the cover still swings shut (Dvija, 19 Dec: the phone was out before the flap closed).
+  const [coverDown, setCoverDown] = useState(true);
+  useEffect(() => {
+    if (view.kind !== "desk") {
+      setCoverDown(false);
+      return;
+    }
+    let raf = 0;
+    // Closed from the back, it also waits for the book to slide home after the roll.
+    const bcFrom = backClose.on ? backClose.t0 + backClose.lead : 0;
+    const tick = () => {
+      if (bookGlow.open < 0.01 && !backClose.on && (!bcFrom || performance.now() - bcFrom > END_MS + SETTLE_MS_AFTER)) setCoverDown(true);
+      else raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, [view.kind]);
 
   // While a page is turning, the HTML shows the section the leaf is still carrying (then the new one), not the view's.
   // The Work spread it shows keeps the open row (on its way in or out), so it never mounts closed and then plays the row open.
@@ -460,7 +488,7 @@ export default function TabletopApp() {
             phones too, over the page sheet (Dvija's phone screens, 18 Dec). */}
         <DeskChrome
           shown={revealed && (view.kind === "desk" || view.kind === "focus" || view.kind === "book")}
-          onDesk={revealed && view.kind === "desk"}
+          onDesk={revealed && view.kind === "desk" && coverDown}
           open={view.kind === "book" ? view.section : null}
           active={navKey(view)}
           frame={frame}

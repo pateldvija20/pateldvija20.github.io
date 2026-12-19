@@ -18,7 +18,7 @@
   background: var(--page);
   color: var(--ink);
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  font-size: 16px;
+  font-size: var(--type-body);
   pointer-events: auto;
   touch-action: pan-y;
   overscroll-behavior: contain;
@@ -144,7 +144,7 @@
   border-radius: 999px;
   background: var(--ink);
   color: var(--page);
-  font: 600 16px "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font: 600 var(--type-body) "DM Sans", ui-sans-serif, system-ui, sans-serif;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -190,7 +190,7 @@
   min-height: 48px;
   border: 2px solid var(--ink);
   border-radius: 999px;
-  font: 600 16px "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font: 600 var(--type-body) "DM Sans", ui-sans-serif, system-ui, sans-serif;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -219,7 +219,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 86%, var(--page));
   color: var(--page);
-  font: 500 13px/1 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font: 500 var(--type-body-s)/1 "DM Sans", ui-sans-serif, system-ui, sans-serif;
   white-space: nowrap;
   pointer-events: none;
   transform: translateX(-50%);

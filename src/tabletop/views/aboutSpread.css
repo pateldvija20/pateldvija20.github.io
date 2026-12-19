@@ -121,7 +121,7 @@
 }
 .ab-flowcopy {
   margin: 0;
-  font: 500 17px/1.55 "DM Sans", system-ui, sans-serif;
+  font: 500 var(--type-body-l) / var(--lh-body) "DM Sans", system-ui, sans-serif; /* Body L, at Body's reading line */
   color: var(--ink);
 }
 

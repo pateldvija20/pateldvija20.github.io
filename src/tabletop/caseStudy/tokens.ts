@@ -65,20 +65,21 @@ export const WEIGHT: Record<number, string> = { 400: "regular", 500: "medium", 6
  * matches against.
  */
 export const TYPE = {
-  display: "font-['DM_Sans'] font-bold text-[clamp(36px,3.7vw,56px)] leading-[1.05] tracking-[-0.01em]", // H1 (type/type.css), in the title face (Title.tsx)
-  headline: "text-[22px] font-medium leading-[28.6px] tracking-[-0.2px]",
-  title: "text-[18px] font-medium leading-[27px]",
-  body: "text-[16px] leading-[22.4px]",
-  bodySm: "text-[14px] leading-[19.6px]",
+  // Each role reads the site scale in type/type.css, so it steps down on tablet and phone (Dvija, 19 Dec).
+  display: "font-['DM_Sans'] font-bold text-[length:var(--type-display)] leading-[var(--lh-display)] tracking-[var(--track-display)]", // Display: 30 / 36 / 48-56
+  headline: "text-[length:var(--type-h3)] font-medium leading-[var(--lh-h3)] tracking-[-0.01em]", // H3: 19 / 21 / 22
+  title: "text-[length:var(--type-body-l)] font-medium leading-[var(--lh-body-l)]", // Body L: 17 / 18 / 18
+  body: "text-[length:var(--type-body)] leading-[var(--lh-body)]", // Body: 16 / 16 / 17
+  bodySm: "text-[length:var(--type-body-s)] leading-[var(--lh-body-s)]", // Body S: 14 / 15 / 15
 } as const;
 
 /** Overline: the mono caps label above sections and blocks. */
 export const OVERLINE = {
   fontFamily: "'DM Mono', monospace",
   fontWeight: 400,
-  fontSize: 15,
-  lineHeight: "18.4px",
-  letterSpacing: "0.4px",
+  fontSize: "var(--type-body-s)", // Body S size (14 / 15 / 15), in DM Mono caps
+  lineHeight: "var(--lh-label)",
+  letterSpacing: "var(--track-label)",
 } as const;
 
 /** A section or sub-section heading set as an overline (the "TL;DR" look): mono caps, secondary colour. Keep the h2/h3 element; spread this into its style. */
@@ -90,10 +91,11 @@ export const OVERLINE_HEAD = {
 } as const;
 
 export const TYPE_ROLES: { name: string; size: number; line: number }[] = [
-  { name: "display", size: 28, line: 30.8 },
-  { name: "headline", size: 22, line: 28.6 },
-  { name: "title", size: 18, line: 27 },
-  { name: "body", size: 16, line: 22.4 },
-  { name: "overline", size: 15, line: 18.4 },
-  { name: "body-sm", size: 14, line: 19.6 },
+  // Desktop values (type/type.css); tablet and phone step down from these.
+  { name: "display", size: 48, line: 51.8 },
+  { name: "headline", size: 22, line: 27.5 },
+  { name: "title", size: 18, line: 26.1 },
+  { name: "body", size: 17, line: 26.4 },
+  { name: "overline", size: 15, line: 18 },
+  { name: "body-sm", size: 15, line: 22.5 },
 ];

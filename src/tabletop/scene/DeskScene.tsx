@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { SWING_MS, backClose } from "./backClose.ts";
 import gsap from "gsap";
 import { Canvas, events as createEvents, useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -66,7 +67,10 @@ function useOpenRef(view: DeskView) {
       o.current = target;
       return;
     }
-    const tween = gsap.to(o, { current: target, duration: 1, ease: "power3.inOut", overwrite: true });
+    // power2, not power3: the cover is seen through the middle of its swing instead of snapping past it (Dvija, 19 Dec). Closing from the
+    // back the hinge is the swing, and slower (backClose.ts).
+    const back = backClose.on && target === 0;
+    const tween = gsap.to(o, { current: target, duration: back ? SWING_MS / 1000 : 1, delay: back ? backClose.lead / 1000 : 0, ease: "power2.inOut", overwrite: true });
     return () => {
       tween.kill();
     };

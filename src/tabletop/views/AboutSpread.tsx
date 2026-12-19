@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react"
+import { startBackClose } from "../scene/backClose.ts";
 import { BOOK_BOARD, BOOK_POSE, BOOK_SIZE, SPREAD_PAGE, spreadDesk } from "../bookPose.ts"
 import { DP_PER_UNIT, spreadRect } from "../deskSpace.ts"
 import type { ViewProps } from "../views.ts"
@@ -168,7 +169,11 @@ export default function AboutSpread({ frame, dispatch }: ViewProps) {
             <Art />
           </Page>
           {/* The last page (Dvija, 18 Dec): a click on it closes the book, the cursor showing the close cross over it; its links keep the hand. */}
-          <Page side="right" w={pw} h={box.d.h} onShut={() => dispatch({ type: "back" })}>
+          <Page side="right" w={pw} h={box.d.h} onShut={() => {
+            // The last page's right side closes the book from the back (scene/backClose), as it did before (Dvija, 19 Dec).
+            startBackClose("about");
+            dispatch({ type: "back" });
+          }}>
             <h2 className="t-sr">About</h2>
             <Text dispatch={dispatch} />
           </Page>

@@ -36,7 +36,8 @@
 }
 /* Closing from the back: the dark goes as the book rolls onto its front. */
 .desk-dark[data-slow] {
-  transition-duration: 700ms;
+  transition-duration: 1250ms;
+  transition-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
 }
 
 /* The menu's CV link lifts the résumé as a hover would. */

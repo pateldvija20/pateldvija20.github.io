@@ -78,7 +78,7 @@ export function playRatio(p: PlayProject): number {
   // The card's own clip on banana yellow, framed close round the card (Dvija, 19 Dec); 1.2 keeps it in one column.
   if (p.slug === "metal-card") return 960 / 800
   // The folder's clip, its card cropped square-ish (Dvija, 19 Dec); one column, as the metal card.
-  if (p.slug === "folder") return 900 / 800
+  if (p.slug === "folder" || p.slug === "stickers" || p.slug === "stamp") return 900 / 800
   // Coming soon: 4:5, a half-width card (16 Dec).
   return 4 / 5
 }

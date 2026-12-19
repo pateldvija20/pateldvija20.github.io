@@ -51,6 +51,10 @@
   --paper: var(--white-20);
   --ink: var(--grey-80);
   --u: calc(100cqw / 1238.5);
+  /* The index's title and head sizes (type/type.css: H2 and Display on tablet and phone). The row's cut, the pill's line-up and the
+     wrap are tied to the title (em of the 72 title, measured there), so a smaller title keeps the same look. */
+  --wx-t: calc(72 * var(--u));
+  --wx-head: calc(84 * var(--u));
   /* An accordion move: a clear ease in and out, slow enough to follow, quick enough not to wait on. */
   --ease: cubic-bezier(0.65, 0, 0.35, 1);
   --dur: 0.55s;
@@ -77,7 +81,7 @@
   padding: calc(32 * var(--u)) calc(40 * var(--u));
   border-block: calc(2 * var(--u)) solid var(--ink);
   background: var(--paper);
-  font-size: calc(84 * var(--u));
+  font-size: var(--wx-head);
   font-weight: 600;
   line-height: 1;
   text-transform: uppercase;
@@ -209,7 +213,7 @@
   margin-right: calc(-26 * var(--u));
   /* The title sinks past the next row's top stroke so that row's top edge hides the bottom 5% of its capitals (Dvija, 16 Dec; was 10%, which measured 15%): measured in the browser at the 72 title. */
   position: relative;
-  top: calc(14.2 * var(--u));
+  top: calc(var(--wx-t) * 0.1972); /* 14.2 at the 72 title */
 }
 .wx-title {
   all: unset;
@@ -219,7 +223,7 @@
   min-width: 0;
   cursor: pointer;
   /* Smaller than the 84 of the Figma so the eight rows sit lighter (Dvija, 14 Dec). */
-  font-size: calc(72 * var(--u));
+  font-size: var(--wx-t);
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -253,7 +257,7 @@
 /* A title on two lines: that row is taller by one title line and tucks that much further under the next row, so the index
    keeps its spacing; on hover it rises that much more, so its whole title shows. */
 .wx-row[data-wrap] {
-  --wrap: calc(72 * var(--u)); /* one title line, at the 72 title size */
+  --wrap: var(--wx-t); /* one title line */
   flex-basis: calc(137.8 * var(--u) + var(--wrap));
   margin-bottom: calc(-48 * var(--u) - var(--wrap));
 }
@@ -273,7 +277,7 @@
   position: relative;
   z-index: 1;
   /* Down to the capitals' top, so the pill's top lines up with the title's (Dvija, 16 Dec; measured at the 72 DM Sans title). */
-  margin-top: calc(8.77 * var(--u));
+  margin-top: calc(var(--wx-t) * 0.1218); /* 8.77 at the 72 title */
   display: flex;
   align-items: flex-start;
   min-width: 0;
@@ -610,7 +614,8 @@
   padding: 12px 20px 14px;
   border-top: 0;
   border-bottom-width: 1.5px;
-  font-size: 34px;
+  font-size: var(--type-display);
+  letter-spacing: var(--track-caps);
 }
 .ws-sheet .wx-row,
 .ws-sheet .wx-row[data-wrap] {
@@ -626,9 +631,10 @@
   align-items: center;
   column-gap: 8px;
 }
-/* 23 px: the longest row (BASKET OF CHOICES and its tag) on one line across a 375 px phone. */
+/* H2 (type/type.css), in capitals: BASKET OF CHOICES's tag drops under it at 375 px, as any tag that does not fit. */
 .ws-sheet .wx-title {
-  font-size: 23px;
+  font-size: var(--type-h2);
+  letter-spacing: var(--track-caps);
 }
 .ws-sheet .wx-tagslot {
   margin-top: 0;
@@ -637,17 +643,19 @@
 .ws-sheet .wx-foot {
   display: none;
 }
-/* The tags on the phone (Dvija, 18 Dec): a readable 10 px mono in a 1 px outline, beside the title; a tag that does not fit beside its
+/* The tags on the phone (Dvija, 18 Dec; 12 px Label since 19 Dec, the scale's floor): mono in a 1 px outline, beside the title; a tag that does not fit beside its
    title drops under it (BASKET OF CHOICES at 375 px). */
 .ws-sheet .wx-top {
   row-gap: 6px;
 }
 .ws-sheet .wx-pill,
 .ws-sheet .wx-soon {
-  padding: 3px 9px;
+  /* 7 px sides and +0.01em (not the Label's 0.04em): at 12 px the longest tags stay clear of the sticker (19 Dec). */
+  padding: 3px 7px;
   border-width: 1px;
-  font-size: 10px;
-  line-height: 1.2;
+  font-size: var(--type-label);
+  line-height: var(--lh-label);
+  letter-spacing: 0.01em;
 }
 
 /* The phone index, calm and full (Dvija, 18 Dec). No hover on the phone: the desk's rise, band and "Coming soon" swap read as a glitch
@@ -743,12 +751,14 @@
   flex-grow: 0;
   justify-content: flex-start;
   padding-bottom: 0;
-  height: calc(14px + 23px * 0.86);
+  height: calc(14px + var(--type-h2) * 0.86);
 }
 .ws-sheet .wx-row:not([data-open]) .wx-emoji,
 .ws-sheet .wx-row:not([data-open]):hover .wx-emoji {
-  /* A peek, as on the desk (Dvija, 18 Dec): the sticker's top 16 px over the strip's foot, smaller than when the row is open. */
-  font-size: 48px;
+  /* A peek, as on the desk (Dvija, 18 Dec): the sticker's top 16 px over the strip's foot, smaller than when the row is open.
+     42 px, 4 px from the edge (19 Dec), so the 12 px tags keep 16 px or more clear of it at 375 px. */
+  right: 4px;
+  font-size: 42px;
   transform: translateY(calc(100% - 16px)) rotate(var(--tilt, -10deg));
 }
 
@@ -775,11 +785,11 @@
   gap: 16px;
 }
 .ws-sheet .wx-date {
-  font-size: 10px;
+  font-size: var(--type-label);
 }
 .ws-sheet .wx-desc {
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--type-body-s);
+  line-height: var(--lh-body-s);
 }
 .ws-sheet .wx-btns {
   gap: 10px;
@@ -787,7 +797,7 @@
 .ws-sheet .wx-btn,
 .ws-sheet .wx-proto {
   padding-block: 8px;
-  font-size: 14px;
+  font-size: var(--type-body-s);
 }
 .ws-sheet .wx-btn {
   padding-inline: 12px;
@@ -820,4 +830,34 @@
 .ws-sheet .wx-row,
 .ws-sheet .wx-row[data-wrap] {
   border-bottom-width: 1.5px;
+}
+
+/* Tablet (700-1024 px; type/type.css): the index's UI text on the tablet scale instead of the page's frame px, which ran the names to
+   41 px and the tags to 10 px at 768. The rows keep their Figma height; the cut and the pill follow the title (see --wx-t). */
+@media (min-width: 700px) and (max-width: 1024px) {
+  .ws-right .wx-page {
+    --wx-t: min(calc(72 * var(--u)), var(--type-h2));
+    --wx-head: min(calc(84 * var(--u)), var(--type-display));
+  }
+  .ws-right .wx-head,
+  .ws-right .wx-title {
+    letter-spacing: var(--track-caps);
+  }
+  .ws-right .wx-pill {
+    font-size: max(calc(18 * var(--u)), var(--type-label));
+  }
+  .ws-right .wx-soon {
+    font-size: max(calc(24 * var(--u)), var(--type-label));
+  }
+  .ws-right .wx-date {
+    font-size: max(calc(24 * var(--u)), var(--type-label));
+  }
+  .ws-right .wx-desc {
+    font-size: max(calc(24 * var(--u)), var(--type-body-s));
+    line-height: var(--lh-body-s);
+  }
+  .ws-right .wx-btn,
+  .ws-right .wx-proto {
+    font-size: var(--type-body);
+  }
 }
