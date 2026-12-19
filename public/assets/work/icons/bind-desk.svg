@@ -1,0 +1,26 @@
+<svg width="271" height="258" viewBox="0 0 271 258" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Group 14727">
+<g id="Union">
+<use xlink:href="#stroke0_0_4" fill="#6B6B6B"/>
+<mask id="stroke1_0_4" maskUnits="userSpaceOnUse" x="0" y="0" width="271" height="258" fill="black">
+<rect fill="white" width="271" height="258"/>
+<use xlink:href="#stroke0_0_4"/>
+</mask>
+<path d="M214 16H102C101.448 16 101 16.4477 101 17V25C101 25.5523 100.552 26 100 26H45C44.4477 26 44 26.4477 44 27V32C44 32.5523 43.5523 33 43 33H29C28.4477 33 28 33.4477 28 34V125.914C28 126.1 27.9478 126.283 27.8492 126.442L16.1508 145.258C16.0522 145.416 16 145.599 16 145.786V241C16 241.552 16.4477 242 17 242H254C254.552 242 255 241.552 255 241V50C255 49.4477 254.552 49 254 49H236C235.448 49 235 48.5523 235 48V26C235 25.4477 234.552 25 234 25H216C215.448 25 215 24.5523 215 24V17C215 16.4477 214.552 16 214 16Z" stroke-width="32" stroke="white" mask="url(#stroke1_0_4)"/>
+</g>
+<g id="Group 14726">
+<path id="Rectangle 39749" d="M76 49H142V242H16V145.5L76 49Z" fill="#2C2C2C"/>
+<rect id="Rectangle 39754" x="28" y="33" width="114" height="173" fill="#EAEAEA"/>
+<rect id="Rectangle 39758" x="44" y="26" width="114" height="173" fill="#F1F1F1"/>
+<rect id="Rectangle 39759" x="64" y="43" width="114" height="173" fill="#EAEAEA"/>
+<rect id="Rectangle 39753" x="101" y="16" width="114" height="173" fill="#FFD971"/>
+<rect id="Rectangle 39760" x="121" y="25" width="114" height="173" fill="#EAEAEA"/>
+<path id="Rectangle 39748" d="M189 49H255V242H129V145.5L189 49Z" fill="#868686"/>
+<rect id="Rectangle 39750" x="16" y="146" width="113" height="96" fill="#4C4C4C"/>
+<rect id="Rectangle 39756" x="25" y="156" width="96" height="75" fill="#6B6B6B"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_4" d="M215 24C215 24.5523 215.448 25 216 25H234C234.552 25 235 25.4477 235 26V48C235 48.5523 235.448 49 236 49H254C254.552 49 255 49.4477 255 50V241C255 241.552 254.552 242 254 242H17C16.4477 242 16 241.552 16 241V145.786C16 145.599 16.0522 145.416 16.1508 145.258L27.8492 126.442C27.9478 126.283 28 126.1 28 125.914V34C28 33.4477 28.4477 33 29 33H43C43.5523 33 44 32.5523 44 32V27C44 26.4477 44.4477 26 45 26H100C100.552 26 101 25.5523 101 25V17C101 16.4477 101.448 16 102 16H214C214.552 16 215 16.4477 215 17V24Z"/>
+</defs>
+</svg>

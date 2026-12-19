@@ -1,0 +1,189 @@
+/* Resume viewer: a full-window dark overlay. Colours come from the desk palette (no pure black or white). */
+.rv {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  /* Backdrop: a light grey in the light theme, a dark grey in the dark (Dvija, 18 Dec), so the page stands off it. */
+  background: var(--white-56);
+  color: var(--white-100);
+  font: 500 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  will-change: transform;
+}
+.rv-dock { cursor: auto; }
+/* The pages scroll under the bar (Dvija, 18 Dec). Its glass is the desk nav's adaptive glass (deskChrome.css): ResumeViewer marks it
+   Tinted while a page is under it, so the labels hold over white paper, and Clear over the plain backdrop. */
+[data-desk-theme="dark"] .rv {
+  background: var(--grey-80);
+  color: var(--black-05);
+}
+/* The controls sit where the desk's menu bar is, and look like it (Dvija, 15 Dec: "turn the menu into this bar for the resume"): the
+   same glass pill at the same place, its buttons spaced and coloured like the menu's links. */
+.rv-dock {
+  /* Colours: the shared light and dark menu bar tokens in deskChrome.css (.dc-bar, .rv-dock). */
+  position: absolute;
+  z-index: 2;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px; /* the desk nav's gap between the pill and the theme circle */
+}
+/* The pill: page counter, zoom, download, print. */
+.rv-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--nav-bg);
+  box-shadow: var(--nav-shadow);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  font: 500 15px/1 var(--font-sans, "DM Sans", system-ui, sans-serif);
+  white-space: nowrap;
+}
+/* The title is for screen readers only now; the pill holds just the controls. */
+.rv-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rv-spacer { display: none; }
+.rv-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nav-dim);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.rv-btn { position: relative; z-index: 1; }
+/* The button under the pill takes the pill's label colour. */
+.rv-btn:hover,
+.rv-btn:focus-visible { color: var(--nav-soft-fg); }
+/* One pill that morphs, as on the desk nav (deskChrome.css .dc-nav-hi[data-soft]): the solid pill, a little see-through as the bar
+   has no current item, stretching between the bar's buttons. */
+.rv-bar-hi {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--nav-hi);
+  box-shadow: 0 1px 3px rgb(40 28 18 / 0.12);
+  opacity: 0;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1),
+    width 0.35s cubic-bezier(0.3, 1.2, 0.5, 1),
+    opacity 0.2s ease;
+}
+.rv-bar-hi[data-on] { opacity: 1; background: var(--nav-soft); }
+@media (prefers-reduced-motion: reduce) { .rv-bar-hi { transition: opacity 0.2s ease; } }
+.rv-btn:focus-visible { outline: 2px solid #2f7cf6; outline-offset: 1px; }
+.rv-btn:disabled { opacity: 0.35; cursor: default; background: transparent; color: var(--nav-dim); }
+/* Icon buttons are round, 41px like the nav items' height. */
+.rv-icon { width: 41px; height: 41px; padding: 0; }
+.rv-icon svg { display: block; }
+.rv-sep { width: 1px; height: 20px; margin: 0 6px; background: currentColor; color: var(--nav-dim); opacity: 0.22; }
+/* Read-outs, not controls: no hover, no pointer (Dvija, 18 Dec). */
+.rv-pct,
+.rv-page-num { display: inline-flex; align-items: center; justify-content: center; height: 41px; color: var(--nav-dim); font-variant-numeric: tabular-nums; cursor: default; user-select: none; }
+.rv-pct { min-width: 52px; padding: 0 4px; }
+.rv-page-num { padding: 0 10px 0 16px; }
+/* The menu and theme circles either side of the pill: the desk nav's theme button (deskChrome.css .dc-theme-btn). */
+.rv-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 49px;
+  height: 49px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--nav-bg);
+  box-shadow: var(--nav-shadow);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  color: var(--nav-dim);
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.rv-round:hover,
+.rv-round[aria-expanded="true"] { color: var(--nav-fg); }
+.rv-round:active { transform: scale(0.94); }
+.rv-round:focus-visible { outline: 2px solid #2f7cf6; outline-offset: 2px; }
+/* The sections, opened from the menu circle: the Contact cards' own solid cards and motion (deskChrome.css .dc-contact, .dc-card),
+   stacked above the circle's left edge instead of the nav's right. */
+.rv-menu-wrap { position: relative; }
+.rv-dock .rv-cards { left: 0; right: auto; }
+.rv-dock .rv-cards .dc-card { transform-origin: bottom left; }
+.rv-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y; /* the browser must not pinch-zoom the page: the viewer zooms the sheet */
+  /* Only the cross closes the viewer (Dvija, 18 Dec), so the plain cursor off the pages; over a page, the hand that drags. */
+  outline-offset: -3px;
+}
+.rv-scroll.rv-grabbing,
+.rv-scroll.rv-grabbing .rv-page { cursor: grabbing; user-select: none; }
+.rv-pages { padding: 24px 24px 104px; display: flex; flex-direction: column; align-items: center; gap: 20px; min-width: max-content; }
+.rv-page { display: block; flex: none; height: auto; background: var(--paper, var(--black-05)); cursor: grab; box-shadow: 0 1px 2px rgb(40 28 18 / 0.06), 0 4px 14px rgb(40 28 18 / 0.06); user-select: none; -webkit-user-drag: none; }
+.rv-status { margin: auto; opacity: 0.7; }
+@media (max-width: 640px) {
+  .rv-bar { font-size: 13px; }
+  .rv-icon { width: 44px; height: 44px; }
+  .rv-pct, .rv-page-num { height: 44px; min-width: 44px; padding: 0 4px; }
+  .rv-round { width: 44px; height: 44px; }
+  .rv-dock { gap: 6px; }
+}
+@media (max-width: 520px) {
+  .rv-pages { padding: 12px 12px 96px; }
+}
+.rv-pn-short { display: none; }
+/* Phones (Dvija, 18 Dec: "fit it on phones"): the bar fits the screen and the first page starts below the close cross. The page count
+   shortens to "1 / 2", the icons and circles get a little smaller, and Print goes (phones print from the downloaded PDF). */
+@media (max-width: 480px) {
+  .rv-pages { padding-top: calc(max(20px, env(safe-area-inset-top)) + 25px + 14px); }
+  .rv-dock { gap: 6px; }
+  .rv-bar { padding: 3px; }
+  .rv-round { width: 42px; height: 42px; }
+  .rv-icon { width: 40px; height: 40px; }
+  .rv-pct, .rv-page-num { height: 40px; min-width: 0; }
+  .rv-pct { padding: 0 2px; }
+  .rv-page-num { padding: 0 6px 0 10px; }
+  .rv-sep { margin: 0 3px; }
+  .rv-pn-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rv-pn-short { display: inline; }
+  .rv-print { display: none; }
+}
+/* The smallest phones (320 px): a touch tighter still. */
+@media (max-width: 360px) {
+  .rv-dock { gap: 4px; }
+  .rv-round { width: 40px; height: 40px; }
+  .rv-icon { width: 36px; height: 36px; }
+  .rv-pct, .rv-page-num { height: 36px; }
+  .rv-sep { margin: 0 2px; }
+}
+/* The CV menu is one list, stacked (Dvija, 18 Dec). */
+/* The section list (Dvija, 19 Dec): the card as wide as its longest word, the words 14 apart, even padding all round. */
+.rv-dock .rv-cards { width: max-content; }
+.rv-cards .dc-card { padding: 18px 24px; }
+.rv-cards .dc-card-links { flex-direction: column; align-items: flex-start; gap: 14px; }

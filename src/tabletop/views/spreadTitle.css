@@ -1,0 +1,29 @@
+/* The section spreads' left-page title (SpreadTitle.tsx, spreadTitle.ts). Frame px times --sp-u (1px unless a banner scales it). */
+.st-title {
+  position: absolute;
+  left: calc(var(--sp-left) * var(--sp-u, 1px));
+  top: calc(var(--sp-mid) * var(--sp-u, 1px));
+  transform: translateY(-50%);
+  margin: 0;
+  font-family: "DM Sans Title", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--sp-size) * var(--sp-u, 1px));
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(to bottom, var(--sp-top), var(--sp-bottom));
+  -webkit-background-clip: text;
+  background-clip: text;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+.st-line {
+  display: block;
+}
+.st-title i {
+  font-family: Aleo, Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+}

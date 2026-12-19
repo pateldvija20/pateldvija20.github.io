@@ -1,0 +1,97 @@
+/* Desk-wide styles and palette. No pure black or white: every neutral is a step of the shade scale (index.css, Dvija 18 Dec). */
+.desk {
+  --desk-bg: var(--black-base);
+  --desk-fg: var(--black-05); /* the desk's own UI text */
+  --paper: var(--black-05);
+  --ink: var(--white-100);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  /* clip, not just hidden: a hidden box can still be scrolled by focus or scrollIntoView, which slid the whole desk 130px left after a
+     page turn to the Playground (14 Dec). The desk never scrolls; the case reader has its own scroller. */
+  overflow: clip;
+  background: var(--desk-bg);
+  color: var(--desk-fg);
+  transition: background-color 320ms ease;
+}
+
+/* Light mode (Dvija, 11 Dec; shade scale 18 Dec): the white ramp's Base, never pure white. Set on <html> by DeskChrome. */
+:root[data-desk-theme="light"] .desk {
+  --desk-bg: var(--white-base);
+  --desk-fg: var(--white-100);
+}
+
+/* Behind a selected (waiting) book the desk goes dark like the résumé's backdrop (Dvija, 11 Dec): this covers the flat desk;
+   the cup, coaster and their shadows fade in the scene (deskDark). Over the lean's travel, so no edge shows. */
+.desk-dark {
+  position: absolute;
+  inset: -24px;
+  background: var(--desk-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+.desk-dark[data-on] {
+  opacity: 1;
+}
+/* Closing from the back: the dark goes as the book rolls onto its front. */
+.desk-dark[data-slow] {
+  transition-duration: 1250ms;
+  transition-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+/* The menu's CV link lifts the résumé as a hover would. */
+.desk[data-hint="resume"] .flat-resume .lift {
+  transform: translateY(-6px);
+}
+
+.desk .flat-resume:focus-visible {
+  outline: none;
+}
+
+.desk *:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk * {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+/* One container for the whole desk, so the pointer lean moves every layer together. */
+.desk-lean {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  /* The desk is revealed all at once once the 3D scene is drawn: see [data-opening-wait] below. */
+  transition: opacity 250ms ease-out;
+}
+
+/* While the desk waits for the 3D scene, nothing of it shows (it keeps drawing, just unseen), so it never appears half done. */
+.desk-lean[data-opening-wait] {
+  opacity: 0;
+  transition: none;
+}
+
+/* While a book waits, the bare desk is one click target that puts it back. */
+.desk-catch {
+  position: absolute;
+  inset: 0;
+}
+/* Over the waiting book itself a click opens it, so the plain cursor (17 Dec). */
+.desk-catch[data-over-book] {
+  cursor: pointer;
+}
+
+/* ---------- The opening (opening/Opening.tsx): parts set down on the empty desk ---------- */
+
+/* A sheet over the whole desk while the opening plays: it takes every pointer, so nothing underneath acts. Bigger than the window, because the desk's lean shifts it a few px. */
+.desk-opening-block {
+  position: absolute;
+  inset: -24px;
+  z-index: 70;
+  cursor: default;
+}

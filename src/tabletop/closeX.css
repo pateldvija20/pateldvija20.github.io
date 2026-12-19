@@ -1,0 +1,97 @@
+/* The way-out cross (CloseX.tsx; Dvija, 18 Dec): the theme circle's size and glass, top left of the window. The glass itself
+   (blur, rim, edge, shadow) comes from deskChrome.css's glass section, which lists .dc-x beside the nav. */
+.dc-x {
+  --nav-bg: rgb(249 250 252 / 0.12);
+  --nav-hi: var(--black-base);
+  --nav-hi-fg: var(--white-base);
+  --nav-fg: var(--grey-80);
+  --nav-soft: var(--white-60); /* the hover pill, as on the nav */
+  --nav-soft-fg: var(--grey-80);
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top));
+  left: max(20px, env(safe-area-inset-left));
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 25px; /* half the theme circle (Dvija, 18 Dec) */
+  height: 25px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--nav-fg);
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-desk-theme="dark"] .dc-x {
+  --nav-bg: rgb(249 250 252 / 0.06);
+  --nav-hi: var(--white-base);
+  --nav-hi-fg: var(--black-base);
+  --nav-fg: var(--white-base);
+  --nav-soft: var(--grey-52);
+  --nav-soft-fg: var(--white-base);
+}
+/* The shared glass rule sets position: relative on its pieces; the cross stays fixed to the window's corner. */
+.dc-x.dc-x:not([data-inline]) {
+  position: fixed;
+}
+.dc-x[data-inline] {
+  position: relative;
+  top: auto;
+  left: auto;
+  z-index: auto;
+}
+/* Plain (the case study): a faded grey circle, no glass. */
+.dc-x[data-plain] {
+  background: rgb(155 155 156 / 0.16); /* grey 30 */
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+:root[data-desk-theme="dark"] .dc-x[data-plain] {
+  background: rgb(155 155 156 / 0.14);
+}
+/* The hover: the nav's pill fills the circle and the cross takes the contrast colour (the same 0.72 as a hovered nav item). */
+.dc-x-hi {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: var(--nav-soft);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.22s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.dc-x svg {
+  width: 8px;
+  height: 8px;
+  position: relative;
+  z-index: 3;
+}
+@media (hover: hover) {
+  .dc-x:hover {
+    color: var(--nav-soft-fg);
+  }
+  .dc-x:hover .dc-x-hi {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dc-x:focus-visible {
+  outline: 2px solid #2f7cf6;
+  outline-offset: 2px;
+}
+.dc-x:active {
+  transform: scale(0.94);
+}
+@media (max-width: 640px) {
+  .dc-x {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-x-hi {
+    transition: opacity 0.15s ease;
+    transform: none;
+  }
+}

@@ -1,0 +1,233 @@
+/* The StandBy phone on the desk (StandbyPhone.tsx): upright, a flip clock on its screen. Always dark, as StandBy is, in light mode too. */
+.sb-phone {
+  appearance: none;
+  position: absolute;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  display: block;
+  width: 120px;
+  height: 258px;
+  /* A thin dark bezel round the screen. */
+  padding: 1.5px;
+  border: 1px solid var(--grey-base);
+  border-radius: 19px;
+  background: linear-gradient(145deg, var(--grey-60), var(--grey-90));
+  /* Warm-tinted, narrow (refined shadows). */
+  box-shadow: 0 1px 1px rgb(40 28 16 / 0.35), 0 6px 14px -6px rgb(40 28 16 / 0.55);
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.dc .sb-phone[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* Hidden (a book open, or the chrome away), it must not catch the pointer: the chrome's own rule turns pointer events on for every
+   button in it, and the phone would sit unseen over the open book (Dvija, 11 Dec). */
+.dc .sb-phone:not([data-shown]) {
+  pointer-events: none;
+}
+/* Tablet portrait: lying on its side, the hour and minutes side by side and upright (StandBy proper), and not clickable yet. */
+.sb-phone[data-landscape] {
+  width: 258px;
+  height: 120px;
+  cursor: default;
+}
+.dc .sb-phone[data-landscape] {
+  pointer-events: none;
+}
+.sb-phone[data-landscape] .fc {
+  flex-direction: row;
+}
+.sb-phone[data-lifted] {
+  z-index: 3;
+  box-shadow: 0 2px 4px rgb(40 28 16 / 0.3), 0 30px 60px -20px rgb(40 28 16 / 0.6);
+}
+.sb-phone:focus-visible {
+  outline: 2px solid var(--desk-fg);
+  outline-offset: 4px;
+}
+.sb-screen {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 17.5px;
+  background: var(--grey-100);
+}
+
+/* ---------- The flip clock (Dvija's reference, 15 Dec): two square cards, the hour over the minutes ---------- */
+.fc {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.fc-card {
+  --fc-size: 96px;
+  --fc-ink: var(--grey-20);
+  --fc-card: var(--grey-90);
+  position: relative;
+  display: block;
+  width: var(--fc-size);
+  height: var(--fc-size);
+  border-radius: 10px;
+  perspective: 260px;
+}
+.fc-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: var(--fc-card);
+  backface-visibility: hidden;
+}
+.fc-top {
+  top: 0;
+  border-radius: 10px 10px 0 0;
+  transform-origin: 50% 100%;
+}
+.fc-bottom {
+  bottom: 0;
+  border-radius: 0 0 10px 10px;
+  transform-origin: 50% 0%;
+  /* A touch lighter below the split, as the reference's lower halves are. */
+  background: var(--grey-90);
+}
+/* The number, full card height, shown through each half's window. */
+.fc-num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fc-ink);
+  /* A heavy condensed grotesque, as flip clocks use: Helvetica Neue's Condensed Bold where the system has it, else Archivo Narrow. */
+  font-family: "Helvetica Neue", "Archivo Narrow", "DM Sans", system-ui, sans-serif;
+  font-stretch: condensed;
+  font-weight: 700;
+  font-size: 92px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  transform: scaleX(0.86);
+}
+.fc-top .fc-num {
+  top: 0;
+}
+.fc-bottom .fc-num {
+  top: -100%;
+}
+/* The split: a thin dark gap across the card, with the hinge pins' shadow at its ends. */
+.fc-split {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.6px);
+  height: 1.2px;
+  background: var(--black-80);
+  z-index: 3;
+}
+.fc-tag {
+  position: absolute;
+  left: 8px;
+  top: 7px;
+  z-index: 4;
+  color: var(--fc-ink);
+  font-family: "Helvetica Neue", "Archivo Narrow", "DM Sans", system-ui, sans-serif;
+  font-stretch: condensed;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  transform: scaleX(0.88);
+  transform-origin: 0 0;
+}
+
+/* ---------- The flip ---------- */
+.fc-flaps {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+/* The old top falls forward to edge-on, speeding up as it goes, and darkens as it turns away from the light. */
+.fc-flap-top {
+  animation: fc-fall calc(var(--fc-ms) / 2) cubic-bezier(0.55, 0, 0.9, 0.5) var(--fc-delay) both;
+}
+/* Then the new bottom swings down from edge-on and lands, with a small settle. */
+.fc-flap-bottom {
+  transform: rotateX(90deg);
+  animation: fc-land calc(var(--fc-ms) / 2) cubic-bezier(0.2, 0.7, 0.3, 1.25) calc(var(--fc-delay) + var(--fc-ms) / 2) both;
+}
+.fc-flap-top::after,
+.fc-flap-bottom::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--black-80);
+  pointer-events: none;
+}
+.fc-flap-top::after {
+  animation: fc-dim calc(var(--fc-ms) / 2) ease-in var(--fc-delay) both;
+}
+.fc-flap-bottom::after {
+  animation: fc-undim calc(var(--fc-ms) / 2) ease-out calc(var(--fc-delay) + var(--fc-ms) / 2) both;
+}
+@keyframes fc-fall {
+  from {
+    transform: rotateX(0deg);
+  }
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+@keyframes fc-land {
+  from {
+    transform: rotateX(90deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+@keyframes fc-dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes fc-undim {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-flaps {
+    display: none;
+  }
+}
+
+.sb-backdrop {
+  position: fixed;
+  inset: -24px;
+  z-index: 1;
+  background: rgb(2 4 7 / 0.72);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 360ms ease;
+}
+.sb-backdrop[data-on] {
+  opacity: 1;
+  pointer-events: auto;
+}

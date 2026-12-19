@@ -1,0 +1,863 @@
+/*
+ * The Work book's open spread (WorkSpread.tsx; Dvija's Figma, 12 Dec): the index on the right page as an accordion, the open project's own
+ * left page on the left. Sizes are the Figma's frame px, in --u (a page is 1238.5 of them wide), so the phone sheet uses the same rules.
+ * Type: DM Sans 600 titles, DM Sans 500 text, DM Mono 500 dates. Never pure black or white.
+ */
+.ws-box {
+  position: absolute;
+  z-index: 10;
+  pointer-events: auto;
+  touch-action: manipulation;
+  animation: ws-in 240ms ease-out 800ms both;
+  --surface: var(--white-20);
+  --ink: var(--white-100);
+  color: var(--ink);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.ws-box.ws-box-return {
+  animation: ws-in 260ms ease-out both;
+}
+/* The index's own crease (Crease.tsx) comes in with its paper, so it never lies over the 3D pages' crease on its own. */
+.ws-crease {
+  animation: ws-in 240ms ease-out 800ms both;
+}
+.ws-crease.ws-box-return {
+  animation: ws-in 260ms ease-out both;
+}
+.ws-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  /* Paper behind both pages: the left page is plain paper (and the preview box), only the right page carries the index. */
+  background: var(--white-20);
+}
+.ws-right {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: 50%;
+}
+
+
+/* ---- The index ---- */
+/* Every right page is var(--grey-70) with light text on the dark desk (Dvija, 16 Dec; paper.ts RIGHT_PAGE). An open row keeps its own band. */
+:root[data-desk-theme="dark"] .wx-page {
+  --paper: var(--grey-70);
+  --ink: var(--grey-10);
+}
+.wx-page {
+  --paper: var(--white-20);
+  --ink: var(--grey-80);
+  --u: calc(100cqw / 1238.5);
+  /* The index's title and head sizes (type/type.css: H2 and Display on tablet and phone). The row's cut, the pill's line-up and the
+     wrap are tied to the title (em of the 72 title, measured there), so a smaller title keeps the same look. */
+  --wx-t: calc(72 * var(--u));
+  --wx-head: calc(84 * var(--u));
+  /* An accordion move: a clear ease in and out, slow enough to follow, quick enough not to wait on. */
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur: 0.55s;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+/* The page sets the unit: a container as wide as the page. */
+.ws-right,
+.ws-sheet .ps-body {
+  container-type: inline-size;
+}
+.wx-head {
+  flex: none;
+  margin: 0;
+  padding: calc(32 * var(--u)) calc(40 * var(--u));
+  border-block: calc(2 * var(--u)) solid var(--ink);
+  background: var(--paper);
+  font-size: var(--wx-head);
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.wx-rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The space between INDEX and the rows: all of it while nothing is open; the open row takes it instead. */
+.wx-gap {
+  flex: 1 1 0;
+  min-height: 0;
+  transition: flex-grow var(--dur) var(--ease);
+}
+.wx-page[data-open] .wx-gap {
+  flex-grow: 0;
+}
+.wx-row {
+  /* The widest icon, tilted, reaches 268 in from the content edge (Bind Desk, measured); plus the 14 gap the title and tag keep (Dvija, 16 Dec: was 250, so icons ran over the tags). */
+  --sticker-room: calc(282 * var(--u));
+  /* How far down the sticker waits (from the title's line, where it is placed): its top 40 above the strip's visible foot. */
+  --peek: calc(18 * var(--u));
+  position: relative;
+  /* Closed, exactly the Figma's 152 high; open, it grows into the space the gap gives up. Its text never sets its height. */
+  /* Pulled in by the title's 14.2 drop (Dvija, 14 Dec: the strokes come down with the cut title), so each stroke sits that much nearer
+     the capitals above it: 152 − 14.2. */
+  flex: 0 0 calc(137.8 * var(--u));
+  /* Each row's foot runs under the next (Figma: -48). */
+  margin-bottom: calc(-48 * var(--u));
+  box-sizing: border-box;
+  padding: calc(32 * var(--u)) calc(40 * var(--u));
+  padding-top: calc(17.8 * var(--u)); /* 32 − 14.2, with the shorter row */
+  border-block: calc(2 * var(--u)) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  transition:
+    flex-grow var(--dur) var(--ease),
+    margin-bottom var(--dur) var(--ease),
+    transform 0.4s var(--ease) 0.2s,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+/* A closed row opens from a click anywhere on it. */
+.wx-row:not([data-open]) {
+  cursor: pointer;
+}
+/* A coming-soon row (available false) does not open, so it keeps the plain pointer; it still lifts on hover. */
+.wx-row[data-soon]:not([data-open]),
+.wx-row[data-soon] .wx-title {
+  cursor: default;
+}
+/* Hover (a real pointer) or keyboard focus on a closed row (anacuna.com, as the previous index): colour in .1s and a rise of one tuck (48) in
+   .4s, so it covers the row above's foot and its whole title shows; leaving, the colour goes in .2s and it drops back in .4s after .2s. Its
+   emoji waits below it (clipped) and rises in .7s to stand a little over its top, over the row above: a row clips only its sides and foot.
+   Clicked open, the emoji stays up beside the tag for as long as the row is open (Dvija, 12 Dec). */
+.wx-row {
+  overflow: visible;
+  clip-path: inset(-300% 0 0 0);
+}
+/* The icon (anacuna.com, Dvija 14 Dec): out of the line, at the row's right end, so a long title never pushes it off the page.
+   Hidden, it waits below the row (clipped); shown, it rises into the row's right end, only a little over its top edge (Dvija:
+   not far outside the row), turning to its own tilt (--tilt) as it comes up. */
+.wx-emoji {
+  position: absolute;
+  top: 0;
+  right: calc(84 * var(--u));
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: calc(175 * var(--u));
+  line-height: 1;
+  /* At rest, a peek (Dvija, 18 Dec): only its top shows, just above where the next row's top covers this one, already at its own tilt. */
+  transform: translateY(var(--peek)) rotate(var(--tilt, -10deg));
+  transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
+  pointer-events: none;
+}
+.wx-icon {
+  display: block;
+  height: 1.05em;
+  width: auto;
+  user-select: none;
+}
+/* Open, the icon stays inside the row's band at its top right, only just over its top edge (Dvija, 14 Dec). */
+.wx-row[data-open] .wx-emoji {
+  transform: translateY(-14%) rotate(var(--tilt, -10deg));
+}
+@media (hover: hover) {
+  .wx-row:not([data-open]):hover {
+    background: var(--band);
+    color: var(--band-ink);
+    transform: translateY(calc(-48 * var(--u)));
+    transition:
+      flex-grow var(--dur) var(--ease),
+      margin-bottom var(--dur) var(--ease),
+      transform 0.4s var(--ease),
+      background-color 0.1s var(--ease),
+      color 0.1s var(--ease);
+  }
+  .wx-row:not([data-open]):hover .wx-emoji {
+    transform: translateY(-22%) rotate(var(--tilt, -10deg));
+  }
+}
+.wx-row:not([data-open]):has(.wx-title:focus-visible) {
+  background: var(--band);
+  color: var(--band-ink);
+  transform: translateY(calc(-48 * var(--u)));
+}
+.wx-row:not([data-open]):has(.wx-title:focus-visible) .wx-emoji {
+  transform: translateY(-22%) rotate(var(--tilt, -10deg));
+}
+.wx-row[data-open] {
+  flex-grow: 1;
+  margin-bottom: 0;
+  background: var(--band);
+  color: var(--band-ink);
+}
+/* Title, tag and sticker each keep their own spot (Dvija, 14 Dec). At rest, with no sticker showing, the title and tag share
+   the whole row on one line (the tag may reach into the row's right padding). Once the sticker shows (hover, focus, open),
+   the row's right end is kept for it and a title too long for what is left breaks onto a second line; the tag stays
+   beside it. */
+.wx-top {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) max-content;
+  align-items: start;
+  column-gap: calc(14 * var(--u));
+  margin-right: calc(-26 * var(--u));
+  /* The title sinks past the next row's top stroke so that row's top edge hides the bottom 5% of its capitals (Dvija, 16 Dec; was 10%, which measured 15%): measured in the browser at the 72 title. */
+  position: relative;
+  top: calc(var(--wx-t) * 0.1972); /* 14.2 at the 72 title */
+}
+.wx-title {
+  all: unset;
+  /* Over the sticker's peek (the sticker comes after it in the row). */
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  cursor: pointer;
+  /* Smaller than the 84 of the Figma so the eight rows sit lighter (Dvija, 14 Dec). */
+  font-size: var(--wx-t);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.wx-row[data-open] .wx-top,
+.wx-row:has(.wx-title:focus-visible) .wx-top {
+  margin-right: 0;
+  padding-right: var(--sticker-room);
+}
+.wx-row[data-open] .wx-title,
+.wx-row:has(.wx-title:focus-visible) .wx-title {
+  white-space: normal;
+  /* Wrapped, the box narrows to the widest line (WorkSpread measures it), so the tag sits just after the text. */
+  max-width: var(--line-w, none);
+}
+@media (hover: hover) {
+  .wx-row:hover .wx-top {
+    margin-right: 0;
+    padding-right: var(--sticker-room);
+  }
+  .wx-row:hover .wx-title {
+    white-space: normal;
+    max-width: var(--line-w, none);
+  }
+}
+.wx-title:focus-visible {
+  outline: calc(3 * var(--u)) solid currentColor;
+  outline-offset: calc(6 * var(--u));
+}
+/* A title on two lines: that row is taller by one title line and tucks that much further under the next row, so the index
+   keeps its spacing; on hover it rises that much more, so its whole title shows. */
+.wx-row[data-wrap] {
+  --wrap: var(--wx-t); /* one title line */
+  flex-basis: calc(137.8 * var(--u) + var(--wrap));
+  margin-bottom: calc(-48 * var(--u) - var(--wrap));
+}
+.wx-row[data-wrap][data-open] {
+  margin-bottom: 0;
+}
+@media (hover: hover) {
+  .wx-row[data-wrap]:not([data-open]):hover {
+    transform: translateY(calc(-48 * var(--u) - var(--wrap)));
+  }
+}
+.wx-row[data-wrap]:not([data-open]):has(.wx-title:focus-visible) {
+  transform: translateY(calc(-48 * var(--u) - var(--wrap)));
+}
+/* The tag's slot: "Coming soon" (coming-soon rows only) sits over the tag, in the same place, and takes its turn on hover or focus. */
+.wx-tagslot {
+  position: relative;
+  z-index: 1;
+  /* Down to the capitals' top, so the pill's top lines up with the title's (Dvija, 16 Dec; measured at the 72 DM Sans title). */
+  margin-top: calc(var(--wx-t) * 0.1218); /* 8.77 at the 72 title */
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+}
+/* Coming soon: a small pill in the tag's place, with a faint wash of the row's ink so it reads on the band. */
+.wx-soon {
+  position: absolute;
+  left: 0;
+  top: 0;
+  flex: none;
+  padding: calc(4 * var(--u)) calc(18 * var(--u));
+  border: calc(2 * var(--u)) solid transparent;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--band-ink) 16%, transparent);
+  color: var(--band-ink);
+  /* DM Sans 500, small caps-style: the label reads as a tag, not a title. */
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: calc(24 * var(--u));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  font-variant-caps: all-small-caps;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(calc(6 * var(--u)));
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out;
+  pointer-events: none;
+}
+.wx-row[data-soon][data-hot] .wx-soon,
+.wx-row[data-soon]:has(.wx-title:focus-visible) .wx-soon {
+  opacity: 1;
+  transform: none;
+}
+/* The tag steps aside for the pill while the row is hovered or focused. */
+.wx-row[data-soon] .wx-pill {
+  transition: opacity 180ms ease-out;
+}
+.wx-row[data-soon][data-hot] .wx-pill,
+.wx-row[data-soon]:has(.wx-title:focus-visible) .wx-pill {
+  opacity: 0;
+}
+.wx-pill {
+  flex: none;
+  /* 4.75 above and below: 2 px at the desk's usual size (Dvija, 16 Dec; was 4). */
+  padding: calc(4.75 * var(--u)) calc(18 * var(--u));
+  border: calc(2 * var(--u)) solid currentColor;
+  border-radius: 100px;
+  /* Label (type/type.css): DM Mono 500, 1.2, +0.04em, upper; 18 rather than the Label's 24 (Dvija, 16 Dec). */
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: calc(18 * var(--u));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* The date, the description and the buttons: at the open row's foot, in after the row has started to open. */
+.wx-body {
+  position: absolute;
+  left: calc(40 * var(--u));
+  right: calc(40 * var(--u));
+  bottom: calc(32 * var(--u));
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+.wx-row[data-open] .wx-body {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.35s ease 0.25s,
+    visibility 0s;
+}
+.wx-date {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  color: var(--date-ink);
+  /* Label (type/type.css). */
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-weight: 500;
+  font-size: calc(24 * var(--u));
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: pre;
+}
+.wx-side {
+  display: flex;
+  flex-direction: column;
+  gap: calc(48 * var(--u));
+  width: calc(811.3 * var(--u));
+}
+/* Body L (type/type.css): DM Sans 500, 24, 1.4. */
+.wx-desc {
+  margin: 0;
+  font-size: calc(24 * var(--u));
+  font-weight: 500;
+  line-height: 1.4;
+}
+.wx-btns {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(46 * var(--u));
+}
+.wx-btn,
+.wx-proto {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  padding: calc(16 * var(--u)) 0;
+  font-size: calc(32 * var(--u));
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+}
+.wx-btn {
+  padding-inline: calc(32 * var(--u));
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+}
+.wx-proto {
+  color: var(--proto-ink);
+}
+.wx-btn:hover,
+.wx-proto:hover {
+  opacity: 0.8;
+}
+.wx-btn:focus-visible,
+.wx-proto:focus-visible {
+  outline: calc(3 * var(--u)) solid currentColor;
+  outline-offset: calc(4 * var(--u));
+}
+/* The plain strip under the rows (Figma: 75.5 high, the last row's foot under it). */
+.wx-foot {
+  position: relative;
+  flex: none;
+  height: calc(75.5 * var(--u));
+  box-sizing: border-box;
+  border-block: calc(2 * var(--u)) solid var(--ink);
+  background: var(--paper);
+}
+
+/* ---- The left page ---- */
+/* The left page (WorkSpread.tsx IndexLeft): the projects' own left pages stacked. The one on top fades in over 0.2 s; the one it replaced stays whole beneath it. */
+.ws-close {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+.ws-close[data-hot] {
+  cursor: default;
+}
+/* A thumbnail is up: the page is the thumbnail's, so pointer events pass to it (no close, no hand cursor, no tooltip). */
+.ws-close[data-thumb] {
+  pointer-events: none;
+}
+.ws-close:focus-visible {
+  outline: 2px solid var(--desk-fg);
+  outline-offset: -6px;
+}
+.ws-left {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* The index at rest: the CASE STUDIES page, under the project pages. */
+.ws-rest {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0073ff;
+}
+.ws-lp {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ws-lp[data-state="off"] {
+  visibility: hidden;
+}
+.ws-lp[data-state="under"] {
+  z-index: 1;
+}
+.ws-lp[data-state="top"] {
+  z-index: 2;
+}
+.ws-lp[data-state="top"][data-fade] {
+  animation: ws-lp-in 0.2s linear both;
+}
+/* Back to plain paper: the page last shown fades away. */
+.ws-lp[data-state="out"] {
+  z-index: 1;
+  animation: ws-lp-out 0.2s linear both;
+}
+@keyframes ws-lp-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes ws-lp-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ws-lp-art {
+  position: absolute;
+  left: 0;
+  width: 1238.5px;
+  height: 1601.16px;
+  transform-origin: 0 0;
+}
+/* A coming-soon row's page: Figma's render, filling the frame. */
+.ws-lp-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+@keyframes ws-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-gap,
+  .wx-row,
+  .wx-body,
+  .wx-row[data-open] .wx-body {
+    transition: none;
+  }
+  .ws-lp[data-state="top"][data-fade],
+  .ws-lp[data-state="out"] {
+    animation-duration: 0s;
+  }
+  /* Hover: the colour only, at once (no rise, no emoji). */
+  .wx-row:not([data-open]):hover,
+  .wx-row:not([data-open]):has(.wx-title:focus-visible) {
+    transform: none;
+    transition: none;
+  }
+  .wx-emoji {
+    display: none;
+  }
+  /* Coming soon: it appears at once, with no fade or rise. */
+  .wx-soon,
+  .wx-row[data-soon] .wx-pill {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---- Phone sheet (below 700 px): the same index at the sheet's width, rows in a column; the open row grows to fit its text. ---- */
+.ws-sheet .ps-body {
+  padding: 0 0 calc(28px + env(safe-area-inset-bottom, 0px));
+}
+.ws-sheet .ps-body > * {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+.ws-sheet .wx-page {
+  /* Small enough that the longest row (BASKET OF CHOICES and its pill) fits a phone's width on one line (QA, 15 Dec: 940 was
+     sized for the shorter BILLY & BUDDY, and the pill fell under the next row). */
+  --u: calc(100cqw / 1080);
+  height: auto;
+}
+.ws-sheet .wx-gap {
+  display: none;
+}
+.ws-sheet .wx-row {
+  flex: none;
+  min-height: calc(152 * var(--u));
+}
+/* A two-line title on the phone (QA, 15 Dec): the desk tucks the extra line under the next row and shows it on hover, but a phone has
+   no hover, so those rows were cut to a sliver and a tap landed on the row below. There is no sticker on the phone, so the title fits:
+   the row tucks like the rest, and a tag that does not fit beside its title drops below it. */
+.ws-sheet .wx-row[data-wrap] {
+  margin-bottom: calc(-48 * var(--u));
+}
+.ws-sheet .wx-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  row-gap: calc(10 * var(--u));
+  padding-right: 0;
+  margin-right: 0;
+}
+.ws-sheet .wx-body {
+  display: none;
+}
+.ws-sheet .wx-row[data-open] .wx-body {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: calc(32 * var(--u));
+  margin-top: calc(48 * var(--u));
+}
+.ws-sheet .wx-side {
+  width: auto;
+}
+
+/* The phone index's spacing (Dvija, 18 Dec): no tuck and no cut title on the phone. Each row stands on its own, the whole title in view,
+   the same space above and below it, its tag centred on it, one rule between rows; INDEX the same, a rule under it. */
+.ws-sheet .wx-head {
+  padding: 12px 20px 14px;
+  border-top: 0;
+  border-bottom-width: 1.5px;
+  font-size: var(--type-display);
+  letter-spacing: var(--track-caps);
+}
+.ws-sheet .wx-row,
+.ws-sheet .wx-row[data-wrap] {
+  min-height: 0;
+  margin-bottom: 0;
+  padding: 14px 20px;
+  border-top: 0;
+  border-bottom-width: 1px;
+  transform: none;
+}
+.ws-sheet .wx-top {
+  top: 0;
+  align-items: center;
+  column-gap: 8px;
+}
+/* H2 (type/type.css), in capitals: BASKET OF CHOICES's tag drops under it at 375 px, as any tag that does not fit. */
+.ws-sheet .wx-title {
+  font-size: var(--type-h2);
+  letter-spacing: var(--track-caps);
+}
+.ws-sheet .wx-tagslot {
+  margin-top: 0;
+}
+/* The desk's closing band under the last row (it stands under the tucked rows there): not needed on the phone, where the rows sit apart. */
+.ws-sheet .wx-foot {
+  display: none;
+}
+/* The tags on the phone (Dvija, 18 Dec; 12 px Label since 19 Dec, the scale's floor): mono in a 1 px outline, beside the title; a tag that does not fit beside its
+   title drops under it (BASKET OF CHOICES at 375 px). */
+.ws-sheet .wx-top {
+  row-gap: 6px;
+}
+.ws-sheet .wx-pill,
+.ws-sheet .wx-soon {
+  /* 7 px sides and +0.01em (not the Label's 0.04em): at 12 px the longest tags stay clear of the sticker (19 Dec). */
+  padding: 3px 7px;
+  border-width: 1px;
+  font-size: var(--type-label);
+  line-height: var(--lh-label);
+  letter-spacing: 0.01em;
+}
+
+/* The phone index, calm and full (Dvija, 18 Dec). No hover on the phone: the desk's rise, band and "Coming soon" swap read as a glitch
+   under a finger (and a mouse in a narrow window), so a row stays as it is until it is tapped open. The rows share the page's height,
+   from under INDEX to just above the nav, and each shows the top of its sticker at its right end, cut by the row's foot. */
+.ws-sheet .ps-body {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+.ws-sheet .wx-page {
+  flex: 1 0 auto;
+}
+.ws-sheet .wx-rows {
+  flex: 1 0 auto;
+}
+.ws-sheet .wx-row,
+.ws-sheet .wx-row[data-wrap] {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  clip-path: none;
+}
+.ws-sheet .wx-row:not([data-open]):hover,
+.ws-sheet .wx-row:not([data-open]):has(.wx-title:focus-visible) {
+  background: var(--paper);
+  color: var(--ink);
+  transform: none;
+}
+.ws-sheet .wx-row .wx-top,
+.ws-sheet .wx-row:hover .wx-top,
+.ws-sheet .wx-row:has(.wx-title:focus-visible) .wx-top {
+  /* Static, so the sticker is placed by the row (its foot), not by the title's line. */
+  position: static;
+  margin-right: 0;
+  padding-right: 0;
+}
+.ws-sheet .wx-title,
+.ws-sheet .wx-tagslot {
+  position: relative;
+  z-index: 1;
+}
+.ws-sheet .wx-row:hover .wx-title {
+  white-space: nowrap;
+  max-width: none;
+}
+.ws-sheet .wx-row[data-soon][data-hot] .wx-soon {
+  opacity: 0;
+}
+.ws-sheet .wx-row[data-soon][data-hot] .wx-pill {
+  opacity: 1;
+}
+/* The sticker's peek: a 64 px sticker at the row's right end, its top half above the row's foot (clear of the tag), tilted. Open, it comes up whole. */
+.ws-sheet .wx-emoji,
+.ws-sheet .wx-row:not([data-open]):hover .wx-emoji,
+.ws-sheet .wx-row:not([data-open]):has(.wx-title:focus-visible) .wx-emoji {
+  top: auto;
+  bottom: 0;
+  right: 16px;
+  font-size: 64px;
+  transform: translateY(48%) rotate(var(--tilt, -10deg));
+}
+.ws-sheet .wx-row[data-open] .wx-emoji {
+  top: 12px;
+  bottom: auto;
+  transform: rotate(var(--tilt, -10deg));
+}
+.ws-sheet .wx-row[data-open] .wx-top {
+  padding-right: 76px;
+}
+.ws-sheet .wx-row[data-open] {
+  justify-content: flex-start;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-sheet .wx-emoji {
+    display: block;
+    transition: none;
+  }
+}
+
+/* The phone index as on the desk and iPad (Dvija, 18 Dec): the closed rows are strips stacked at the page's foot, each cut just under its
+   title's first line, with the space above them empty (the gap); an open row takes that space. Their stickers peek over each strip's
+   foot, and a tag that dropped under its title is cut off with the rest. */
+.ws-sheet .wx-row {
+  transition:
+    flex-grow var(--dur) var(--ease),
+    padding var(--dur) var(--ease);
+}
+.ws-sheet .wx-row:not([data-open]),
+.ws-sheet .wx-row[data-wrap]:not([data-open]) {
+  flex-grow: 0;
+  justify-content: flex-start;
+  padding-bottom: 0;
+  height: calc(14px + var(--type-h2) * 0.86);
+}
+.ws-sheet .wx-row:not([data-open]) .wx-emoji,
+.ws-sheet .wx-row:not([data-open]):hover .wx-emoji {
+  /* A peek, as on the desk (Dvija, 18 Dec): the sticker's top 16 px over the strip's foot, smaller than when the row is open.
+     42 px, 4 px from the edge (19 Dec), so the 12 px tags keep 16 px or more clear of it at 375 px. */
+  right: 4px;
+  font-size: 42px;
+  transform: translateY(calc(100% - 16px)) rotate(var(--tilt, -10deg));
+}
+
+/* The open row on the phone, laid out as on the desk (Dvija, 18 Dec): the title and tag at its top left, the sticker at its top right, and
+   at its foot the dates on the left and the description with its buttons in a column on the right. */
+.ws-sheet .wx-row[data-open] {
+  min-height: 300px;
+}
+.ws-sheet .wx-row[data-open] .wx-body {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 0;
+}
+.ws-sheet .wx-side {
+  width: 66%;
+  flex: none;
+  gap: 16px;
+}
+.ws-sheet .wx-date {
+  font-size: var(--type-label);
+}
+.ws-sheet .wx-desc {
+  font-size: var(--type-body-s);
+  line-height: var(--lh-body-s);
+}
+.ws-sheet .wx-btns {
+  gap: 10px;
+}
+.ws-sheet .wx-btn,
+.ws-sheet .wx-proto {
+  padding-block: 8px;
+  font-size: var(--type-body-s);
+}
+.ws-sheet .wx-btn {
+  padding-inline: 12px;
+}
+
+/* The dates over the description on the phone (Dvija, 18 Dec): one column at the row's foot, the dates on one line above the text. */
+.ws-sheet .wx-row[data-open] .wx-body {
+  flex-direction: column;
+  gap: 10px;
+}
+.ws-sheet .wx-row[data-open] .wx-date {
+  flex-direction: row;
+  flex-wrap: wrap;
+  column-gap: 0.6em;
+}
+.ws-sheet .wx-side {
+  width: 100%;
+}
+
+/* The space between INDEX and the strips (the desk's .wx-gap): all of it while nothing is open, none once a row opens. */
+.ws-sheet .wx-gap {
+  display: block;
+  flex: 1 1 0;
+}
+.ws-sheet .wx-page[data-open] .wx-gap {
+  flex-grow: 0;
+}
+
+/* One stroke on the phone index (Dvija, 18 Dec): the rows' rules as heavy as the one under INDEX. */
+.ws-sheet .wx-row,
+.ws-sheet .wx-row[data-wrap] {
+  border-bottom-width: 1.5px;
+}
+
+/* Tablet (700-1024 px; type/type.css): the index's UI text on the tablet scale instead of the page's frame px, which ran the names to
+   41 px and the tags to 10 px at 768. The rows keep their Figma height; the cut and the pill follow the title (see --wx-t). */
+@media (min-width: 700px) and (max-width: 1024px) {
+  .ws-right .wx-page {
+    --wx-t: min(calc(72 * var(--u)), var(--type-h2));
+    --wx-head: min(calc(84 * var(--u)), var(--type-display));
+  }
+  .ws-right .wx-head,
+  .ws-right .wx-title {
+    letter-spacing: var(--track-caps);
+  }
+  .ws-right .wx-pill {
+    font-size: max(calc(18 * var(--u)), var(--type-label));
+  }
+  .ws-right .wx-soon {
+    font-size: max(calc(24 * var(--u)), var(--type-label));
+  }
+  .ws-right .wx-date {
+    font-size: max(calc(24 * var(--u)), var(--type-label));
+  }
+  .ws-right .wx-desc {
+    font-size: max(calc(24 * var(--u)), var(--type-body-s));
+    line-height: var(--lh-body-s);
+  }
+  .ws-right .wx-btn,
+  .ws-right .wx-proto {
+    font-size: var(--type-body);
+  }
+}

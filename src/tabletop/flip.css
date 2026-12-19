@@ -1,0 +1,72 @@
+/*
+ * The spread views (Work, Playground, About) sit in one wrapper so the page turn can hand over between them: the old section's HTML
+ * fades as the leaf lifts, the new one comes in as it lands. Under reduced motion (and behind the phone's sheets) this is the whole
+ * transition, a cross-fade.
+ */
+.tt-views .tt-crease {
+  z-index: 10;
+}
+.tt-views {
+  transition: opacity 260ms ease-out;
+}
+.tt-views[data-hidden] {
+  opacity: 0;
+  transition: opacity 170ms ease-out;
+}
+/* With the leaf, the old HTML only has to be gone by the time the paper has lifted (it holds for HOLD_R first, about 50 ms): the leaf carries the same page drawn on it. */
+.tt-views[data-leaf][data-hidden] {
+  transition: opacity 50ms linear;
+}
+/* Nothing in the wrapper takes a click while a turn is under way (the views set pointer-events: auto on themselves). */
+.tt-views[data-busy] *,
+.tt-views[data-ghost] * {
+  pointer-events: none !important;
+}
+/* Work, going into a case: its index stays a moment over the case's hero pages and fades away. */
+.tt-views[data-ghost] {
+  animation: tt-ghost-out 220ms ease-out forwards;
+}
+@keyframes tt-ghost-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Once a page has been turned the book is already open: a view that mounts now shows at once, without its first-open entrance delay. */
+.tt-views[data-turned] :is(.ws-box, .ws-crease, .ab-box, .ab-crease, .pg-box, .pgx-crease, .wr-box, .wr-crease, .ps-sheet[data-enter="open"]) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-views,
+  .tt-views[data-hidden] {
+    transition: opacity 120ms linear;
+  }
+  .tt-views[data-ghost] {
+    animation: none;
+  }
+}
+
+/* A spread view stays hidden until its pictures are decoded and its fonts are in (viewReady.ts); the book keeps drawing its pages under
+   it meanwhile, so a turn never ends on blank paper (Dvija, 16 Dec). */
+.tt-views :is(.ws-box, .ab-box, .pgx-box, .wr-box):not([data-ready]) {
+  visibility: hidden;
+}
+/* Each spread's light (Crease.tsx) comes in with its box, as Work's does. */
+.ab-crease {
+  animation: ab-in 240ms ease-out 800ms both;
+}
+.pgx-crease {
+  animation: pg-in 240ms ease-out 800ms both;
+}
+.wr-crease {
+  animation: wr-in 240ms ease-out 800ms both;
+}
+
+/* The iPad's opening (DeskBook, data-book-staging): the page and its corner peel wait until the book has come to rest on its right page,
+   then fade in over the printed spread. */
+:root[data-book-staging="pad"] :is(.tt-views, .pt-box) {
+  opacity: 0;
+  pointer-events: none;
+}
+.pt-box {
+  transition: opacity 260ms ease-out;
+}

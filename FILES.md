@@ -1,7 +1,23 @@
 # Where everything is
 
 A map of this portfolio's files, for whoever (or whichever AI) works on it
-next. Updated 1 Nov 2026.
+next. Updated 8 Dec 2026.
+
+## Versions of the site
+
+| Version | Where it lives | Status |
+|---|---|---|
+| **Top-down desk** | `dev-v2` branch; code in `src/tabletop/` | The current site, in progress. Vercel builds a preview of it. Not live yet |
+| **Desk site** (Scattered + Organised modes, `/room`) | `main-v2` branch and the `desk-site` tag | Live now. Its code is gone from `dev-v2`; only the case studies were carried over, into `src/tabletop/caseStudy/` |
+| **3D bookshelf** | Earlier commits on `dev-v2`, before the Dec 2026 cleanup | Retired when the top-down desk replaced it. Its code is in git history only, and its 3D Work book and cup were rewritten into `src/tabletop/objects/` |
+| **2D bookshelf** | `bookshelf-2d` tag; code in `archive/versions/bookshelf-2d/` (Mac only) | Retired 10 Nov, when the 3D build was chosen |
+| **`/room` seasonal tree** | `desk-site` tag; code in `archive/versions/room/` (Mac only) | Retired. Its old address now redirects to the site |
+| **Next.js portfolio** | `archive/nextjs-portfolio/` and the backup bundle (Mac only) | The first portfolio |
+
+**Branches** keep moving as work is added. **Tags** are fixed bookmarks:
+`git switch --detach desk-site` opens the desk site exactly as it was.
+Work on `dev-v2`. Merge it into `main-v2` only when the new desk is ready to
+ship, since `main-v2` is what the live site deploys from.
 
 **The rule:** this GitHub repo holds only the files the live site is built
 from. Everything else (docs, scripts, design exports, archived work, AI and
@@ -31,7 +47,7 @@ fresh clone won't have them and the deploy would fail.
 | File | What it does |
 |---|---|
 | `index.html` | The page shell. Loads `src/main.tsx` |
-| `package.json`, `package-lock.json` | Dependencies and scripts (React 19, Vite, Tailwind v4, GSAP, framer-motion) |
+| `package.json`, `package-lock.json` | Dependencies and scripts (React 19, Vite, Tailwind v4, three.js with react-three-fiber, GSAP, framer-motion) |
 | `vite.config.ts` | Vite build. Also adds dev-only plugins: route rewrites for the prototypes, and the inspector's text-edit endpoint |
 | `.figma/make/site.json` | Page title and meta tags. `vite.config.ts` imports it |
 | `tsconfig.json` | TypeScript settings |
@@ -43,28 +59,35 @@ fresh clone won't have them and the deploy would fail.
 
 | Path | What it is |
 |---|---|
-| `src/main.tsx` | Entry. Mounts `App`, and lazy-loads `/room` and the dev inspector (dev only) |
-| `src/App.tsx` | The main site: the desk (Scattered mode) and the switch to Organised mode |
-| `src/index.css` | Global CSS, Tailwind import and the theme tokens for light, dark and Organised mode |
-| `src/responsive.ts` | Breakpoints and scaling model |
-| `src/organized/` | Organised mode, the linkable page version: hero, Work, Play, About, CV, Writing, Archive, sidebar, footer, router and `content.ts` (copy) |
-| `src/pieces/` | The desk objects (pencils, file folder, keyboard, coaster, stamp, puzzle and so on) and the case studies |
-| `src/pieces/projects.ts` | The project list. Each project's name, title, hero and card image |
-| `src/pieces/CaseStudy.tsx` | The case-study page layout shared by every project |
-| `src/pieces/bindDesk.tsx`, `billyAndBuddy.tsx`, `greenera.tsx`, `theFamilyTable.tsx` | Each case study's content |
-| `src/pieces/caseStudySections.ts`, `caseStudyKit.tsx`, `caseStudyBits.tsx` | Section lists and building blocks for case studies |
-| `src/pieces/tokens.ts` | Design tokens |
-| `src/room/` | `/room`, an early page: the seasonal tree loader (`RoomLoader.tsx`, `SeasonTree.tsx`, `ambience.ts`, `room.css`) |
-| `src/assets/sticker-sheet.svg` | Imported by `StickerSheet.tsx` |
+| `src/main.tsx` | Entry. Mounts `TabletopApp`, and the dev inspector (dev only) |
+| `src/index.css` | Global CSS, Tailwind import and theme tokens. Some of them (the light, dark and Organised palettes) still serve the case studies and the retired desk site's layouts |
+| `src/tabletop/` | **The top-down desk, the whole site.** Nothing in it imports from elsewhere in `src/`. Layout below |
+
+`src/tabletop/`:
+
+| Path | What it is |
+|---|---|
+| `TabletopApp.tsx`, `tabletop.css` | The desk page: address to view, keys, the lean toward the pointer, the HTML views loaded on demand |
+| `deskState.ts`, `views.ts`, `deskSpace.ts`, `pointerState.ts`, `lean.ts`, `zoom.ts` | Pure state and maths: which view shows and how URLs move between views, the fixed desk space fitted to the window, the pointer, the lean, the résumé zoom |
+| `bookPose.ts`, `sceneHit.ts`, `waitHit.ts`, `flip.ts`, `crease.ts`, `useSectionFlip.ts`, `caseHero.ts` | Where the book and cup lie, hit tests, the page turn, the crease |
+| `workIndex.ts`, `playgroundLayout.ts`, `chatScript.ts`, `content.ts` | The Work rows, the Playground layout, the chat's rules, and the Playground pieces and contact links |
+| `flat/` | The 2D layer under the 3D one: the two mats and the résumé sheet |
+| `opening/` | The first-visit opening (the loader) |
+| `scene/` | The three.js canvas over the flat desk: `DeskScene` (canvas, camera, events), `DeskBook` and `OpenBook` (the Work book, closed and open), `DeskCup`, `DeskLight`, shadows, clipping, fades, and `caseHeroArt` (the pages drawn on the open book) |
+| `objects/` | The 3D objects themselves. `WorkBook.tsx` (the cloth hardcover and its `workSkin()`), `Cup.tsx` (the takeaway cup, with the name written on its sleeve), `kraft.ts` (`kraftCanvas`, the kraft cardboard texture, for the coaster) |
+| `three/` | Small three.js helpers: `materials.ts` (`toy()` satin materials, `slab()`), `frameGuard.tsx` (one bad frame callback cannot blank the canvas), `pageTheme.ts` (marks the page light or dark, as the desk always has) |
+| `views/` | The HTML views over the desk: the Work index and project spreads, Playground, About, the case reader, the résumé viewer, the chat, the phone sheet |
+| `caseStudy/` | The case studies. `CaseStudy.tsx` (the page layout), `projects.ts` (the project list), `caseStudySections.ts`, one file per case study (`bindDesk.tsx`, `billyAndBuddy.tsx`, `greenera.tsx`, `theFamilyTable.tsx`), their building blocks (`caseStudyKit.tsx`, `caseStudyBits.tsx`, `Annotated.tsx`, `BindDeskPhases.tsx`, `BillyBook.tsx`, `personaArt.ts`, `tokens.ts`) and the media components (`LoopMedia.tsx`, `HeroVideo.tsx`, `FadeImg.tsx`, `Button.tsx`, `WorkTile.tsx`) |
 
 ### `public/`: copied as-is into the site
 
 | Path | What it is |
 |---|---|
-| `public/assets/*.svg` | Desk illustrations, each in `_light` and `_dark` |
+| `public/assets/desk/` | The desk's flat art (the cutting mat) |
+| `public/assets/resume/` | The résumé's page images and `pages.json`, rendered from the PDF |
 | `public/assets/projects/<project>/` | Case-study images and clips for bind-desk, billy-and-buddy, greenera and the-family-table, plus the card images |
-| `public/assets/aboutme/`, `hero/`, `logos/`, `play/`, `puzzle/` | Images for those sections |
-| `public/assets/room/loader/` | Start frames for the `/room` loader |
+| `public/assets/aboutme/Images/` | The About book's photos |
+| `public/assets/hero/` | The hero drawing that `index.css` uses as a mask |
 | `public/bind-desk/` | The Bind Desk prototype, **built output**. Its source is in another project (see below) |
 | `public/billy-and-buddy-game/` | The Billy & Buddy game. Plain HTML, JS and CSS, edited here |
 | `public/greenera/` | The Greenera prototype. Plain HTML, JS and CSS, edited here |
@@ -73,13 +96,14 @@ fresh clone won't have them and the deploy would fail.
 
 ## Only on the owner's Mac
 
-All of these are in the project folder,
-`/Users/dvijapatel/Projects/Portfolio - 2 /`, and listed in `.gitignore`.
+All of these are in the project folder and listed in `.gitignore`.
 
 | Path | What it is |
 |---|---|
 | `archive/` | Work not on the site. **Read `archive/info.md` first.** |
 | `archive/full-repo-backup-2026-11-01.bundle` | The whole git repo before the cleanup: every old branch (`main`, `dev-v2`, `bind-desk-case-study`, `archive/nextjs-portfolio`, `main-v2`) with full history. Restore with `git clone <bundle> <folder>` |
+| `archive/versions/bookshelf-2d/` | The retired 2D bookshelf (`flat/`) and its styles (`flat-styles.css`), taken out of `src/shelf/` on 13 Nov |
+| `archive/versions/room/` | The retired `/room` seasonal tree page (`src-room/`, with its test bench) and its loader frames (`public-assets/room/`), taken out on 13 Nov |
 | `archive/room-window-view/` | The next `/room` (three.js window view, pull-back into the room, Work book, case study), with steps to bring it back |
 | `archive/nextjs-portfolio/` | The first portfolio, in Next.js with Sanity |
 | `archive/projects/`, `archive/scripts/` | Case-study media and scripts taken out of the site |
@@ -90,8 +114,8 @@ All of these are in the project folder,
 | `assets-src/` | Full-resolution photo originals. Web-sized copies are in `public/assets/` |
 | `.bind-desk-compare/` | Before and after screenshots of the Bind Desk case study at 1440 and 390 px |
 | `src/dev/Inspector.tsx` | The dev-only UI inspector. Dev builds load it if it's present. Never ship it |
-| `src/room/bench.html`, `src/room/kit.js` | The hairline room's object test bench (dev only) |
-| `src/pieces/diagrams/` | Four service-design SVGs that nothing imports yet |
+| `tests/` | The desk's tests (`npm test`) |
+| `_to-delete/` | The retired bookshelf and first desk site (`src/shelf/`, `src/desk/`, `src/lookdev/`) and the public files nothing uses now, moved out in the Dec 2026 cleanup, with their old paths kept. Safe to delete by hand |
 | `AGENTS.md`, `CLAUDE.md` | Instructions for AI agents |
 | `.claude/`, `.agents/`, `skills-lock.json` | Claude Code settings, launch config and skills (including `hairline-room` for the room's style) |
 | `.opencode/` | OpenCode editor config |
@@ -99,7 +123,7 @@ All of these are in the project folder,
 
 ## Other projects that feed this one
 
-These are on the Mac, next to this one in `/Users/dvijapatel/Projects/`:
+These are on the Mac, in the same Projects folder as this one:
 
 - `bind-desk-prototype/`: the source of the Bind Desk prototype (Vite,
   `base: '/bind-desk/'`). Build it, then copy its `dist/` into

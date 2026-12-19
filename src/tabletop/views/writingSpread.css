@@ -1,0 +1,180 @@
+/* The Writing book's open spread (Dvija, 16 Dec). Each page holds its Figma frame (1238.5 x 1601) at Figma px, scaled to
+   cover the page by WritingSpread.tsx. Left: the "Writing thumbnail" art. Right: the "index page" list, which is the page
+   white on the light desk and a dark grey (var(--grey-70)) with light text on the dark one. Never pure black or white. */
+.wr-box {
+  position: absolute;
+  z-index: 10;
+  pointer-events: auto;
+  animation: wr-in 240ms ease-out 800ms both;
+
+  /* The index page is light on both desks (Dvija, 16 Dec): the page white on the light desk; var(--grey-70) with light text on the dark one (paper.ts RIGHT_PAGE). */
+  --wr-page: var(--white-20);
+  --wr-ink: var(--grey-60);
+  --wr-dim: var(--grey-40);
+  --wr-rule: color-mix(in srgb, var(--grey-70) 10%, transparent);
+  --wr-hover: color-mix(in srgb, var(--grey-70) 3.5%, transparent);
+}
+:root[data-desk-theme="dark"] .wr-box,
+:root[data-desk-theme="dark"] .wr-col {
+  --wr-page: var(--grey-70);
+  --wr-ink: var(--grey-10);
+  --wr-dim: var(--grey-30);
+  --wr-rule: color-mix(in srgb, var(--white-10) 9%, transparent);
+  --wr-hover: color-mix(in srgb, var(--white-10) 3%, transparent);
+}
+.wr-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.wr-page {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+}
+.wr-left {
+  left: 0;
+  background: #ff3baa;
+}
+.wr-right {
+  left: 50%;
+  background: var(--wr-page);
+}
+.wr-fig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+/* The art: Figma's render of the frame, filling it. */
+.wr-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1238.5px;
+  height: 1601.16px;
+  overflow: hidden;
+  background: #ff3baa;
+}
+.wr-art-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The index: rules span 926 px from x 159; a row is 89 px; kind at +25, title at +204 (Figma 269:45600). */
+.wr-list {
+  position: absolute;
+  left: 159px;
+  top: 260.5px;
+  width: 926px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wr-row + .wr-row {
+  border-top: 1px solid var(--wr-rule);
+}
+/* Title 32, label 20 (Dvija, 16 Dec; were 22 and 15): rows 120 high, the label column 220. */
+.wr-link {
+  display: flex;
+  align-items: center;
+  height: 120px;
+  padding-left: 25px;
+  color: var(--wr-ink);
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+}
+.wr-kind {
+  flex: 0 0 220px;
+  font: 400 20px/1 "DM Sans", system-ui, sans-serif;
+  color: var(--wr-dim);
+}
+.wr-title {
+  font: 500 32px/1.2 "DM Sans", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+@media (hover: hover) {
+  a.wr-link:hover {
+    background: var(--wr-hover);
+  }
+}
+a.wr-link:focus-visible {
+  outline: 2px solid var(--wr-ink);
+  outline-offset: -2px;
+}
+.wr-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Phone: the art as a banner, then the list in the sheet's flow. */
+.wr-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* top-aligned on the phone (Dvija, 18 Dec) */
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 0 0 32px; /* the sheet's own 20 px margin, as the other pages */
+  background: var(--wr-page, var(--white-20));
+  --wr-page: var(--white-20);
+  --wr-ink: var(--grey-60);
+  --wr-dim: var(--grey-40);
+  --wr-rule: color-mix(in srgb, var(--grey-70) 10%, transparent);
+  --wr-hover: color-mix(in srgb, var(--grey-70) 3.5%, transparent);
+}
+.wr-banner {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #ff3baa;
+}
+.wr-banner .wr-art {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.32);
+}
+.wr-col .wr-list {
+  position: static;
+  width: auto;
+}
+.wr-col .wr-link {
+  height: auto;
+  min-height: 46px;
+  padding: 10px 0;
+}
+.wr-col .wr-kind {
+  flex: 0 0 96px;
+  font-size: var(--type-body-s);
+}
+/* H3 (type/type.css) at the list's 500. */
+.wr-col .wr-title {
+  font-size: var(--type-h3);
+  line-height: var(--lh-h3);
+}
+
+@keyframes wr-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wr-box {
+    animation: none;
+  }
+  .wr-link {
+    transition: none;
+  }
+}

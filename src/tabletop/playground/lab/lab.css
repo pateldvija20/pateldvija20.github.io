@@ -1,0 +1,226 @@
+/* <Lab>: sits in a gallery card on the project sheet; sizes follow the sheet's --u (the Figma frame's px).
+   The piece sits centred on top with nothing behind it, and its controls run across underneath (Dvija, 18 Dec). */
+.lab {
+  --lab-ink: var(--grey-70);
+  --lab-muted: var(--grey-40);
+  --lab-line: var(--white-58);
+  --lab-field: var(--white-40);
+  --lab-off: var(--grey-20);
+  --lab-on-ink: var(--white-base);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(72 * var(--u));
+  width: 100%;
+  color: var(--lab-ink);
+  font-size: max(13px, calc(26 * var(--u)));
+  line-height: 1.35;
+  animation: lab-in 200ms ease-out both;
+}
+/* The dark theme (Dvija, 18 Dec): the sheet turns grey-70, so the controls take light ink. */
+:root[data-desk-theme="dark"] .lab {
+  --lab-ink: var(--grey-10);
+  --lab-muted: var(--grey-30);
+  --lab-line: var(--grey-50);
+  --lab-field: var(--grey-60);
+  --lab-off: var(--grey-50);
+  --lab-on-ink: var(--grey-80);
+}
+@keyframes lab-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* No backdrop and nothing clipped, so a piece that tilts or casts a shadow shows it whole. */
+.lab-stage {
+  display: grid;
+  place-items: center;
+  width: 62%;
+  padding-top: calc(48 * var(--u));
+}
+.lab-side {
+  display: flex;
+  flex-direction: column;
+  gap: calc(40 * var(--u));
+  width: 100%;
+  min-width: 0;
+}
+.lab-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: calc(36 * var(--u)) calc(56 * var(--u));
+  align-items: start;
+}
+.lab-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lab-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.lab-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+.lab-value {
+  font-weight: 500;
+  color: var(--lab-muted);
+  font-variant-numeric: tabular-nums;
+}
+.lab input[type="text"],
+.lab select,
+.lab textarea {
+  font: inherit;
+  color: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--lab-line);
+  border-radius: 8px;
+  background: var(--lab-field);
+}
+.lab input[type="range"] {
+  width: 100%;
+  accent-color: var(--lab-ink);
+}
+.lab-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lab-swatch {
+  all: unset;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--lab-line);
+  cursor: pointer;
+}
+.lab-swatch[aria-checked="true"] {
+  outline: 2px solid var(--lab-ink);
+  outline-offset: 2px;
+}
+.lab-custom {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid var(--lab-line);
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.lab-custom[data-on] {
+  outline: 2px solid var(--lab-ink);
+  outline-offset: 2px;
+}
+.lab-custom input {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.lab-switch {
+  all: unset;
+  box-sizing: border-box;
+  width: 44px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--lab-off);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.lab-switch span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--lab-on-ink);
+  transition: transform 0.15s ease;
+}
+.lab-switch[aria-checked="true"] {
+  background: var(--lab-ink);
+}
+.lab-switch[aria-checked="true"] span {
+  transform: translateX(18px);
+}
+.lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.lab-btn {
+  all: unset;
+  box-sizing: border-box;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--lab-ink);
+  color: var(--lab-on-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lab-reset {
+  all: unset;
+  padding: 4px 6px;
+  color: var(--lab-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.lab-done {
+  min-width: 6ch;
+  color: var(--lab-muted);
+  font-weight: 500;
+}
+.lab-manual {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--lab-muted);
+}
+.lab-manual textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: 12px/1.4 "DM Mono", ui-monospace, monospace;
+  resize: vertical;
+}
+.lab button:focus-visible,
+.lab input:focus-visible,
+.lab select:focus-visible,
+.lab textarea:focus-visible,
+.lab-custom:has(input:focus-visible) {
+  outline: 2px solid var(--lab-ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .lab-btn:hover { opacity: 0.85; }
+  .lab-reset:hover { color: var(--lab-ink); }
+}
+@media (max-width: 767px) {
+  .lab {
+    gap: 28px;
+    font-size: 14px;
+  }
+  .lab-stage {
+    width: 100%;
+    padding-top: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab,
+  .lab-switch,
+  .lab-switch span {
+    animation: none;
+    transition: none;
+  }
+}

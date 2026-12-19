@@ -1,0 +1,192 @@
+/* The open book's page edges: a slim strip down each outer edge and a square at each of the four outer corners, over the spread. */
+.pt-box {
+  position: absolute;
+  z-index: 11;
+  pointer-events: none;
+  /* Appears with the spread, after the cover has swung open. */
+  animation: pt-in 240ms ease-out 800ms both;
+}
+.pt-box.pt-now {
+  animation: none;
+}
+@keyframes pt-in {
+  from {
+    opacity: 0;
+  }
+}
+.pt-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: none;
+}
+.pt-next {
+  right: 0;
+}
+.pt-prev {
+  left: 0;
+}
+.pt-edge,
+.pt-corner {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+/* A corner is dragged to turn the page: the touch must reach it, not scroll. */
+.pt-corner {
+  touch-action: none;
+}
+.pt-edge {
+  top: 0;
+  bottom: 0;
+}
+.pt-corner.pt-bottom {
+  bottom: 0;
+}
+.pt-corner.pt-top {
+  top: 0;
+}
+.pt-next .pt-edge,
+.pt-next .pt-corner {
+  right: 0;
+}
+.pt-prev .pt-edge,
+.pt-prev .pt-corner {
+  left: 0;
+}
+.pt-edge:focus-visible,
+.pt-corner:focus-visible {
+  outline: none;
+}
+
+/* The peel (drawn by PageTurn from flip.ts's fold): a canvas: the page's own corner folded over (the back of the sheet), the page beneath showing where it was lifted. */
+.pt-peel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pt-box.pt-busy:not([data-dragging]) .pt-edge,
+.pt-box.pt-busy:not([data-dragging]) .pt-corner {
+  pointer-events: none;
+}
+
+/* The arrows in the margins either side of the open book, centred in the gutter (--gutter, set by PageTurn), never off the window. */
+/* The margin arrows, drawn as keycaps like the Playground's up and down keys, in grey, black and white (Dvija, 15 Dec):
+   a grey base with the white cap on top and a black glyph; pressed, the cap drops onto the base. */
+:root {
+  --pt-cap: var(--white-20);
+  --pt-key: #8c8c90;
+  --pt-ink: var(--white-100);
+}
+.pt-arrow {
+  position: absolute;
+  top: 50%;
+  display: block;
+  width: 34px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pt-ink);
+  cursor: pointer;
+  pointer-events: auto;
+  translate: 0 -50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.pt-key-base,
+.pt-key-face {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 33px;
+  box-sizing: border-box;
+  border: 1px solid var(--pt-key);
+  border-radius: 4px;
+}
+.pt-key-base {
+  top: 3px;
+  background: var(--pt-key);
+}
+.pt-key-face {
+  top: 0;
+  display: grid;
+  place-items: center;
+  background: var(--pt-cap);
+  font: 600 11px/1 var(--font-sans, "DM Sans", system-ui, sans-serif);
+  letter-spacing: 0.02em;
+  transition: transform 80ms ease-out;
+}
+.pt-key-face svg {
+  width: 14px;
+  height: 14px;
+}
+.pt-arrow:active .pt-key-face {
+  transform: translateY(3px);
+}
+@media (hover: hover) {
+  .pt-arrow:hover .pt-key-face {
+    transform: translateY(1px);
+  }
+}
+/* The Close key carries a word, so it is wider. */
+.pt-arrow-close {
+  width: 54px;
+}
+/* Each side measures its own margin (--gutter-l, --gutter-r): on the iPad the left page is off screen, so the right margin alone
+   holds the next arrow outside the book (Dvija, 18 Dec). */
+/* Centred in the margin beside the book, but never past the window's edge: when the margin is narrow, the key keeps 6px
+   from the edge and overlaps the page instead. */
+.pt-prev .pt-arrow {
+  left: calc(-1 * max(0px, min(var(--gutter-l) / 2 + 17px, var(--gutter-l) - 6px)));
+}
+.pt-next .pt-arrow {
+  right: calc(-1 * max(0px, min(var(--gutter-r) / 2 + 17px, var(--gutter-r) - 6px)));
+}
+.pt-prev .pt-arrow-close {
+  left: calc(-1 * max(0px, min(var(--gutter-l) / 2 + 27px, var(--gutter-l) - 6px)));
+}
+.pt-next .pt-arrow-close {
+  right: calc(-1 * max(0px, min(var(--gutter-r) / 2 + 27px, var(--gutter-r) - 6px)));
+}
+.pt-arrow:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.pt-box.pt-busy:not([data-dragging]) .pt-arrow {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* The margin arrows in the cross's look (Dvija, 18 Dec): the 25px glass circle and hover pill of closeX.css, in the gutter beside the
+   book. These undo closeX.css's inline placement so the arrow keeps its spot. */
+.pt-box .pt-arrow.dc-x {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  color: var(--nav-fg);
+  z-index: 2;
+  translate: 0 -50%;
+}
+.pt-box .pt-prev .pt-arrow.dc-x {
+  left: calc(-1 * max(0px, min(var(--gutter-l) / 2 + 12.5px, var(--gutter-l) - 6px)));
+}
+.pt-box .pt-next .pt-arrow.dc-x {
+  right: calc(-1 * max(0px, min(var(--gutter-r) / 2 + 12.5px, var(--gutter-r) - 6px)));
+}
+@media (max-width: 640px) {
+  .pt-box .pt-arrow.dc-x {
+    width: 22px;
+    height: 22px;
+  }
+}
