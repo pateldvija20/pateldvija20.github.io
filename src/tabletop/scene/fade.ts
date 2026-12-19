@@ -13,7 +13,11 @@ type Fading = { raw: number; fade: number; transparent: boolean };
  * writes depth and no colour, drawn first): only the front-most faded surface at each pixel then passes the depth test, and the part fades
  * as one piece. The twins are removed, and disposed, when the fade is over.
  */
-export function setFade(root: THREE.Object3D, a: number) {
+/**
+ * `twins: false` fades without the depth-only twins: for the cup and coaster fading into the dark behind a picked-up book, whose twins would
+ * otherwise cut a hole the colour of the dark out of the book wherever the (invisible) cup stands in front of it.
+ */
+export function setFade(root: THREE.Object3D, a: number, twins = true) {
   if (a >= 1) {
     const twins: THREE.Object3D[] = [];
     root.traverse((o) => {
@@ -28,7 +32,7 @@ export function setFade(root: THREE.Object3D, a: number) {
     if (o.userData.depthTwin) return;
     const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
     if (!m) return;
-    if (a < 1 && (o as THREE.Mesh).isMesh && !o.children.some((c) => c.userData.depthTwin)) addTwin(o as THREE.Mesh);
+    if (twins && a < 1 && (o as THREE.Mesh).isMesh && !o.children.some((c) => c.userData.depthTwin)) addTwin(o as THREE.Mesh);
     for (const mat of Array.isArray(m) ? m : [m]) {
       if ((mat as THREE.ShaderMaterial).isShaderMaterial) continue;
       const st = mat.userData.fading as Fading | undefined;

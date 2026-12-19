@@ -27,7 +27,7 @@ export function bookTilt(p: { x: number; y: number }, on: boolean): { rx: number
   return { rx: clamp1(p.y) * TILT_RAD, rz: -clamp1(p.x) * TILT_RAD };
 }
 
-/** The views that lean with the desk. Full-page readers (the case study, the canvas, the chat, the résumé viewer) hold still. */
+/** The views that lean with the desk: the desk itself and a book waiting on it (Dvija, 18 Dec). An open book and the full-page readers hold still. */
 export function leansIn(kind: string): boolean {
-  return kind === "desk" || kind === "focus" || kind === "book";
+  return kind === "desk" || kind === "focus";
 }

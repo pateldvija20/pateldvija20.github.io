@@ -82,9 +82,9 @@
 /* The margin arrows, drawn as keycaps like the Playground's up and down keys, in grey, black and white (Dvija, 15 Dec):
    a grey base with the white cap on top and a black glyph; pressed, the cap drops onto the base. */
 :root {
-  --pt-cap: #fdfeff;
+  --pt-cap: var(--white-20);
   --pt-key: #8c8c90;
-  --pt-ink: #212121;
+  --pt-ink: var(--white-100);
 }
 .pt-arrow {
   position: absolute;
@@ -140,19 +140,21 @@
 .pt-arrow-close {
   width: 54px;
 }
+/* Each side measures its own margin (--gutter-l, --gutter-r): on the iPad the left page is off screen, so the right margin alone
+   holds the next arrow outside the book (Dvija, 18 Dec). */
 /* Centred in the margin beside the book, but never past the window's edge: when the margin is narrow, the key keeps 6px
    from the edge and overlaps the page instead. */
 .pt-prev .pt-arrow {
-  left: calc(-1 * max(0px, min(var(--gutter) / 2 + 17px, var(--gutter) - 6px)));
+  left: calc(-1 * max(0px, min(var(--gutter-l) / 2 + 17px, var(--gutter-l) - 6px)));
 }
 .pt-next .pt-arrow {
-  right: calc(-1 * max(0px, min(var(--gutter) / 2 + 17px, var(--gutter) - 6px)));
+  right: calc(-1 * max(0px, min(var(--gutter-r) / 2 + 17px, var(--gutter-r) - 6px)));
 }
 .pt-prev .pt-arrow-close {
-  left: calc(-1 * max(0px, min(var(--gutter) / 2 + 27px, var(--gutter) - 6px)));
+  left: calc(-1 * max(0px, min(var(--gutter-l) / 2 + 27px, var(--gutter-l) - 6px)));
 }
 .pt-next .pt-arrow-close {
-  right: calc(-1 * max(0px, min(var(--gutter) / 2 + 27px, var(--gutter) - 6px)));
+  right: calc(-1 * max(0px, min(var(--gutter-r) / 2 + 27px, var(--gutter-r) - 6px)));
 }
 .pt-arrow:focus-visible {
   outline: 2px solid currentColor;
@@ -161,4 +163,30 @@
 .pt-box.pt-busy:not([data-dragging]) .pt-arrow {
   pointer-events: none;
   opacity: 0.4;
+}
+
+/* The margin arrows in the cross's look (Dvija, 18 Dec): the 25px glass circle and hover pill of closeX.css, in the gutter beside the
+   book. These undo closeX.css's inline placement so the arrow keeps its spot. */
+.pt-box .pt-arrow.dc-x {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  color: var(--nav-fg);
+  z-index: 2;
+  translate: 0 -50%;
+}
+.pt-box .pt-prev .pt-arrow.dc-x {
+  left: calc(-1 * max(0px, min(var(--gutter-l) / 2 + 12.5px, var(--gutter-l) - 6px)));
+}
+.pt-box .pt-next .pt-arrow.dc-x {
+  right: calc(-1 * max(0px, min(var(--gutter-r) / 2 + 12.5px, var(--gutter-r) - 6px)));
+}
+@media (max-width: 640px) {
+  .pt-box .pt-arrow.dc-x {
+    width: 22px;
+    height: 22px;
+  }
 }

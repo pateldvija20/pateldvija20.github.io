@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { WHITE } from "../shades.ts";
 
 /**
  * The desk's 3D objects are soft, chunky "toy" renders (clay-like, rounded, satin, studio-lit): satin materials with a little
@@ -13,7 +14,7 @@ export function toy(color: string, extra: THREE.MeshPhysicalMaterialParameters =
     clearcoatRoughness: 0.4,
     sheen: 0.5,
     sheenRoughness: 0.55,
-    sheenColor: new THREE.Color("#FFFFFF"),
+    sheenColor: new THREE.Color(WHITE[10]),
     ...extra,
   });
 }

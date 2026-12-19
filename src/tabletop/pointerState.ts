@@ -44,6 +44,18 @@ export const holoInput = {
   },
 };
 
+/**
+ * iPhones and iPads only give the tilt after asking (a system pop-up). Asked once, on the first tap of the book (Dvija, 18 Dec); call it
+ * from inside the tap's own handler, as Safari requires. Elsewhere it does nothing.
+ */
+let askedMotion = false;
+export function askMotion(): void {
+  if (askedMotion || typeof window === "undefined") return;
+  askedMotion = true;
+  const D = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
+  if (D && typeof D.requestPermission === "function") D.requestPermission().catch(() => {});
+}
+
 /** Starts listening for tilt and touch; returns the stop function. */
 export function trackHolo(): () => void {
   const onTilt = (e: DeviceOrientationEvent) => {

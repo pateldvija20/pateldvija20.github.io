@@ -3,11 +3,13 @@
  * `color-scheme`, and `--bg` / `--ink` on the root. index.css keys the case studies' shared tokens off `data-theme`. It follows the visitor's
  * system setting (a mode saved under "shelf:theme" wins), and nothing else on the desk changes it. Import for the side effect.
  */
+import { BLACK, WHITE } from "../shades";
+
 type Mode = "light" | "dark";
 
 const PAGE: Record<Mode, { bg: string; ink: string }> = {
-  light: { bg: "#F9FCFF", ink: "#010407" },
-  dark: { bg: "#010407", ink: "#F9FCFF" },
+  light: { bg: WHITE.base, ink: WHITE[100] },
+  dark: { bg: BLACK.base, ink: BLACK[5] },
 };
 
 const KEY = "shelf:theme";

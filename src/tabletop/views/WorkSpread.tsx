@@ -13,7 +13,6 @@ import { CONTENT, FH, FW, PRIMARY_LABEL, SECONDARY_LABEL, SPREAD_SLUGS, caseUrl,
 import { paperColor } from "../paper.ts";
 import Crease from "./Crease.tsx";
 import Title from "../type/Title.tsx";
-import { leftHotAt } from "./spread/leftHot.ts";
 import "./workSpread.css";
 import SpreadTitle from "./SpreadTitle.tsx";
 import { WORK_LEFT_SRC } from "./workIndexArt.ts";
@@ -38,7 +37,7 @@ import { useViewReady } from "../viewReady.ts";
  * its row is hovered or open. OnCore: flasks over faint atom orbits on charcoal (Figma 273:45681, Dvija, 16 Dec).
  */
 const THUMB_PAGES: Readonly<Record<string, { src: string; bg: string }>> = {
-  trialops: { src: "/assets/work/thumbs/oncore.jpg", bg: "#252525" },
+  trialops: { src: "/assets/work/thumbs/oncore.jpg", bg: "var(--grey-70)" },
 };
 const LEFT_SLUGS: readonly string[] = [...SPREAD_SLUGS, ...Object.keys(THUMB_PAGES)];
 const hasLeft = (slug: string) => hasSpread(slug) || slug in THUMB_PAGES;
@@ -247,7 +246,6 @@ export default function WorkSpread({ view, dispatch, frame }: ViewProps) {
   const [hover, setHover] = useState<string | null>(null);
   const peek = hover && hover !== open ? hover : null;
   const shownSlug = peek ?? open;
-  const thumbUp = !!shownSlug && hasLeft(shownSlug);
   const listRef = useRef<HTMLOListElement>(null);
   const narrow = useNarrow();
 
@@ -331,7 +329,7 @@ export default function WorkSpread({ view, dispatch, frame }: ViewProps) {
 
   if (narrow) {
     return (
-      <PhoneSheet label="Work" className="ws-sheet" onBack={() => dispatch({ type: "back" })}>
+      <PhoneSheet label="Work" className="ws-sheet" onBack={() => dispatch({ type: "back" })} onStep={(d) => dispatch({ type: d > 0 ? "nextSection" : "prevSection" })}>
         {index}
       </PhoneSheet>
     );
@@ -359,30 +357,7 @@ export default function WorkSpread({ view, dispatch, frame }: ViewProps) {
     <>
       <div ref={readyRef} className={returning ? "ws-box ws-box-return" : "ws-box"} data-blocks-scene style={boxStyle} role="region" aria-label="Work">
         <div className="ws-inner" style={innerStyle}>
-          {/* Clicking the left page closes the book (Dvija, 11 Dec). Under the left art, which lets clicks through. */}
-          {/* Except over the shown thumbnail's own interaction (the jar, the bottles): there it keeps the click and shows no tooltip. */}
-          {/* While a project's thumbnail is up (hovered or open row), the page is the thumbnail's: a click there only plays with it and
-              never closes the book (Dvija, 14 Dec); the corner ✕ still closes it. */}
-          <button
-            type="button"
-            className="ws-close"
-            data-cursor-close
-            data-thumb={thumbUp || undefined}
-            aria-label="Close the book"
-            title="Close the book"
-            onPointerMove={(e) => {
-              const hot = leftHotAt(e.clientX, e.clientY);
-              const el = e.currentTarget;
-              if (hot === el.hasAttribute("data-hot")) return;
-              el.toggleAttribute("data-hot", hot);
-              el.title = hot ? "" : "Close the book";
-            }}
-            onClick={(e) => {
-              if (thumbUp && e.detail > 0) return;
-              if (e.detail > 0 && leftHotAt(e.clientX, e.clientY)) return;
-              dispatch({ type: "back" });
-            }}
-          />
+          {/* Only the cross at the top left closes the book (Dvija, 18 Dec); the left page no longer does. */}
           <IndexLeft open={open} shown={peek ?? open} pageW={innerW / 2} pageH={PAGE_H_DP} />
           <div className="ws-right">{index}</div>
         </div>

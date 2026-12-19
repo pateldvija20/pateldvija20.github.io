@@ -2,6 +2,7 @@ import { WORK_ROWS, type WorkRow } from "../workIndex.ts";
 import { drawTitleText } from "../type/titleCanvas.ts";
 import { rightInk, rightPage } from "../paper.ts";
 import { CONTENT, FW, PRIMARY_LABEL, SECONDARY_LABEL, hasSpread, type SpreadSlug } from "./spread/spreadContent.ts";
+import { GREY, WHITE } from "../shades.ts";
 
 /**
  * The Work index's right page drawn on a canvas, for the page-turn leaves and the case hero's book (closed, or with one row open).
@@ -11,8 +12,8 @@ import { CONTENT, FW, PRIMARY_LABEL, SECONDARY_LABEL, hasSpread, type SpreadSlug
  * the caller scales the canvas (k desk px per u) and this file never repeats a desk-px magic number.
  */
 export const WX = {
-  paper: "#fdfeff",
-  ink: "#1b1b1b",
+  paper: WHITE[20],
+  ink: GREY[80],
   /** .wx-head / .wx-row border-block */
   rule: 2,
   /** .wx-head padding (block, inline), font-size */
@@ -42,6 +43,9 @@ export const WX = {
   body: { padX: 40, bottom: 32, side: 811.3, sideGap: 48, desc: 24, descLh: 1.4, btn: 32, btnLh: 1.5, btnPadY: 16, btnPadX: 32, btnGap: 46, date: 24, dateLh: 1.2, dateTrack: 0.04 },
   /** .wx-emoji: right 84, font-size 175, the icon 1.05em tall, open: translateY(-14%) and the row's tilt */
   icon: { right: 84, em: 175, h: 1.05, lift: -0.14 },
+  /** A closed row's sticker peek (.wx-row --peek, from the title's line), and that row's .wx-top margin-right (it reaches 26 past the padding) */
+  peek: 18,
+  closedReach: 26,
 } as const;
 
 const SANS = `"DM Sans", ui-sans-serif, system-ui, sans-serif`;
@@ -57,6 +61,29 @@ export const WX_FONTS = [`600 ${WX.head.size}px "DM Sans"`, `italic 600 ${WX.hea
 
 /** The sticker image of each row that has one, by slug, as loaded (the open row draws its own). */
 export type WorkIndexImages = { icon?: HTMLImageElement | null };
+
+/** Every row's sticker, for the closed rows' peeks (loadRowIcons fills it). */
+const rowIcons = new Map<string, HTMLImageElement>();
+let iconsLoading: Promise<void> | null = null;
+/** Loads every row's sticker once, so the printed index carries the same peeks as the HTML. */
+export function loadRowIcons(): Promise<void> {
+  iconsLoading ??= Promise.all(
+    WORK_ROWS.map(
+      (r) =>
+        new Promise<void>((done) => {
+          if (!r.icon) return done();
+          const im = new Image();
+          im.onload = () => {
+            rowIcons.set(r.slug, im);
+            done();
+          };
+          im.onerror = () => done();
+          im.src = r.icon;
+        }),
+    ),
+  ).then(() => undefined);
+  return iconsLoading;
+}
 
 /** Baseline of a line box `lh` tall from its top, for the current font, as CSS centres the glyphs in it. */
 function baseIn(g: CanvasRenderingContext2D, lh: number) {
@@ -145,6 +172,7 @@ export function paintWorkIndex(g: CanvasRenderingContext2D, pageH: number, open:
     const fg = isOpen ? r.ink : ink;
     band(top, h, bg);
     const ty = top + rule + R.padTop + R.drop; // the title's and the tag's top (.wx-top is shifted down by `drop`)
+    if (!isOpen) paintPeek(top, ty, h, r);
     g.fillStyle = fg;
     g.font = `600 ${R.title}px ${SANS}`;
     const base = baseIn(g, R.title);
@@ -187,6 +215,23 @@ export function paintWorkIndex(g: CanvasRenderingContext2D, pageH: number, open:
     g.rect(0, top, FW, h);
     g.clip();
     g.translate(cx, cy);
+    g.rotate((r.tilt * Math.PI) / 180);
+    g.drawImage(im, -iw / 2, -ih / 2, iw, ih);
+    g.restore();
+  };
+
+  /** A closed row's sticker: only its top, just above where the next row covers this one, at its own tilt (under the title and tag). */
+  const paintPeek = (top: number, ty: number, h: number, r: WorkRow) => {
+    const im = rowIcons.get(r.slug);
+    if (!im || !(im.naturalWidth > 0)) return;
+    const ih = WX.icon.em * WX.icon.h;
+    const iw = ih * (im.naturalWidth / im.naturalHeight);
+    const right = FW - R.padX + WX.closedReach - WX.icon.right;
+    g.save();
+    g.beginPath();
+    g.rect(0, top, FW, h);
+    g.clip();
+    g.translate(right - iw / 2, ty + WX.peek + ih / 2);
     g.rotate((r.tilt * Math.PI) / 180);
     g.drawImage(im, -iw / 2, -ih / 2, iw, ih);
     g.restore();

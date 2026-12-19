@@ -43,13 +43,13 @@ function Piece({ p, dispatch }: { p: AbPiece; dispatch: Go }) {
   if (p.kind === "emoji") return <span aria-hidden>{p.ch}</span>
   if (p.link === "x")
     return (
-      <a className="ab-link" {...xLink}>
+      <a className="ab-link" data-cursor-keep {...xLink}>
         {p.text}
       </a>
     )
   if (p.link)
     return (
-      <a className="ab-link" {...chatLink(dispatch)}>
+      <a className="ab-link" data-cursor-keep {...chatLink(dispatch)}>
         {p.text}
       </a>
     )
@@ -102,7 +102,7 @@ function Text({ dispatch }: { dispatch: Go }) {
 }
 
 /** One page: the Figma frame, scaled to cover the page (and its bleed) and centred, the overflow cropped. */
-function Page({ side, w, h, children }: { side: "left" | "right"; w: number; h: number; children: ReactNode }) {
+function Page({ side, w, h, children, onShut }: { side: "left" | "right"; w: number; h: number; children: ReactNode; onShut?: () => void }) {
   const bw = w + BLEED_X
   const bh = h + 2 * BLEED_Y
   const k = Math.max(bw / ABOUT_FIG.w, bh / ABOUT_FIG.h)
@@ -113,7 +113,12 @@ function Page({ side, w, h, children }: { side: "left" | "right"; w: number; h: 
     transform: `translate(${(bw - ABOUT_FIG.w * k) / 2}px, ${(bh - ABOUT_FIG.h * k) / 2}px) scale(${k})`,
   }
   return (
-    <div className={`ab-page ab-${side}`} style={page}>
+    <div
+      className={`ab-page ab-${side}`}
+      style={page}
+      data-cursor-close={onShut ? "" : undefined}
+      onClick={onShut ? (e) => !(e.target as Element).closest("a, button") && onShut() : undefined}
+    >
       <div className="ab-fig" style={fig}>
         {children}
       </div>
@@ -131,16 +136,15 @@ export default function AboutSpread({ frame, dispatch }: ViewProps) {
 
   if (narrow) {
     return (
-      <PhoneSheet label="About" onBack={() => dispatch({ type: "back" })}>
+      <PhoneSheet label="About" onBack={() => dispatch({ type: "back" })} onStep={(d) => dispatch({ type: d > 0 ? "nextSection" : "prevSection" })}>
+        {/* Dvija's phone screens (18 Dec): the paragraph, then the polaroid on its own, on the page colour. */}
         <div className="ab-col">
-          <div className="ab-banner">
-            <Art />
-          </div>
           <p className="ab-flowcopy">
             {aboutPieces().map((p, i) => (
               <Piece key={i} p={p} dispatch={dispatch} />
             ))}
           </p>
+          <img className="ab-phone-polaroid" src={ABOUT_POLAROID.src} alt="Dvija, in a polaroid" draggable={false} />
         </div>
       </PhoneSheet>
     )
@@ -163,7 +167,8 @@ export default function AboutSpread({ frame, dispatch }: ViewProps) {
           <Page side="left" w={pw} h={box.d.h}>
             <Art />
           </Page>
-          <Page side="right" w={pw} h={box.d.h}>
+          {/* The last page (Dvija, 18 Dec): a click on it closes the book, the cursor showing the close cross over it; its links keep the hand. */}
+          <Page side="right" w={pw} h={box.d.h} onShut={() => dispatch({ type: "back" })}>
             <h2 className="t-sr">About</h2>
             <Text dispatch={dispatch} />
           </Page>

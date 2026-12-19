@@ -4,16 +4,16 @@
  * No pure black or white.
  */
 .dchat {
-  --chat-bg: #151518;
-  --chat-them: #56565a; /* Figma 228:45135 */
+  --chat-bg: var(--grey-80);
+  --chat-them: var(--grey-50); /* Figma 228:45135 */
   /* the visitor's replies (and the send button): blue, as in iMessage (Dvija, 14 Dec) */
   --chat-me: #2f7cf6;
-  --chat-me-ink: #f5f8fd;
-  --chat-caramel-ink: #151518;
-  --chat-text: #edeae6;
-  --chat-dim: #8f8f96;
-  --chat-line: #56565a;
-  --chat-field: #1d1d21;
+  --chat-me-ink: var(--white-base);
+  --chat-caramel-ink: var(--grey-80);
+  --chat-text: var(--black-05);
+  --chat-dim: var(--grey-30);
+  --chat-line: var(--grey-50);
+  --chat-field: var(--grey-70);
   --chat-caramel: #c9824a;
   --chat-caramel-wash: rgb(201 130 74 / 0.15);
   position: absolute;
@@ -442,4 +442,12 @@
 }
 .dchat-days .dchat-chip {
   flex: none;
+}
+
+/* The cross on the card's top left (CloseX.tsx; Dvija, 18 Dec), over the swirl. */
+.dchat > .dc-x.dc-x {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 3;
 }

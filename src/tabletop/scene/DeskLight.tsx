@@ -6,6 +6,7 @@ import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLigh
 import { chatCup, cupRef } from "./cupState";
 import { bookGlow } from "./hit";
 import { pointer } from "../pointerState.ts";
+import { WHITE } from "../shades.ts";
 
 /**
  * The studio light the objects were modelled under (a front-on shelf camera), turned to suit the top-down desk.
@@ -82,7 +83,7 @@ function Softbox() {
     l.up.set(0, 0, -1);
     l.lookAt(x, 0, z);
   });
-  return <rectAreaLight ref={ref} args={["#FFFFFF", BOX_LEVEL, BOX_SIZE.w, BOX_SIZE.h]} />;
+  return <rectAreaLight ref={ref} args={[WHITE[10], BOX_LEVEL, BOX_SIZE.w, BOX_SIZE.h]} />;
 }
 
 export default function DeskLight() {
@@ -106,7 +107,7 @@ export default function DeskLight() {
     <>
       <Softbox />
       <group rotation={TURN}>
-      <hemisphereLight args={["#FFFFFF", "#E8E4DC", 0.4]} />
+      <hemisphereLight args={[WHITE[10], "#E8E4DC", 0.4]} />
       <directionalLight position={[-3, 5, 7]} intensity={1.4} />
       <pointLight position={[-1.6, 2.6, 3.2]} intensity={8} distance={0} decay={2} color="#FFF8EE" />
       <directionalLight position={[4, 3, -5]} intensity={1.6} color="#FFF6EA" />

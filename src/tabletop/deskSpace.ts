@@ -1,4 +1,5 @@
 /** The desk is one fixed design space, contain-fitted to the window. Pure: no React, no three. */
+import { TABLET_FRAME, isTabletPortrait, type DeskLayout } from "./deskLayout.ts";
 export const DESK = { w: 1500, h: 1000 };
 
 /** One scene unit, in desk px (tunable). */
@@ -21,16 +22,26 @@ export function isPhoneWidth(vw: number, vh: number = 1): boolean {
 }
 
 export function deskFrame(vw: number, vh: number): Frame {
-  if (isPhoneWidth(vw, vh)) {
+  return deskFrameAs(isTabletPortrait(vw, vh) ? "tablet" : "desk", vw, vh);
+}
+
+/**
+ * The frame a layout would have at this window size: "tablet" fits the tablet space, "desk" the desk (cover-fitted on a phone). deskFrame
+ * picks the window's own layout; the move between layouts (layoutMove.ts) also needs the one it is leaving.
+ */
+export function deskFrameAs(layout: DeskLayout, vw: number, vh: number): Frame {
+  if (layout === "desk" && isPhoneWidth(vw, vh)) {
     // Bigger than contain, never smaller; the book and cup fill the width. The desk's top edge rides high on the screen so little empty space shows above it.
     const contain = Math.min(vw / DESK.w, vh / DESK.h);
     const scale = Math.max(contain, MIN_SCALE, vw / PHONE_FOCUS.span);
     return { scale, ox: vw / 2 - PHONE_FOCUS.x * scale, oy: vh * 0.4 - PHONE_FOCUS.y * scale };
   }
-  const fit = Math.min(vw / DESK.w, vh / DESK.h);
+  // Tablet portrait: the tablet arrangement's own portrait space (deskLayout.ts), contain-fitted and centred, from the desk's (0, 0).
+  const space = layout === "tablet" ? TABLET_FRAME : DESK;
+  const fit = Math.min(vw / space.w, vh / space.h);
   // Zero, negative or NaN sizes (a hidden iframe, a mid-resize frame) must never give a zero scale: toDesk divides by it and the camera zoom would be 0.
   const scale = Number.isFinite(fit) ? Math.max(fit, MIN_SCALE) : MIN_SCALE;
-  return { scale, ox: (safe(vw) - DESK.w * scale) / 2, oy: (safe(vh) - DESK.h * scale) / 2 };
+  return { scale, ox: (safe(vw) - space.w * scale) / 2, oy: (safe(vh) - space.h * scale) / 2 };
 }
 
 /**
@@ -47,7 +58,7 @@ export function viewCentre(f: Frame, vw: number, vh: number): { x: number; y: nu
  * because the phone's frame is shifted onto the book and cup and READ_CENTRE would land half off the left edge.
  */
 export function readCentre(f: Frame, vw: number, vh: number): { x: number; y: number } {
-  return isPhoneWidth(vw, vh) ? viewCentre(f, vw, vh) : READ_CENTRE;
+  return isPhoneWidth(vw, vh) || isTabletPortrait(vw, vh) ? viewCentre(f, vw, vh) : READ_CENTRE;
 }
 
 export function toPx(f: Frame, x: number, y: number): { x: number; y: number } {

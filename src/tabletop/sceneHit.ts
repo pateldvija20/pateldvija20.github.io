@@ -4,15 +4,19 @@
  * so the scene's hit state, scene/hit.tsx, has not been raised when the tap lands).
  * Closed-book footprint only: whenever the book is open an HTML view covers it and takes the click.
  */
-import { BOOK_POSE, BOOK_REST_SCALE, BOOK_SIZE, CUP_POSE, LID_R } from "./bookPose.ts";
+import { BOOK_SIZE, CUP_POSE, LID_R, cupPoseFor, restPoseFor } from "./bookPose.ts";
+import { deskLayout } from "./deskLayout.ts";
 import { DP_PER_UNIT } from "./deskSpace.ts";
 
 /** Radius of the cup seen from above (it stands straight, so only the lid shows) in scene units, a touch generous for its hover lift. */
 const CUP_R = LID_R * CUP_POSE.scale * 1.1;
 
 export function overScene(x: number, y: number): boolean {
+  const layout = deskLayout();
+  const CUP = cupPoseFor(layout);
+  const BOOK_POSE = restPoseFor(layout);
   // The cup
-  if (Math.hypot(x - CUP_POSE.x, y - CUP_POSE.y) <= CUP_R * DP_PER_UNIT) return true;
+  if (Math.hypot(x - CUP.x, y - CUP.y) <= CUP_R * DP_PER_UNIT) return true;
 
   // Into the book's flat frame (units from the centre, x right, z down)
   const rad = (-BOOK_POSE.rotDeg * Math.PI) / 180;
@@ -21,7 +25,8 @@ export function overScene(x: number, y: number): boolean {
   const u = dx * Math.cos(rad) - dy * Math.sin(rad);
   const v = dx * Math.sin(rad) + dy * Math.cos(rad);
 
-  const hw = (BOOK_SIZE.w * BOOK_REST_SCALE) / 2;
-  const hh = (BOOK_SIZE.h * BOOK_REST_SCALE) / 2;
+  // Its size where it lies now (smaller on a phone than on the desk).
+  const hw = (BOOK_SIZE.w * BOOK_POSE.scale) / 2;
+  const hh = (BOOK_SIZE.h * BOOK_POSE.scale) / 2;
   return Math.abs(u) <= hw && Math.abs(v) <= hh;
 }

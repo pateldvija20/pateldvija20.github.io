@@ -425,7 +425,7 @@ function Personas() {
                 style={{
                   ...ink,
                   background: SURFACE,
-                  boxShadow: `0 0 0 1px ${DIVIDER}, 0 8px 24px rgba(0,0,0,0.25)`,
+                  boxShadow: `0 0 0 1px ${DIVIDER}, 0 8px 24px color-mix(in srgb, var(--black-base) 25%, transparent)`,
                   opacity: open ? 1 : 0,
                   transform: `translateX(-50%) translateY(${open ? 0 : 4}px) scale(${open ? 1 : 0.97})`,
                   transformOrigin: "50% 100%",

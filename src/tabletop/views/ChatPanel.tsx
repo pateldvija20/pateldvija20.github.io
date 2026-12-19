@@ -28,6 +28,7 @@ import { chatCup, chatCupLayout, cupRef, sleeveInk } from "../scene/cupState";
 import type { ViewProps } from "../views.ts";
 import CoffeeSwirl from "./coffeeSwirl/CoffeeSwirl";
 import "./chatPanel.css";
+import CloseX from "../CloseX.tsx";
 
 /**
  * The coffee chat (iMessage look), the contact panel. It does not ask for a name first: it asks what brings the visitor here and
@@ -570,7 +571,8 @@ export default function ChatPanel({ dispatch, frame }: ViewProps) {
   return (
     <>
       {/* The clear scrim over the desk: a click on it closes the chat (Esc does too). It blocks the 3D objects beneath it. */}
-      <div className="dchat-scrim" data-blocks-scene data-in={slidIn || undefined} data-instant={reducedMotion() || undefined} onClick={() => dispatch({ type: "back" })} />
+      {/* The clear scrim blocks the desk under the chat; only the cross closes it (Dvija, 18 Dec), not a click here. */}
+      <div className="dchat-scrim" data-blocks-scene data-in={slidIn || undefined} data-instant={reducedMotion() || undefined} />
       <div
         ref={panelEl}
         className="dchat"
@@ -586,12 +588,9 @@ export default function ChatPanel({ dispatch, frame }: ViewProps) {
         <div className="dchat-swirl">
           <CoffeeSwirl />
         </div>
+        {/* The way out (Dvija, 18 Dec): the glass cross on the card's top left, over the swirl, so tinted. */}
+        <CloseX inline label="Close the chat" onClick={() => dispatch({ type: "back" })} />
 
-        <button type="button" className="dchat-x" aria-label="Close the chat" onClick={() => dispatch({ type: "back" })}>
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-            <path d="m1.5 1.5 7 7m0-7-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </button>
 
         <div ref={log} className="dchat-log" role="log" aria-live="polite" aria-relevant="additions">
           {msgs.map((m) => (

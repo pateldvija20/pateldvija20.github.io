@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { COASTER, CUP_POSE, LID_R, deskToWorld } from "../bookPose.ts";
+import { COASTER, CUP_POSE, LID_R, cupPoseFor, deskToWorld } from "../bookPose.ts";
+import { useDeskLayout } from "../deskLayout.ts";
+import { carried } from "../layoutMove.ts";
+import { cupNudge } from "../cupStack.ts";
 import { kraftCanvas } from "../objects/kraft";
 import { applyClip, panelClip, spreadClip } from "./clip";
 import { chatCup, cupRef } from "./cupState";
@@ -124,12 +127,20 @@ export default function Coaster() {
     },
     [k],
   );
-  const p = deskToWorld(CUP_POSE.x, CUP_POSE.y);
+  const at = cupPoseFor(useDeskLayout());
+  const p = deskToWorld(at.x, at.y);
 
   const darkened = useRef(false);
   useFrame(() => {
     const g = group.current;
     if (!g) return;
+    // It stays under the cup as the window is dragged between the desk and tablet shapes (layoutMove.ts).
+    const mv = carried("cup", (l) => ({ ...cupPoseFor(l), rot: 0, k: cupPoseFor(l).scale / CUP_POSE.scale }));
+    const q = deskToWorld(mv.x, mv.y);
+    // Mid-drag between layouts it steps aside with the cup rather than ever lie under the book (cupStack.ts).
+    const n = cupNudge();
+    g.position.set(q.x + n.x + COASTER.shiftX * mv.scale, 0, q.z + n.z + COASTER.shiftZ * mv.scale);
+    g.scale.setScalar(mv.scale);
     applyClip(g, chatCup.panel ? panelClip : spreadClip);
     // The chat's scrim lies under the canvas, so what is drawn over it is darkened to the scrim's own darkness, as the book is.
     const dim = 1 - SCRIM.alpha * bookDim.v;
@@ -139,9 +150,11 @@ export default function Coaster() {
     k.cupShadowMat.opacity = dim * (1 - THREE.MathUtils.clamp(cupRef.lift, 0, 1));
     // Behind a selected book the desk goes dark: the coaster fades into it with the cup.
     if (deskDark.v > 0 || darkened.current) {
-      setFade(g, 1 - deskDark.v);
+      setFade(g, 1 - deskDark.v, false);
       darkened.current = deskDark.v > 0;
     }
+    // Gone into the dark: not drawn at all (an invisible cup must not hide any of the book).
+    g.visible = deskDark.v < 0.995;
   });
 
   return (

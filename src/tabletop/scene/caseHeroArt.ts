@@ -10,7 +10,7 @@ import {
 import { paperColor } from "../paper.ts"
 import { PLAY_PROJECTS, type PlayProject } from "../playground/projects.ts"
 import { SLIDES } from "../playground/hacksvitSlides.ts"
-import { WORK_LEFT_BG, WORK_LEFT_FIG, WORK_LEFT_SRC, WX_FONTS, paintWorkIndex } from "../views/workIndexArt.ts"
+import { WORK_LEFT_BG, WORK_LEFT_FIG, WORK_LEFT_SRC, WX_FONTS, loadRowIcons, paintWorkIndex } from "../views/workIndexArt.ts"
 import { TITLES, TITLE_FONTS, paintSpreadTitle } from "../views/spreadTitle.ts"
 import { drawTitleText } from "../type/titleCanvas.ts"
 import { ABOUT_FONT, ABOUT_PAGE_SRC, ABOUT_POLAROID, paintAboutLeft, paintAboutRight } from "../views/aboutPage.ts"
@@ -564,7 +564,7 @@ async function buildSection(
     pair.rightPlain.needsUpdate = true
   }
   if (key === "section:work") {
-    const [art] = await Promise.all([loadImage(WORK_LEFT_SRC), fontsFor([...WX_FONTS, ...TITLE_FONTS]).ready])
+    const [art] = await Promise.all([loadImage(WORK_LEFT_SRC), fontsFor([...WX_FONTS, ...TITLE_FONTS]).ready, loadRowIcons()])
     workLeftArt = art
     // The page's paper follows the desk's theme (paper.ts RIGHT_PAGE), so it is redrawn when that changes.
     const redraw = () => done(drawWorkIndex)

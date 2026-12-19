@@ -6,9 +6,11 @@ import Mats from "./Mats.tsx";
 import { opening, subscribeOpening } from "../opening/openingStore.ts";
 import { SHADOW_THROW } from "../opening/openingPlan.ts";
 import { RESUME_BOX } from "../figmaLayout.ts";
-import { RESUME_RECT, RESUME_RISEN, RISE_MS } from "./resumeSheet.ts";
+import { RESUME_RECT, RISE_MS, resumeRectFor, resumeRisen } from "./resumeSheet.ts";
+import { useDeskLayout } from "../deskLayout.ts";
+import { carried } from "../layoutMove.ts";
 
-export { RESUME_RECT, RESUME_RISEN, RISE_MS };
+export { RESUME_RECT, RISE_MS };
 
 /**
  * The 2D layer of the desk: the two mats (Mats.tsx, an HTML layer beneath this SVG), and the Resume sheet.
@@ -75,6 +77,8 @@ export default function FlatDesk({
 }) {
   // The sheet stays drawn in every view but only answers while the desk or a waiting book is showing. While a book is open the sheet
   // peeking out under it is only desk dressing: clicking beside the book should not pull the résumé up (Dvija, 10 Dec).
+  // The résumé opens the same way at every size (Dvija, 18 Dec), tablets and phones included; it rises to the middle of the window there.
+  const layout = useDeskLayout();
   const live = view.kind === "desk" || view.kind === "focus";
   const open = () => {
     if (live) dispatch({ type: "openResume" });
@@ -110,7 +114,12 @@ export default function FlatDesk({
   }, [up]);
   const animate = mounted && !reduced();
 
-  const sheet = RESUME_RECT;
+  const sheet = resumeRectFor(layout);
+
+  // Where the sheet is drawn: its rest place, or part-way between the desk's and the tablet's while the window is between the two shapes
+  // (layoutMove.ts). Worked out on each render; a resize re-renders this (the frame changes).
+  const drawn = carried("resume", resumeRectFor);
+  const risen = resumeRisen(frame);
 
   // The opening ("set down on the desk", opening/openingPlan.ts) moves two things here, straight on their elements every change, with no
   // re-render: the two mats slide in (each its own layer, the cutting mat a beat behind the linen one), and the résumé (the sheet) comes down from a little above with a landing shadow.
@@ -150,7 +159,7 @@ export default function FlatDesk({
 
   return (
     <>
-      <Mats frame={frame} linenRef={linenEl} cutRef={cutEl} />
+      <Mats frame={frame} layout={layout} linenRef={linenEl} cutRef={cutEl} />
       <svg width="100%" height="100%" fill="none" style={{ position: "absolute", inset: 0, display: "block", pointerEvents: "none" }}>
         <style>{CSS}</style>
         <defs>
@@ -188,14 +197,14 @@ export default function FlatDesk({
             <g ref={resumeEl}>
             <g className="lift">
               {/* the real page, lying tilted behind the book (hidden while the raised copy is on screen) */}
-              <g visibility={lifted ? "hidden" : "visible"} style={{ transform: place(sheet) }}>
+              <g visibility={lifted ? "hidden" : "visible"} style={{ transform: place(drawn, drawn.scale) }}>
                 <Sheet up={false} animate={false} />
               </g>
 
             </g>
             </g>
             {/* focus ring (keyboard) */}
-            <g className="ring" pointerEvents="none" fill="none" stroke="#E9E4D8" strokeWidth={2} strokeDasharray="8 6">
+            <g className="ring" pointerEvents="none" fill="none" stroke="#E2E4E6" strokeWidth={2} strokeDasharray="8 6">
               <g transform={`translate(${sheet.x} ${sheet.y}) rotate(${sheet.rot})`}>
                 <rect x={-sheet.w / 2 - 10} y={-sheet.h / 2 - 12} width={sheet.w + 20} height={sheet.h + 24} rx={12} />
               </g>
@@ -215,7 +224,7 @@ export default function FlatDesk({
         <g transform={`translate(${frame.ox} ${frame.oy}) scale(${frame.scale})`}>
           <g
             style={{
-              transform: up ? place(RESUME_RISEN, RESUME_RISEN.h / RESUME_RECT.h) : place(RESUME_RECT),
+              transform: up ? place(risen, risen.h / RESUME_RECT.h) : place(drawn, drawn.scale),
               transition: animate ? `transform ${RISE_MS}ms ${RISE_EASE}` : "none",
             }}
           >

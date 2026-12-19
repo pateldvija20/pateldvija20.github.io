@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useThree } from "@react-three/fiber";
+import { GREY } from "../shades.ts";
 
 /** `active` reads whether any 3D object is hovered right now. */
 type Hit = { enter: () => void; leave: () => void; active: () => boolean };
@@ -49,6 +50,8 @@ export function HitProvider({ children, kind }: { children: ReactNode; kind?: st
 /** True when a pointer event landed on an HTML view that covers the scene (`data-blocks-scene`): the 3D objects under it must ignore it. */
 export function isBlocked(e: { nativeEvent?: Event }): boolean {
   const t = e.nativeEvent?.target;
+  // An element the click itself removed (a page's arrow that swapped the page) is HTML that was over the scene, not the scene.
+  if (t instanceof Element && !t.isConnected) return true;
   return t instanceof Element && t.closest("[data-blocks-scene]") !== null;
 }
 
@@ -63,4 +66,4 @@ export const menuHint = { book: false };
 /** Eased about as fast as the HTML backdrop's 320 ms opacity transition (tabletop.css .desk-dark). */
 export const DARK_RATE = 9;
 /** The chat scrim no longer dims the desk (alpha 0); kept so the coaster/book share one value. */
-export const SCRIM = { color: "#101010", alpha: 0 };
+export const SCRIM = { color: GREY[90], alpha: 0 };

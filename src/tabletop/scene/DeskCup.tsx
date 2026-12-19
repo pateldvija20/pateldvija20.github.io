@@ -2,7 +2,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import Cup, { inkLayout } from "../objects/Cup";
-import { COASTER, CUP_POSE, deskToWorld } from "../bookPose.ts";
+import { COASTER, CUP_POSE, cupPoseFor, deskToWorld } from "../bookPose.ts";
+import { deskLayout, useDeskLayout } from "../deskLayout.ts";
+import { carried } from "../layoutMove.ts";
+import { cupNudge } from "../cupStack.ts";
 import type { DeskAction } from "../deskState.ts";
 import { applyClip, clipOff, inClip, makeClip, spreadClip } from "./clip";
 import { CHAT_ROLL_DEG, CHAT_TILT_DEG, CHAT_YAW_DEG, chatCup, cupRef, sleeveInk } from "./cupState";
@@ -85,7 +88,9 @@ export default function DeskCup({ dispatch, lift, spin }: { dispatch: (a: DeskAc
   const fading = useRef(false);
   const shadow = useRef<THREE.Object3D | null>(null);
   const flat = useMemo(() => new THREE.Quaternion(), []);
-  const p = deskToWorld(CUP_POSE.x, CUP_POSE.y);
+  // Where it stands: the desk mockup's spot, or its place in the tablet portrait column (re-rendered when the window crosses over).
+  const layout = useDeskLayout();
+  void layout;
 
   // The visitor's name must fit the arc of the sleeve that faces the viewer in the chat (about 95 degrees of the 360), whatever its length.
   useLayoutEffect(() => {
@@ -119,6 +124,13 @@ export default function DeskCup({ dispatch, lift, spin }: { dispatch: (a: DeskAc
     const chat = deskToWorld(chatCup.x, chatCup.y);
     const up = THREE.MathUtils.clamp(lift + cupRef.lift, 0, 1);
     const to = THREE.MathUtils.smoothstep(up, 0, 1);
+    // Where it rests now, or, crossing between the desk and tablet portrait, where it is on its lift-and-settle (layoutMove.ts).
+    const mv = carried("cup", (l) => ({ ...cupPoseFor(l), rot: 0, k: cupPoseFor(l).scale / CUP_POSE.scale }));
+    const p = deskToWorld(mv.x, mv.y);
+    // Mid-drag between layouts it steps aside rather than ever lie over the book (cupStack.ts).
+    const n = cupNudge();
+    p.x += n.x;
+    p.z += n.z;
     g.position.set(p.x + (chat.x - p.x) * to, 0.001 + COASTER.thick * (1 - to) + 0.35 * up + 0.03 * k.current, p.z + (chat.z - p.z) * to);
     // The opening sets the cup down (see DeskBook): a touch larger above the desk, landing at CUP_POSE; faded out until it arrives.
     const L = opening.state.cup;
@@ -133,10 +145,12 @@ export default function DeskCup({ dispatch, lift, spin }: { dispatch: (a: DeskAc
       fading.current = !(L.landed && warm.current >= 4);
     } else if (deskDark.v > 0 || darkened.current) {
       // Behind a selected book the desk goes dark: the cup fades into it.
-      setFade(g, 1 - deskDark.v);
+      setFade(g, 1 - deskDark.v, false);
       darkened.current = deskDark.v > 0;
     }
-    g.scale.setScalar((CUP_POSE.scale + (chatCup.scale - CUP_POSE.scale) * to) * (1 + 0.02 * k.current) * L.scale);
+    // Gone into the dark: not drawn at all (an invisible cup must not hide any of the book).
+    g.visible = deskDark.v < 0.995;
+    g.scale.setScalar((CUP_POSE.scale * mv.scale + (chatCup.scale - CUP_POSE.scale * mv.scale) * to) * (1 + 0.02 * k.current) * L.scale);
     // Turn about the cup's own axis first, then tip it in the world: the resting tilt toward the viewer on the desk, standing up
     // (-90 degrees, its front toward the camera) in the chat.
     g.rotation.order = "ZXY";
@@ -162,7 +176,7 @@ export default function DeskCup({ dispatch, lift, spin }: { dispatch: (a: DeskAc
 
   /** True where the cup must not take the pointer: in the chat, under an HTML view, where the open book lies over it (it is hidden there). */
   const ignored = (e: ThreeEvent<PointerEvent> | ThreeEvent<MouseEvent>) =>
-    chatCup.panel !== null || isBlocked(e) || inClip(spreadClip, e.point);
+    chatCup.panel !== null || isBlocked(e) || inClip(spreadClip, e.point) || deskLayout() === "tablet"; // tablet: no clicks yet (Dvija, 18 Dec)
 
   return (
     <group

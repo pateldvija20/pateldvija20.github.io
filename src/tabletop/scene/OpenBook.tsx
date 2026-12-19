@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -12,7 +12,9 @@ import { makeFoldUniforms, makeShadowMaterial, setFoldUniforms, shadeLeafFace } 
 import { isDarkPage, paperColor, type PageSide } from "../paper.ts";
 import { CREASE, gutterParts, gutterRGBA } from "../crease.ts";
 import { heroFollow } from "./liftState.ts";
+import { phoneRide } from "./phoneRide.ts";
 import { anyReadyTexture, caseHeroTextures, preloadCaseHeroes, warmCaseHeroes } from "./caseHeroArt.ts";
+import { BLACK, WHITE } from "../shades.ts";
 
 /**
  * The Work book's hinged rig, in the same upright frame as the closed object (origin at the middle of the foot,
@@ -242,6 +244,18 @@ export default function OpenBook({ read, plain }: { read: () => number; plain: (
     };
   }, []);
 
+  // The phone's page rides on this right page and is cut by this cover (phoneRide.ts).
+  useEffect(() => {
+    phoneRide.page = rightPage.current;
+    phoneRide.cover = coverMesh.current;
+    phoneRide.pageW = k.pageW;
+    phoneRide.pageH = k.pageH;
+    phoneRide.coverEdge = w / 2;
+    return () => {
+      phoneRide.page = phoneRide.cover = null;
+    };
+  }, [k]);
+
   const hingeX = -w / 2 + k.board / 2;
   const blockBottom = -k.pt / 2; // top of the back board, where both halves of the block start
   const rightX = -w / 2 + k.board + k.pw / 2;
@@ -282,13 +296,16 @@ export default function OpenBook({ read, plain }: { read: () => number; plain: (
       rightBlock.current.position.z = blockBottom + (k.pt * f) / 2;
     }
     if (rightPage.current) rightPage.current.position.z = blockBottom + k.pt * f + 0.002;
+    // The left half shows only once the cover has landed on it: while the cover swings, a page already lying on the left read as a second
+    // leaf turning before (or after) the printed one (Dvija, 18 Dec). The cover carries the left page's print until then (coverPrint).
+    const leftOn = grow > 0.99 || backClose.on;
     if (leftBlock.current) {
-      leftBlock.current.visible = grow > 0.001 || backClose.on;
+      leftBlock.current.visible = leftOn;
       leftBlock.current.scale.z = fl;
       leftBlock.current.position.z = blockBottom + (k.pt * fl) / 2;
     }
     if (leftPage.current) {
-      leftPage.current.visible = grow > 0.001 || backClose.on;
+      leftPage.current.visible = leftOn;
       leftPage.current.position.z = blockBottom + k.pt * fl + 0.002;
     }
 
@@ -305,7 +322,7 @@ export default function OpenBook({ read, plain }: { read: () => number; plain: (
       k.creaseShadeMat.map = wantMap;
       k.creaseShadeMat.needsUpdate = true;
     }
-    k.creaseLineMat.color.set(darkGutter ? "#050301" : "#3A2C20");
+    k.creaseLineMat.color.set(darkGutter ? BLACK[100] : "#3A2C20");
     k.creaseLineMat.opacity = darkGutter ? 0.22 : CREASE.line;
 
     // Once the book is open, draw the cases' pages in the background so a row's click never meets blank paper.
@@ -323,7 +340,7 @@ export default function OpenBook({ read, plain }: { read: () => number; plain: (
     const setMap = (mat: THREE.MeshBasicMaterial, tint: boolean, tex: THREE.Texture | null, key = "", side: PageSide = "left") => {
       mat.map = tex;
       // The leaf's own faces are plain paper when they have no printed page: the paper of the page they stand for (dark for a project's).
-      if (tint) mat.color.set(tex ? "#FFFFFF" : paperColor(key, side));
+      if (tint) mat.color.set(tex ? WHITE[10] : paperColor(key, side));
       mat.needsUpdate = true;
     };
     if (sh.left !== caseHero.leftSlug) {

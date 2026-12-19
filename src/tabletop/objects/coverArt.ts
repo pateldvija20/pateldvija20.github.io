@@ -41,7 +41,9 @@ export const NAME: Run[][] = [
 /** Sizes and places in Figma px. The name's lines are as tall as its type (leading-none); the role's are 1.2. */
 export const TYPE = {
   name: { x: 51, y: 41.84, sans: 128, serif: 124 },
-  role: { r: 1179, y: 48.84, size: 48, lead: 1.2, lines: ["Design", "Engineer"] },
+  role: { r: 1179, y: 48.84, size: 48, lead: 1.2 },
+  /** The typing caret beside the role's active line (Figma px): its gap from the text, width and height as a share of the type size. */
+  caret: { gap: 8, w: 4, h: 0.86 },
   label: { r: 1182, y: 1497, size: 40, text: "Portfolio" },
 };
 
@@ -53,8 +55,26 @@ export const BLUE_PATH =
 export const BLUE_FILL = { centre: [428.498, 918.834], angle: 64.9174, scale: [1607.6, 2773.39], from: "#005EFF", to: "#87B4FF" };
 export const BLUE_EDGE = { a: [190.498, 372.834], b: [1167.5, 1560.33], from: "#3C3C3C", to: "#B1B1B1", width: 4 };
 
+/**
+ * The roles the cover types in turn (Dvija, 18 Dec), two lines each, set right-aligned at the top right. The first is the one painted
+ * when the cover is still (reduced motion).
+ */
+export const ROLES: [string, string][] = [
+  ["Design", "Engineer"],
+  ["Product", "Designer"],
+  ["UX/UI", "Designer"],
+  ["Visual", "Designer"],
+  ["UX", "Researcher"],
+];
+
+/** The role as shown at one moment: its two lines (part typed) and, if lit, the caret on line 0 or 1. */
+export type RoleShown = { lines: [string, string]; caret: 0 | 1 | null };
+
+/** Where the role (and its caret) can ever be painted, in Figma px: the widest role plus room, kept clear of the name. */
+export const ROLE_BOX = { x0: 760, y0: 36, x1: 1215, y1: 182 };
+
 /** Draws the white type (white on transparent: where the ink is), in scene units. */
-export function drawInk(g: CanvasRenderingContext2D, year: number) {
+export function drawInk(g: CanvasRenderingContext2D, year: number, role: RoleShown = { lines: ROLES[0], caret: null }) {
   g.save();
   g.fillStyle = "#fff";
   g.textBaseline = "top";
@@ -79,7 +99,12 @@ export function drawInk(g: CanvasRenderingContext2D, year: number) {
   g.textAlign = "right";
   const R = TYPE.role;
   g.font = `600 ${R.size}px ${SANS}`;
-  R.lines.forEach((t, i) => g.fillText(t, R.r, R.y + (R.size * (R.lead - 1)) / 2 + i * R.size * R.lead));
+  const lineTop = (i: number) => R.y + (R.size * (R.lead - 1)) / 2 + i * R.size * R.lead;
+  role.lines.forEach((t, i) => g.fillText(t, R.r, lineTop(i)));
+  if (role.caret !== null) {
+    const C = TYPE.caret;
+    g.fillRect(R.r + C.gap, lineTop(role.caret) + (R.size * (1 - C.h)) / 2, C.w, R.size * C.h);
+  }
   g.restore();
 
   // "Portfolio" and the year, bottom right, kept their distance from the foot.

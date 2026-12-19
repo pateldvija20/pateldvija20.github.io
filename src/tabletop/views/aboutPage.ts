@@ -17,8 +17,8 @@ export const ABOUT_PAGE_SRC = "/assets/about/page-art.jpg"
  *  no grain (Dvija, 16 Dec: the frame's noise is for the page only; the page is the orange refraction pattern, Figma 293:48187). */
 export const ABOUT_POLAROID = { src: "/assets/about/polaroid.png", x: 351.2, y: 467.15, w: 535.067, h: 667.709 }
 export const ABOUT_LEFT_BG = "#f6622d"
-export const ABOUT_PAGE = RIGHT_PAGE.light // the light desk; #232323 on the dark one (paper.ts RIGHT_PAGE)
-export const ABOUT_INK = "#212121"
+export const ABOUT_PAGE = RIGHT_PAGE.light // the light desk; #242526 on the dark one (paper.ts RIGHT_PAGE)
+export const ABOUT_INK = "#323232"
 export const ABOUT_FONT = '500 28px "DM Sans"'
 export const ABOUT_TEXT = { x: 300, w: 639, lh: 39.2 }
 

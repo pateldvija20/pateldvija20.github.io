@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { SF } from "./worldDots.ts";
 import { toPx, type Frame } from "../deskSpace.ts";
+import { TABLET_CLOCK, deskLayout, useDeskLayout, type DeskLayout } from "../deskLayout.ts";
+import { carried } from "../layoutMove.ts";
+import { tabletPlace } from "../tabletPlaces.ts";
 import "./standby.css";
 
 /**
@@ -156,9 +159,42 @@ export default function StandbyPhone({ active, frame }: { active: boolean; frame
 
   const c = clockParts(now, SF.zone);
   const [hh, mm] = c.time.split(":");
-  const at = toPx(frame, ON_DESK.x, ON_DESK.y);
-  const k = (ON_DESK.w * frame.scale) / PHONE_W;
+  // Tablet portrait: lying on its side in the column's top left, its cards side by side and upright, and not clickable yet (Dvija, 18 Dec).
+  const tablet = useDeskLayout() === "tablet";
+  // On tablet its place in the column, gliding into the phone arrangement on narrow windows (tabletPlaces.ts); `grow` its size there.
+  const tp = tablet ? tabletPlace("clock", window.innerWidth, window.innerHeight) : null;
+  const spot = tp ? { x: tp.x, y: tp.y, w: TABLET_CLOCK.w, rot: tp.rot } : ON_DESK;
+  const grow = tp ? tp.k : 1;
+  const bw = tablet ? PHONE_H : PHONE_W;
+  const bh = tablet ? PHONE_W : PHONE_H;
+  const at = toPx(frame, spot.x, spot.y);
+  const k = (spot.w * frame.scale * grow) / PHONE_W;
   const label = `San Francisco ${c.time} ${c.ampm}`;
+
+  // Where it is drawn: its rest place, or part-way between the desk's and the tablet's while the window is between the two shapes
+  // (layoutMove.ts). It is drawn in the current layout's orientation (standing on the desk, lying on tablet); the other layout's turn is
+  // said in that orientation (standing = lying turned a quarter), so its outline glides smoothly across the switch at square.
+  const placeFor = (l: DeskLayout) => {
+    const t = l === "tablet" ? tabletPlace("clock", window.innerWidth, window.innerHeight) : null;
+    const sp = t ? { x: t.x, y: t.y, rot: t.rot } : ON_DESK;
+    const now = deskLayout();
+    const quarter = l === now ? 0 : now === "tablet" ? 90 : -90;
+    // Sizes against the drawn one (k already holds this layout's size).
+    return { x: sp.x, y: sp.y, rot: sp.rot + quarter, k: (t ? t.k : 1) / grow };
+  };
+  const drawn = carried("clock", placeFor);
+  // The numbers fade out as the window nears square and back in after it, so they never jump from stacked to side by side: the screen
+  // goes dark for a moment while the phone turns (Dvija, 18 Dec). Fully shown once the window is 8% off square either way.
+  const off = Math.min(1, Math.abs(Math.log(window.innerWidth / window.innerHeight)) / 0.08);
+  const faceShown = off * off * (3 - 2 * off);
+  const atDrawn = toPx(frame, drawn.x, drawn.y);
+  // The transform eases only for picking it up and putting it down, never while the window is dragged (left and top don't ease).
+  const [easing, setEasing] = useState(false);
+  useEffect(() => {
+    setEasing(true);
+    const t = window.setTimeout(() => setEasing(false), LIFT_MS + 60);
+    return () => window.clearTimeout(t);
+  }, [lifted]);
   return (
     <>
       <div className="sb-backdrop" data-on={lifted || undefined} data-blocks-scene={lifted || undefined} onClick={() => setLifted(false)} />
@@ -168,20 +204,21 @@ export default function StandbyPhone({ active, frame }: { active: boolean; frame
         className="sb-phone"
         data-lifted={lifted || undefined}
         data-shown={active || undefined}
-        tabIndex={active ? 0 : -1}
+        data-landscape={tablet || undefined}
+        tabIndex={active && !tablet ? 0 : -1}
         aria-label={`${label}. ${lifted ? "Put the clock down" : "Pick up the clock"}`}
         aria-pressed={lifted}
         style={{
-          left: at.x - PHONE_W / 2,
-          top: at.y - PHONE_H / 2,
-          transform: lift || `rotate(${ON_DESK.rot}deg) scale(${k})`,
-          transition: reduced() ? "none" : `transform ${LIFT_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease`,
+          left: atDrawn.x - bw / 2,
+          top: atDrawn.y - bh / 2,
+          transform: lift || `rotate(${drawn.rot}deg) scale(${k * drawn.scale})`,
+          transition: reduced() ? "none" : easing ? `transform ${LIFT_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease` : "opacity 320ms ease",
         }}
-        onClick={() => setLifted((l) => !l)}
+        onClick={() => !tablet && setLifted((l) => !l)}
         onKeyDown={(e: KeyboardEvent) => e.key === "Escape" && setLifted(false)}
       >
         <span className="sb-screen">
-          <time className="fc" dateTime={now.toISOString()} aria-hidden>
+          <time className="fc" dateTime={now.toISOString()} aria-hidden style={{ opacity: faceShown }}>
             <FlipCard value={hh} tag={c.ampm} play={play} />
             <FlipCard value={mm} delay={140} play={play} />
           </time>

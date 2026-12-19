@@ -2,6 +2,9 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import './index.css'
 import TabletopApp from './tabletop/TabletopApp'
+import { loadAnalytics } from './analytics'
+
+loadAnalytics()
 
 // The UI inspector is a development tool: it is not in the production bundle.
 // src/dev/ is gitignored, so a fresh clone doesn't have it; the glob matches

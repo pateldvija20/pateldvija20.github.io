@@ -34,9 +34,11 @@ export function preloadSpreads() {
   const narrow = window.matchMedia(NARROW_QUERY).matches;
   void Promise.all(Object.values(VIEWS).map((load) => load().catch(() => null)));
   loadImages(playgroundImageSrcs());
-  // The phone's sheets are HTML only: no page-turn textures there.
-  if (narrow) return;
-  void import("./scene/caseHeroArt.ts").then((m) => m.preloadCaseHeroes(m.PAGE_ASPECT));
+  // A phone's pages are HTML sheets, but the book still opens on its section's printed spread before the sheet grows out of its right
+  // page (Dvija's phone screens, 18 Dec): the four sections' pages only, no case pages.
+  void import("./scene/caseHeroArt.ts").then((m) =>
+    narrow ? m.SECTION_KEYS.forEach((k, i) => window.setTimeout(() => m.caseHeroTextures(k, m.PAGE_ASPECT), i * 40)) : m.preloadCaseHeroes(m.PAGE_ASPECT),
+  );
 }
 
 /** Runs `preloadSpreads` when the browser is idle (a timer where `requestIdleCallback` is missing); returns the cancel. */

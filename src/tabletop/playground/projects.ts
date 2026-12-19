@@ -14,7 +14,7 @@ export type PlayCard =
   | { kind: "video"; src: string; /** A WebM of the same clip, offered first. */ webm?: string; poster: string; label: string; ratio: number }
   /** An editable component: loaded when its sheet opens, drawn by <Lab> with its controls and copy buttons. */
   | { kind: "lab"; load: () => Promise<{ default: LabModule }> }
-  /** A small tool (upload, play), loaded when its sheet opens. */
+  /** A live piece (a tool, or a component to play with), loaded when its sheet opens. */
   | {
       kind: "tool";
       load: () => Promise<{ default: ComponentType }>;
@@ -47,6 +47,9 @@ export type PlayChip = "UI" | "Brand" | "3D" | "Icon" | "Motion";
 export const PLAY_CHIPS: PlayChip[] = ["UI", "Brand", "3D", "Icon", "Motion"];
 
 /** Which side of the grid's toggle a project is on: Tools for the Tool tag, Exploration for everything else (Dvija, 16 Dec). */
+/** The grey label beside a title on the grid: its chips (Dvija, 19 Dec: HackSVIT is Brand, the footer UI, the card 3D and UI), else its tag. */
+export const playCat = (p: { chips: PlayChip[]; tag: PlayTag }): string => (p.chips.length ? p.chips.join(", ") : p.tag);
+
 export const playSide = (p: { tag: PlayTag }): "Exploration" | "Tools" => (p.tag === "Tool" ? "Tools" : "Exploration");
 
 export type PlayProject = {
@@ -63,6 +66,8 @@ export type PlayProject = {
   /** A composed thumbnail for the current slide in place of `cover`, by name (the view maps it to its component, so this file stays loadable by the tests). */
   thumb?: "hacksvit";
   placeholder?: boolean;
+  /** The pill on the project's page in place of its categories (the Folder: "UI component"; Dvija, 19 Dec). Without it the pill shows playCat, as the grid does. */
+  label?: string;
   /** Copy rows on the sheet's panel: each string is loaded on its first click. */
   copy?: { code?: () => Promise<string>; prompt?: () => Promise<string> };
 };
@@ -125,7 +130,6 @@ const FOOTER: PlayProject = {
       kind: "tool",
       load: () => import("./items/footer/Component.tsx"),
       label: "The contact footer, live: hover the links, brush the chair, click a paper ball to write a note",
-      bg: "#fdfeff",
       pip: {
         src: `${FT}/loop.mp4`,
         webm: `${FT}/loop.webm`,
@@ -141,6 +145,24 @@ const FOOTER: PlayProject = {
   },
 };
 
+const METAL_CARD: PlayProject = {
+  slug: "metal-card",
+  title: "Metal card",
+  tag: "Exploration",
+  chips: ["3D", "UI"],
+  date: "Dec ‘26",
+  // A loop of the card tilting and rippling, recorded from the live piece (Dvija, 19 Dec).
+  cover: { src: "/assets/playground/metal-card/loop.mp4" },
+  body: "Everyone at Ramp has their own take on the Ramp card, so I made one too: a metal mesh card that tilts toward your cursor. Click it for a ripple.",
+  cards: [
+    {
+      kind: "tool",
+      load: () => import("./items/metal-card/Mesh.tsx"),
+      label: "The metal card, live: move the cursor to tilt it, click to send a ripple",
+    },
+  ],
+};
+
 const soon = (slug: string, title: string, tag: PlayTag, chips: PlayChip[]): PlayProject => ({
   slug,
   title,
@@ -152,12 +174,35 @@ const soon = (slug: string, title: string, tag: PlayTag, chips: PlayChip[]): Pla
   placeholder: true,
 });
 
+const FOLDER: PlayProject = {
+  slug: "folder",
+  title: "Folder",
+  tag: "Exploration",
+  label: "UI component",
+  chips: ["UI"],
+  date: "Dec ‘26",
+  // A loop of the folder opening, a sheet pulled out to full size and put back, recorded from the live piece (Dvija, 19 Dec).
+  cover: { src: "/assets/playground/folder/loop.mp4" },
+  body: "The file folder from the first version of my desk, back as a piece of its own. Hover to straighten it, click to open it, then pull a sheet out.",
+  cards: [
+    {
+      kind: "tool",
+      load: () => import("./items/folder/Folder.tsx"),
+      label: "The folder, live: hover to straighten it, click to open it, click a sheet to pull it out",
+    },
+  ],
+  copy: {
+    code: () => import("./items/folder/Folder.tsx?raw").then((m) => m.default as string),
+    prompt: () => import("./items/folder/prompt.ts").then((m) => m.FOLDER_PROMPT),
+  },
+};
+
 export const PLAY_PROJECTS: PlayProject[] = [
   HACKSVIT,
   FOOTER,
+  METAL_CARD,
   // Chips from Dvija's list (16 Dec); the Puzzle tool was dropped.
-  soon("holo-card", "Holo card", "Exploration", ["UI"]),
-  soon("folder", "Folder", "Exploration", ["UI"]),
+  FOLDER,
   soon("lamp-swing", "Lamp & swing", "Exploration", ["3D"]),
   soon("letter", "Letter", "Exploration", ["UI"]),
   soon("stamp", "Stamp tool", "Tool", []),

@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import { toy } from "../three/materials";
-import { drawBlue, drawBlueMask, drawInk } from "./coverArt";
+import { FS, ROLE_BOX, ROLES, type RoleShown, drawBlue, drawBlueMask, drawInk } from "./coverArt";
+import { WHITE } from "../shades.ts";
 
 /**
  * The book: a cloth hardcover in a yellow-green matcha cloth. Its cover is Dvija's Figma design (15 Dec; coverArt.ts): the name, the role
@@ -90,8 +91,8 @@ const CLOTH: [number, number, number] = [0x95, 0x97, 0x11];
  * shader (holoFoil) adds a sheen of colour under the cursor. */
 const FOIL: [number, number, number] = [0xf2, 0xf4, 0xf7];
 // The inside of the cover and the page block: the printed pages' cool white (Dvija, 12 Dec: the cream showed as beige mid-flip).
-const ENDPAPER = "#FDFEFF";
-const PAPER = "#FDFEFF";
+const ENDPAPER = WHITE[20];
+const PAPER = WHITE[20];
 
 /* ---------- Textures ---------- */
 
@@ -215,7 +216,7 @@ function spineType(g: CanvasRenderingContext2D) {
   g.translate(SW, 0);
   g.rotate(Math.PI / 2);
   g.scale(PXU, PXU);
-  g.fillStyle = "#fff";
+  g.fillStyle = WHITE[10];
   g.textBaseline = "middle";
   g.font = `600 0.05px ${FONT}`;
   g.fillText("Dvija Patel", 0.09, T / 2);
@@ -424,9 +425,63 @@ function tex(c: HTMLCanvasElement, srgb: boolean) {
 
 /* ---------- The cover ---------- */
 
+/** The typewriter's pace (ms): how long a whole role rests, each letter erased and typed, the pause between, and the caret's blink. */
+const TYPING = { hold: 2600, erase: 38, gap: 320, type: 82, blink: 530 };
+
+/** Which role is shown, and how far typed, at `t` ms into the loop (ROLES in turn: rest, erase, pause, type the next). */
+function roleAt(t: number): RoleShown {
+  const T = TYPING;
+  const len = (r: [string, string]) => r[0].length + r[1].length;
+  const cycle = ROLES.reduce((sum, r, i) => sum + T.hold + len(r) * T.erase + T.gap + len(ROLES[(i + 1) % ROLES.length]) * T.type, 0);
+  t %= cycle;
+  const part = (r: [string, string], k: number, caret: boolean): RoleShown => ({
+    lines: [r[0].slice(0, Math.min(k, r[0].length)), r[1].slice(0, Math.max(0, k - r[0].length))],
+    caret: caret ? (k <= r[0].length ? 0 : 1) : null,
+  });
+  const blinkOn = (u: number) => Math.floor(u / T.blink) % 2 === 0;
+  for (let i = 0; ; i = (i + 1) % ROLES.length) {
+    const r = ROLES[i];
+    const next = ROLES[(i + 1) % ROLES.length];
+    // Resting whole, the caret blinking at the end of its last line.
+    if (t < T.hold) return part(r, len(r), blinkOn(t));
+    t -= T.hold;
+    // Erased from the end, the caret solid as it goes.
+    if (t < len(r) * T.erase) return part(r, len(r) - 1 - Math.floor(t / T.erase), true);
+    t -= len(r) * T.erase;
+    // A beat with nothing there but the caret.
+    if (t < T.gap) return part(next, 0, blinkOn(t + T.blink));
+    t -= T.gap;
+    // The next one typed in, a letter at a time.
+    if (t < len(next) * T.type) return part(next, Math.floor(t / T.type) + 1, true);
+    t -= len(next) * T.type;
+  }
+}
+
 /**
- * The front cover (coverArt): the white ink's coverage, and the blue arc's coverage and colour, painted into the cloth. It is still
- * (Dvija, 15 Dec: a fixed "Design Engineer", no typing), so it is painted whole, again once the fonts are in.
+ * Uploads one region of a canvas into its texture, instead of the whole canvas (a typed letter changes a few hundred pixels of a
+ * 1024 px map). Falls back to a full upload when the texture is not on the GPU yet.
+ */
+function uploadRegion(gl: THREE.WebGLRenderer, t: THREE.Texture, src: HTMLCanvasElement, x: number, y: number, w: number, h: number) {
+  const p = gl.properties.get(t) as { __webglTexture?: WebGLTexture; __version?: number };
+  if (!p.__webglTexture || p.__version !== t.version) {
+    t.needsUpdate = true;
+    return;
+  }
+  const c = gl.getContext();
+  gl.state.bindTexture(c.TEXTURE_2D, p.__webglTexture);
+  c.pixelStorei(c.UNPACK_FLIP_Y_WEBGL, t.flipY);
+  c.pixelStorei(c.UNPACK_PREMULTIPLY_ALPHA_WEBGL, t.premultiplyAlpha);
+  c.pixelStorei(c.UNPACK_ALIGNMENT, 4);
+  c.pixelStorei(c.UNPACK_COLORSPACE_CONVERSION_WEBGL, c.NONE);
+  const data = src.getContext("2d")!.getImageData(x, y, w, h);
+  c.texSubImage2D(c.TEXTURE_2D, 0, x, t.flipY ? src.height - y - h : y, c.RGBA, c.UNSIGNED_BYTE, data);
+  if (t.generateMipmaps && t.minFilter !== THREE.LinearFilter && t.minFilter !== THREE.NearestFilter) c.generateMipmap(c.TEXTURE_2D);
+}
+
+/**
+ * The front cover (coverArt): the white ink's coverage, and the blue arc's coverage and colour, painted into the cloth. The role at
+ * the top right types itself through ROLES (Dvija, 18 Dec: a typewriter swap); each step repaints and uploads only the role's box.
+ * Still (reduced motion), it shows the first role whole.
  */
 function makeCover(layers: Layers, holoCanvas: HTMLCanvasElement) {
   let textures: THREE.Texture[] = [];
@@ -445,9 +500,26 @@ function makeCover(layers: Layers, holoCanvas: HTMLCanvasElement) {
     for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] / 255;
     return m;
   };
+  // The role's box in texture px, padded so the ink's soft edge and the normals repaint whole.
+  const k = FS * PXU;
+  const box = {
+    x: Math.max(0, Math.floor(ROLE_BOX.x0 * k) - PAD),
+    y: Math.max(0, Math.floor(ROLE_BOX.y0 * k) - PAD),
+  };
+  const bw = Math.min(TW, Math.ceil(ROLE_BOX.x1 * k) + PAD) - box.x;
+  const bh = Math.min(TH, Math.ceil(ROLE_BOX.y1 * k) + PAD) - box.y;
+  let role: RoleShown = { lines: ROLES[0], caret: null };
+  let roleKey = "";
+  const keyOf = (r: RoleShown) => `${r.lines[0]}|${r.lines[1]}|${r.caret}`;
+  let ink: Float32Array | null = null;
+  let print: Print | null = null;
+  // A canvas the size of the cover that the role is drawn into, cleared and read only inside the role's box.
+  const roleCanvas = canvas(TW, TH);
+  const roleG = roleCanvas.getContext("2d", { willReadFrequently: true })!;
   const repaintAll = () => {
-    const ink = alpha(draw((g) => drawInk(g, year)));
-    const print: Print = { blue: alpha(draw(drawBlueMask)), rgb: draw(drawBlue) };
+    ink = alpha(draw((g) => drawInk(g, year, role)));
+    print = { blue: alpha(draw(drawBlueMask)), rgb: draw(drawBlue) };
+    roleKey = keyOf(role);
     paintCloth(layers, TW, TH, ink, 0, 0, TW, TH, holoCanvas, print);
     const sg = sheenCanvas.getContext("2d")!;
     const sd = sg.createImageData(TW, TH);
@@ -459,15 +531,47 @@ function makeCover(layers: Layers, holoCanvas: HTMLCanvasElement) {
     sg.putImageData(sd, 0, 0);
     for (const t of textures) t.needsUpdate = true;
   };
+  /** Repaints only the role's box with the role as it is now, and uploads just that box. */
+  const repaintRole = (gl: THREE.WebGLRenderer) => {
+    if (!ink || !print) return;
+    roleG.setTransform(1, 0, 0, 1, 0, 0);
+    roleG.clearRect(box.x, box.y, bw, bh);
+    roleG.save();
+    roleG.beginPath();
+    roleG.rect(box.x, box.y, bw, bh);
+    roleG.clip();
+    roleG.scale(PXU, PXU);
+    drawInk(roleG, year, role);
+    roleG.restore();
+    const d = roleG.getImageData(box.x, box.y, bw, bh).data;
+    for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) ink[(box.y + yy) * TW + box.x + xx] = d[(yy * bw + xx) * 4 + 3] / 255;
+    // The padding stays as it was (only the inner box changed), so the blur and normals read true values at its edge.
+    const ix = box.x + PAD, iy = box.y + PAD, iw = bw - 2 * PAD, ih = bh - 2 * PAD;
+    paintCloth(layers, TW, TH, ink, ix, iy, iw, ih, holoCanvas, print);
+    // map, normal, orm, holo (the sheen map follows the blue, which the role never touches).
+    const srcs = [layers.color, layers.normal, layers.orm, holoCanvas];
+    textures.slice(0, 4).forEach((t, i) => uploadRegion(gl, t, srcs[i], ix, iy, iw, ih));
+  };
   repaintAll();
+  // The typewriter's own clock: it only runs while the cover is ticked (closed and seen), and never leaps after a pause.
+  let clock = 0;
+  let last = -1;
   return {
     sheenCanvas,
     bind(ts: THREE.Texture[]) {
       textures = ts;
     },
     repaintAll,
-    /** Kept for the desk's per-frame call; the cover no longer changes once painted. */
-    tick(_gl: THREE.WebGLRenderer, _now: number, _still: boolean) {},
+    tick(gl: THREE.WebGLRenderer, now: number, still: boolean) {
+      if (last >= 0) clock += Math.min(100, Math.max(0, now - last));
+      last = now;
+      const next: RoleShown = still ? { lines: ROLES[0], caret: null } : roleAt(clock);
+      const key = keyOf(next);
+      if (key === roleKey) return;
+      role = next;
+      roleKey = key;
+      repaintRole(gl);
+    },
   };
 }
 
@@ -499,7 +603,7 @@ function makeMaterials() {
   });
 
   const cloth = (extra: THREE.MeshPhysicalMaterialParameters) =>
-    toy("#FFFFFF", {
+    toy(WHITE[10], {
       roughness: 1,
       metalness: 0,
       clearcoat: 0,
@@ -703,7 +807,7 @@ function holoFoil(m: THREE.MeshPhysicalMaterial, map: THREE.Texture, u: HoloU, k
   return m;
 }
 
-/** Drives the live cover (typing, shapes popping in); call each frame while the closed cover can be seen. */
+/** Drives the live cover (the role typing itself); call each frame while the closed cover can be seen. */
 export function coverTick(gl: THREE.WebGLRenderer, now: number, still = false) {
   shared?.cover.tick(gl, now, still);
 }

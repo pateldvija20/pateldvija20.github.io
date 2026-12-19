@@ -4,6 +4,8 @@
  * views/playgroundView.css (the live spread) and are what the page-turn copy (scene/caseHeroArt.ts drawPlayground) paints, so change them together.
  * Never pure black or white.
  */
+import { WHITE } from "../shades.ts";
+
 export type PlayMode = "light" | "dark";
 
 export type PlayColors = {
@@ -22,7 +24,7 @@ export type PlayColors = {
 };
 
 export const PLAY_THEME: Record<PlayMode, PlayColors> = {
-  light: { bg: "#130421", word: "#f9fafb", count: "#f9fafb", total: "#4a3a66", cap: "#fdfeff", key: "#aa7dff" },
+  light: { bg: "#130421", word: WHITE.base, count: WHITE.base, total: "#4a3a66", cap: WHITE[20], key: "#aa7dff" },
   dark: { bg: "#e6dcfa", word: "#130421", count: "#130421", total: "#c2b2ec", cap: "#f7f3fd", key: "#6b45c9" },
 };
 

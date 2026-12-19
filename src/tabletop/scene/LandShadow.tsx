@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { BOOK_POSE, BOOK_REST_SCALE, BOOK_SIZE, CUP_POSE, LID_R, deskToWorld } from "../bookPose.ts";
+import { BOOK_POSE, BOOK_REST_SCALE, BOOK_SIZE, CUP_POSE, LID_R, cupPoseFor, deskToWorld, restPoseFor } from "../bookPose.ts";
+import { deskLayout, useDeskLayout } from "../deskLayout.ts";
 import { DP_PER_UNIT } from "../deskSpace.ts";
 import { SHADOW_THROW } from "../opening/openingPlan.ts";
 import { opening } from "../opening/openingStore.ts";
@@ -65,12 +66,21 @@ export default function LandShadow({ which }: { which: keyof typeof FOOT }) {
     },
     [tex, mat],
   );
-  const p = deskToWorld(f.at.x, f.at.y);
+  // Where the part rests in this layout (desk mockup or tablet portrait column) and its turn there.
+  useDeskLayout();
+  // Read every frame: on a narrow window the tablet place moves and grows with the width (tabletPlaces.ts).
+  const restNow = () => {
+    const l = deskLayout();
+    const r = which === "book" ? restPoseFor(l) : { ...cupPoseFor(l), rotDeg: 0 };
+    const k = which === "book" ? (r as { scale: number }).scale / BOOK_REST_SCALE : cupPoseFor(l).scale / CUP_POSE.scale;
+    return { p: deskToWorld(r.x, r.y), rot: which === "book" ? r.rotDeg : f.rot, k };
+  };
   /** The book's own group (DeskBook mounts it just before this), found once, to see whether the book is still lying where it rests. */
   const body = useRef<THREE.Object3D | null>(null);
   useFrame(() => {
     const g = group.current;
     if (!g) return;
+    const { p, rot, k: kRest } = restNow();
     const s = opening.state[which];
     let keep = 1;
     if (which === "book") {
@@ -81,7 +91,7 @@ export default function LandShadow({ which }: { which: keyof typeof FOOT }) {
       }
       const b = body.current;
       if (b) {
-        const away = Math.hypot(b.position.x - p.x, b.position.z - p.z) / 0.04 + Math.abs(b.scale.x / s.scale / BOOK_REST_SCALE - 1) / 0.05;
+        const away = Math.hypot(b.position.x - p.x, b.position.z - p.z) / 0.04 + Math.abs(b.scale.x / s.scale / (BOOK_REST_SCALE * kRest) - 1) / 0.05;
         keep = 1 - THREE.MathUtils.smoothstep(away, 0.5, 3);
       }
       keep *= (1 - heroFollow.mix) * (1 - bookDim.v);
@@ -91,8 +101,8 @@ export default function LandShadow({ which }: { which: keyof typeof FOOT }) {
     g.visible = mat.opacity > 0.002;
     if (!g.visible) return;
     g.position.set(p.x + (SHADOW_THROW.dx / DP_PER_UNIT) * s.shadowThrow, 0.0006, p.z + (SHADOW_THROW.dy / DP_PER_UNIT) * s.shadowThrow);
-    g.rotation.y = -THREE.MathUtils.degToRad(f.rot);
-    g.scale.setScalar(s.shadowSpread);
+    g.rotation.y = -THREE.MathUtils.degToRad(rot);
+    g.scale.setScalar(s.shadowSpread * kRest);
   });
   return (
     <group ref={group} visible={false}>

@@ -29,7 +29,7 @@ export default function Crease({ frame, pageKey, className }: { frame: Frame; pa
   const darkL = isDarkPage(pageKey, "left");
   const darkR = isDarkPage(pageKey, "right");
   const lineW = Math.max(1, CREASE.lineW * k);
-  const line = darkL || darkR ? "rgba(5, 3, 1, 0.22)" : `rgba(${CREASE.ink}, ${CREASE.line})`;
+  const line = darkL || darkR ? "color-mix(in srgb, var(--black-100) 22%, transparent)" : `rgba(${CREASE.ink}, ${CREASE.line})`;
   const base = { position: "absolute", pointerEvents: "none", top: c.y - h / 2, height: h } as const;
   return (
     <div className={className ? `tt-crease ${className}` : "tt-crease"} aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>

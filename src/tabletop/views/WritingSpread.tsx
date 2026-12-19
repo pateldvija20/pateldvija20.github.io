@@ -97,11 +97,9 @@ export default function WritingSpread({ frame, dispatch }: ViewProps) {
 
   if (narrow) {
     return (
-      <PhoneSheet label="Writing" onBack={() => dispatch({ type: "back" })}>
+      <PhoneSheet label="Writing" onBack={() => dispatch({ type: "back" })} onStep={(d) => dispatch({ type: d > 0 ? "nextSection" : "prevSection" })}>
+        {/* Dvija's phone screens (18 Dec): the list alone, the right page only, from the top. */}
         <div className="wr-col">
-          <div className="wr-banner">
-            <Art />
-          </div>
           <List />
         </div>
       </PhoneSheet>

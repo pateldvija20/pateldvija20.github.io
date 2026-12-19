@@ -17,6 +17,65 @@
    for anything that actually asks for it. */
 
 /* ------------------------------------------------------------------ *
+ * Shade scale (Dvija, 18 Dec; Figma "Untitled" 335:6318)
+ * ------------------------------------------------------------------
+ * Three ramps; every white, grey and black on the site comes from them.
+ * The number grows darker, and Base sits between 50 and 60. Steps marked
+ * "added" are not in the Figma frame: they fill its long jumps on the same
+ * hue line (OKLab), so each theme has room for raised and sunken surfaces.
+ *   White  the light theme: 10-Base pages, 56-60 surfaces and rules,
+ *          80-100 text (90 is 7.4:1 and 100 is 12.3:1 on Base).
+ *   Black  the dark theme: Base-100 pages, 50-54 surfaces and rules,
+ *          05-30 text (05 is 15.8:1 and 30 is 5.3:1 on Base).
+ *   Grey   neutral UI greys shared by both themes (nav, cards, chips).
+ * Mirrored for script in src/tabletop/shades.ts.
+ * ------------------------------------------------------------------ */
+:root {
+  --white-10: #fefefe;
+  --white-20: #fdfdfe;
+  --white-30: #fcfdfe;
+  --white-40: #fbfcfd;
+  --white-50: #fafbfd;
+  --white-base: #f9fafc;
+  --white-53: #f3f4f6; /* added: the Playground page's cards, lighter than 56 (Dvija, 19 Dec) */
+  --white-56: #ebecee; /* added */
+  --white-58: #dedee0; /* added */
+  --white-60: #d0d0d2;
+  --white-70: #a6a7a8;
+  --white-80: #7d7d7e;
+  --white-90: #535354;
+  --white-100: #323232;
+
+  --black-05: #e2e4e6; /* added */
+  --black-10: #ccced0;
+  --black-20: #aaadb0;
+  --black-30: #808489;
+  --black-40: #565a61;
+  --black-50: #2b3139;
+  --black-52: #1b232b; /* added */
+  --black-54: #0b151e; /* added */
+  --black-base: #010812;
+  --black-60: #01070f;
+  --black-70: #01050c;
+  --black-80: #010409;
+  --black-90: #000306;
+  --black-100: #000204;
+
+  --grey-10: #d7d7d7;
+  --grey-20: #bcbcbd;
+  --grey-30: #9b9b9c;
+  --grey-40: #797a7b;
+  --grey-50: #58585a;
+  --grey-52: #474749; /* added */
+  --grey-base: #363739;
+  --grey-60: #2d2e30;
+  --grey-70: #242526;
+  --grey-80: #1b1c1d;
+  --grey-90: #121213;
+  --grey-100: #0b0b0b;
+}
+
+/* ------------------------------------------------------------------ *
  * Design tokens
  * ------------------------------------------------------------------
  * Every value below is read from Figma, not inferred. Sizes that land
@@ -28,18 +87,18 @@
 @theme {
   /* Palette. `ink`, `paper`, `link` and `ember` are fixed; `muted` and
      `accent` flip with the theme (see the dark block below). */
-  --color-ink: #2f2f2f;
-  --color-paper: #fdfeff;
+  --color-ink: #323232; /* white-100 */
+  --color-paper: #fdfdfe; /* white-20 */
   /* Secondary text. Light-mode value; the dark override is below. Figma uses
      #cdcfd1 for this throughout, but that is its placeholder grey for copy
      that had not been written yet — on white it measures 1.55:1, so as soon
      as it carries real body text it has to darken. */
-  --color-muted: #626262;
+  --color-muted: #535354; /* white-90 */
   /* Active nav link. Same story: Figma's #ffc94f is 1.52:1 on white. */
   --color-accent: #a97c00;
   /* Placeholder fill — image wells and the empty Archive cards. A *surface*,
      not text, so it stays light in both themes and does not follow `muted`. */
-  --color-well: #cdcfd1;
+  --color-well: #d0d0d2; /* white-60 */
   --color-link: #0059ff; /* Download PDF, and the blue stamp's ink */
   --color-ember: #ff5a3d; /* gradient-card ground */
 
@@ -94,12 +153,12 @@
    instead of threading a prop through every section. */
 :root,
 :root[data-theme="light"] {
-  --surface: #fdfeff;
-  --content: #2f2f2f;
-  --edge: #2f2f2f;
+  --surface: var(--white-20);
+  --content: var(--white-100);
+  --edge: var(--white-100);
   /* Kept as the old names too — existing rules below still use them. */
-  --paper: #fdfeff;
-  --ink: #2f2f2f;
+  --paper: var(--white-20);
+  --ink: var(--white-100);
 }
 
 :root[data-theme="dark"] {
@@ -107,14 +166,14 @@
      muted 8.57:1, accent 8.75:1. Overriding the token itself (rather than
      adding a second name) keeps every `text-muted` call site theme-correct
      with no change at the point of use. */
-  --color-muted: #cdcfd1;
+  --color-muted: var(--black-10);
   --color-accent: #ffc94f;
 
-  --surface: #2f2f2f;
-  --content: #fdfeff;
-  --edge: #fdfeff;
-  --paper: #2f2f2f;
-  --ink: #fdfeff;
+  --surface: var(--black-base);
+  --content: var(--black-05);
+  --edge: var(--black-05);
+  --paper: var(--black-base);
+  --ink: var(--black-05);
 }
 
 /* Organised mode's palette (Figma Homepage 2232:4847 light / 2232:4729
@@ -131,56 +190,56 @@
    lamp's bulb: grey and off in light mode, lit in dark, where the lamp also
    casts the yellow cone (`.hero-cone`). */
 :root[data-layout="organized"] {
-  --surface: #fdfeff;
-  --content: #212121;
-  --edge: #212121;
-  --paper: #fdfeff;
-  --ink: #212121;
-  --quiet: #888888;
-  --rule: #888888;
-  --art-ink: #212121;
-  --art-paper: #fdfeff;
-  --art-grey: #888888;
-  --art-bulb: #888888;
+  --surface: var(--white-10);
+  --content: var(--grey-70);
+  --edge: var(--grey-70);
+  --paper: var(--white-10);
+  --ink: var(--grey-70);
+  --quiet: var(--white-80);
+  --rule: var(--white-80);
+  --art-ink: var(--grey-70);
+  --art-paper: var(--white-10);
+  --art-grey: var(--white-80);
+  --art-bulb: var(--white-80);
   --accent-yellow: #ffd104;
   --accent-blue: #87dbff;
   /* The contact form is shared with the desk and falls back to its #2f2f2f
      wherever this is unset. */
-  --footer-ink: #212121;
+  --footer-ink: var(--grey-70);
   /* The cursor's hover fill (Cursor.tsx), drawn behind the item it is on. */
-  --tint: #eeeeef;
+  --tint: var(--white-56);
   /* Filled grey for the cursor's speech pill and the phone menu button,
      with paper type: the same in both themes. */
-  --pill: #525252;
+  --pill: var(--white-90);
 }
 :root[data-layout="organized"][data-theme="dark"] {
-  --surface: #212121;
-  --content: #fdfeff;
-  --edge: #fdfeff;
-  --paper: #212121;
-  --ink: #fdfeff;
+  --surface: var(--grey-70);
+  --content: var(--white-10);
+  --edge: var(--white-10);
+  --paper: var(--grey-70);
+  --ink: var(--white-10);
   /* Secondary text is lighter than the frame's #525252, which reads at only
      2.3:1 on #212121; the drawing, rules and placeholders keep #525252. */
-  --quiet: #8a8a8a;
-  --rule: #525252;
-  --art-ink: #fdfeff;
-  --art-paper: #212121;
-  --art-grey: #525252;
+  --quiet: var(--white-80);
+  --rule: var(--white-90);
+  --art-ink: var(--white-10);
+  --art-paper: var(--grey-70);
+  --art-grey: var(--white-90);
   --art-bulb: #ffe884;
-  --tint: #333333;
+  --tint: var(--white-100);
   /* Case studies (CaseStudy.tsx and the project files) follow the theme in
      Organised mode: the homepage's dark page, white and grey type, and every
      panel, tile and image well a grey a step up from the page, so the
      mascots and screenshots sit on grey rather than sinking into the dark.
      Light mode keeps each file's own sheet colours (the fallbacks). */
-  --cs-face: #212121;
-  --cs-ink: #fdfeff;
-  --cs-muted: #8a8a8a;
-  --cs-divider: #3a3a3a;
-  --cs-well: #333333;
-  --cs-card: #2c2c2c;
-  --cs-tile: #3a3a3a;
-  --cs-chip: #333333;
+  --cs-face: var(--grey-70);
+  --cs-ink: var(--white-10);
+  --cs-muted: var(--white-80);
+  --cs-divider: var(--grey-base);
+  --cs-well: var(--white-100);
+  --cs-card: var(--grey-60);
+  --cs-tile: var(--grey-base);
+  --cs-chip: var(--white-100);
 }
 
 /* The hero copy that the lamp's light falls on (HeroSection): only in dark
@@ -403,8 +462,8 @@ body {
 
 /* Halftone grey desk texture used by the light footer */
 .halftone {
-  background-color: #e9e9ea;
-  background-image: radial-gradient(rgba(47, 47, 47, 0.32) 1.1px, transparent 1.2px);
+  background-color: var(--white-56);
+  background-image: radial-gradient(color-mix(in srgb, var(--grey-60) 32%, transparent) 1.1px, transparent 1.2px);
   background-size: 6px 6px;
 }
 
@@ -483,15 +542,15 @@ body[data-project-open] #root {
    ========================================================================== */
 :root {
   /* colour · surface */
-  --color-surface-page: #fdfeff;
-  --color-surface-raised: #f6f7f9; /* cards, full-bleed sections */
-  --color-surface-sunken: #e9ecf0; /* chart tracks, image wells */
-  --color-surface-media: #525252; /* behind hero and tile media, both modes */
+  --color-surface-page: var(--white-base);
+  --color-surface-raised: var(--white-56); /* cards, full-bleed sections */
+  --color-surface-sunken: var(--white-58); /* chart tracks, image wells */
+  --color-surface-media: var(--grey-50); /* behind hero and tile media, both modes */
   /* colour · border */
-  --color-border-subtle: #e3e5e8;
+  --color-border-subtle: var(--white-60);
   /* colour · text */
-  --color-text-primary: #18191a;
-  --color-text-secondary: #626262;
+  --color-text-primary: var(--white-100);
+  --color-text-secondary: var(--white-90);
   /* colour · status (included / not included) */
   --color-status-positive: #1e7a4c;
   --color-status-negative: #c0392b;
@@ -526,12 +585,12 @@ body[data-project-open] #root {
   --weight-semibold: 600;
 }
 :root[data-layout="organized"][data-theme="dark"] {
-  --color-surface-page: #212121;
-  --color-surface-raised: #2c2c2c;
-  --color-surface-sunken: #333333;
-  --color-border-subtle: #3a3a3a;
-  --color-text-primary: #fdfeff;
-  --color-text-secondary: #8a8a8a;
+  --color-surface-page: var(--grey-70);
+  --color-surface-raised: var(--grey-60);
+  --color-surface-sunken: var(--white-100);
+  --color-border-subtle: var(--grey-base);
+  --color-text-primary: var(--white-10);
+  --color-text-secondary: var(--white-80);
   --color-status-positive: #5cc28c;
   --color-status-negative: #ff7b6b;
 }
@@ -596,16 +655,16 @@ html[data-inspect] [data-app-cursor] {
 }
 
 .btn-filled-light {
-  background: #e4e4e2;
+  background: var(--white-58);
   border-color: transparent;
-  color: #212121;
+  color: var(--grey-70);
   transition:
     background-color 200ms ease-out,
     transform 120ms ease-out;
 }
 @media (hover: hover) {
   .btn-filled-light:not(:disabled):hover {
-    background: #ededeb;
+    background: var(--white-56);
   }
 }
 .btn-filled-light:not(:disabled):active {

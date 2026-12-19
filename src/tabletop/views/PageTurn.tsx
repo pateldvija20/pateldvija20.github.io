@@ -7,7 +7,8 @@ import { PAGE_ASPECT, pageCanvases } from "../scene/caseHeroArt.ts";
 import { DARK_GRAIN, paperColor, type PageSide } from "../paper.ts";
 import { pageKey } from "../useSectionFlip.ts";
 import { rowBySlug } from "../workIndex.ts";
-import { backClose } from "../scene/backClose.ts";
+import "../deskChrome.css";
+import "../closeX.css";
 import "./pageTurn.css";
 
 /**
@@ -248,47 +249,7 @@ export default function PageTurn({ stop: stopNow, frame: frameNow, dispatch, ins
   const render = useRef<() => void>(() => {});
   const wake = useRef<() => void>(() => {});
 
-  // The book's outer pages close it (Dvija, 11 Dec): a click on the first spread's left page, or the last spread's right page, that lands on
-  // nothing of its own (a link, a button, a picture that opens) puts the book down.
-  const ends = useRef({ first: !prev, last: !next, x: 0, y: 0, w: 0, h: 0 });
-  ends.current = { first: !prev, last: !next, x: r.left + r.width / 2 - pageW, y: r.top + r.height / 2 - pageH / 2, w: pageW, h: pageH };
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      const c = ends.current;
-      if (e.defaultPrevented || e.button !== 0 || (!c.first && !c.last)) return;
-      if (e.target instanceof Element && e.target.closest("a, button, input, textarea, select, [role='button'], [data-no-close]")) return;
-      if (e.clientY < c.y || e.clientY > c.y + c.h) return;
-      const onLeft = e.clientX >= c.x && e.clientX < c.x + c.w;
-      const onRight = e.clientX >= c.x + c.w && e.clientX <= c.x + 2 * c.w;
-      if (!((c.first && onLeft) || (c.last && onRight))) return;
-      // From the last page's right side the book closes from the back (scene/backClose); from the first page's left, by its front cover.
-      if (c.last && onRight && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        backClose.on = true;
-        backClose.t0 = performance.now();
-      }
-      dispatch({ type: "back" });
-    };
-    // Over those same spots the cursor is the close one (index.css --close-cursor), so the page says what a click will do.
-    const root = document.documentElement;
-    const onMove = (e: PointerEvent) => {
-      const c = ends.current;
-      let on = e.pointerType === "mouse" && (c.first || c.last) && e.clientY >= c.y && e.clientY <= c.y + c.h;
-      if (on) {
-        const onLeft = e.clientX >= c.x && e.clientX < c.x + c.w;
-        const onRight = e.clientX >= c.x + c.w && e.clientX <= c.x + 2 * c.w;
-        on = (c.first && onLeft) || (c.last && onRight);
-      }
-      if (on && e.target instanceof Element && e.target.closest("a, button, input, textarea, select, [role='button'], [data-no-close]")) on = false;
-      if (on !== root.hasAttribute("data-close-cursor")) root.toggleAttribute("data-close-cursor", on);
-    };
-    window.addEventListener("click", onClick);
-    window.addEventListener("pointermove", onMove);
-    return () => {
-      window.removeEventListener("click", onClick);
-      window.removeEventListener("pointermove", onMove);
-      root.removeAttribute("data-close-cursor");
-    };
-  }, [dispatch]);
+  // Only the cross at the top left closes the book (Dvija, 18 Dec): no click on the outer pages or off the book, and no close cursor.
 
   const peelOf = (side: Side, corner: Corner) => peels.current.find((q) => q.side === side && q.corner === corner)!;
   const set = (side: Side, corner: Corner, patch: Partial<Pick<Peel, "want" | "pu" | "pv">>) => {
@@ -455,16 +416,8 @@ export default function PageTurn({ stop: stopNow, frame: frameNow, dispatch, ins
   };
 
   const side = (dir: Side, to: Stop | null) => {
-    // No page to turn to on this side (the first or last spread): a Close key in the arrow's place closes the book (Dvija, 15 Dec).
-    if (!to)
-      return (
-        <div className={`pt-side pt-${dir}`}>
-          <button type="button" className="pt-arrow pt-arrow-close" aria-label="Close the book" title="Close the book" onClick={() => dispatch({ type: "back" })}>
-            <span className="pt-key-base" aria-hidden />
-            <span className="pt-key-face">Close</span>
-          </button>
-        </div>
-      );
+    // No page to turn to on this side (the first or last spread): nothing there (Dvija, 18 Dec); the cross at the top left closes the book.
+    if (!to) return null;
     const label = dir === "next" ? `Turn the page to ${labelOf(to)}` : `Turn back to ${labelOf(to)}`;
     const go = (corner: Corner) => {
       const p = peelOf(dir, corner);
@@ -531,20 +484,20 @@ export default function PageTurn({ stop: stopNow, frame: frameNow, dispatch, ins
         {/* An arrow in the margin beside the book (Dvija, 14 Dec): a click turns the page, a hover lifts its corner as a hint. */}
         <button
           type="button"
-          className="pt-arrow"
+          className="pt-arrow dc-x"
+          data-inline
+          data-glass="clear"
           aria-label={label}
           title={labelOf(to)}
           onPointerEnter={() => set(dir, "bottom", { want: 1, pu: 0.35, pv: 0.35 })}
           onPointerLeave={() => set(dir, "bottom", { want: 0 })}
           onClick={() => go("bottom")}
         >
-          {/* A keycap like the Playground's up and down keys (Dvija, 15 Dec). */}
-          <span className="pt-key-base" aria-hidden />
-          <span className="pt-key-face" aria-hidden>
-            <svg viewBox="0 0 16 16" aria-hidden>
-              <path d={dir === "next" ? "M2 8h12M9 3l5 5-5 5" : "M14 8H2M7 3 2 8l5 5"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
+          {/* The cross's look (Dvija, 18 Dec): the same glass circle and hover pill (closeX.css), with an arrow. */}
+          <span className="dc-x-hi" aria-hidden />
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden>
+            <path d={dir === "next" ? "M2 8h12M9 3l5 5-5 5" : "M14 8H2M7 3 2 8l5 5"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
         {corner("top")}
         {corner("bottom")}
@@ -553,7 +506,7 @@ export default function PageTurn({ stop: stopNow, frame: frameNow, dispatch, ins
   };
 
   return (
-    <div ref={boxEl} className={`pt-box${instant ? " pt-now" : ""}${busy ? " pt-busy" : ""}`} data-blocks-scene style={{ left: r.left + r.width / 2 - pageW, top: r.top + r.height / 2 - pageH / 2, width: 2 * pageW, height: pageH, ["--gutter" as string]: `${Math.max(0, r.left + r.width / 2 - pageW)}px` }}>
+    <div ref={boxEl} className={`pt-box${instant ? " pt-now" : ""}${busy ? " pt-busy" : ""}`} data-blocks-scene style={{ left: r.left + r.width / 2 - pageW, top: r.top + r.height / 2 - pageH / 2, width: 2 * pageW, height: pageH, ["--gutter-l" as string]: `${Math.max(0, r.left + r.width / 2 - pageW)}px`, ["--gutter-r" as string]: `${Math.max(0, (typeof window === "undefined" ? 0 : window.innerWidth) - (r.left + r.width / 2 + pageW))}px` }}>
       {side("prev", prev)}
       {side("next", next)}
     </div>

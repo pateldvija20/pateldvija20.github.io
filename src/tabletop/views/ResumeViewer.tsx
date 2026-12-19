@@ -1,20 +1,64 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { toPx } from "../deskSpace.ts";
-import { RESUME_RISEN, RISE_MS } from "../flat/resumeSheet.ts";
+import { RISE_MS, resumeRisen } from "../flat/resumeSheet.ts";
 import { MAX_ZOOM, MIN_ZOOM, clampZoom, stepZoom, wheelFactor } from "../zoom.ts";
 import type { ViewProps } from "../views.ts";
+import type { DeskAction } from "../deskState.ts";
+import { track } from "../../analytics.ts";
+import { NAV, ThemeIcon, useTheme } from "../DeskChrome.tsx";
 import "./resumeViewer.css";
+import CloseX from "../CloseX.tsx";
 
 const PDF = "/Dvija_Patel_Resume.pdf";
 const PAGE_ASPECT = 612 / 792; // US Letter; the image's own size takes over once loaded
 const GROW_MS = 500;
+/** Where the page opens: wide enough to read without zooming (like a PDF viewer at page width), capped so lines stay short. */
+const READ_W = 860;
+const BAR_H = 84;
+/** 1x fits the page in the window (width and height), so 0.5x..4x is relative to "fit". The controls float over the bottom, so the page leaves room for them. */
+const fitWidth = (vw: number, vh: number) => Math.max(160, Math.min(vw - (vw <= 520 ? 24 : 48), (vh - BAR_H - 40) * PAGE_ASPECT, 980));
+/** The zoom it opens at, and the % button goes back to: the page at a readable width, never smaller than fit. */
+const readZoom = (vw: number, vh: number) => clampZoom(Math.max(1, Math.min(vw - (vw <= 520 ? 24 : 48), READ_W) / fitWidth(vw, vh)));
+
+/** Prints the PDF itself (not the viewer) from a hidden frame; if the browser will not print a framed PDF, opens it to print there. */
+function printPdf() {
+  document.getElementById("rv-print-frame")?.remove();
+  const f = document.createElement("iframe");
+  f.id = "rv-print-frame";
+  f.src = PDF;
+  f.setAttribute("aria-hidden", "true");
+  f.tabIndex = -1;
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";
+  f.onload = () => {
+    try {
+      f.contentWindow?.focus();
+      f.contentWindow?.print();
+    } catch {
+      window.open(PDF, "_blank", "noopener");
+    }
+  };
+  document.body.appendChild(f);
+}
+
+const Icon = ({ d }: { d: string }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+const MENU = "M4 7h16M4 12h16M4 17h16";
+const MINUS = "M5 12h14";
+const PLUS = "M12 5v14M5 12h14";
+const DOWNLOAD = "M12 4v11M7 10.5l5 5 5-5M5 19.5h14";
+const PRINT = "M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2M7 14h10v6H7z";
+
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Where the risen sheet is in window px, as a transform that puts the first page (at its own rect `r`) exactly on top of it. */
 function sheetTransform(frame: ViewProps["frame"], r: DOMRect): string {
-  const c = toPx(frame, RESUME_RISEN.x, RESUME_RISEN.y);
-  const s = (RESUME_RISEN.w * frame.scale) / r.width;
-  return `translate(${c.x - (r.left + r.width / 2)}px, ${c.y - (r.top + r.height / 2)}px) rotate(${RESUME_RISEN.rot}deg) scale(${s})`;
+  const risen = resumeRisen(frame);
+  const c = toPx(frame, risen.x, risen.y);
+  const s = (risen.w * frame.scale) / r.width;
+  return `translate(${c.x - (r.left + r.width / 2)}px, ${c.y - (r.top + r.height / 2)}px) rotate(${risen.rot}deg) scale(${s})`;
 }
 
 /** How many pages there are: written by scripts/rasterise-resume.mjs. */
@@ -39,8 +83,8 @@ function usePageCount(): number {
 export default function ResumeViewer({ dispatch, frame }: ViewProps) {
   const root = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useState(1);
-  const zoomRef = useRef(1);
+  const [zoom, setZoom] = useState(() => readZoom(window.innerWidth, window.innerHeight));
+  const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
   const [vw, setVw] = useState(() => window.innerWidth);
   const [vh, setVh] = useState(() => window.innerHeight);
@@ -68,11 +112,9 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
     return () => window.removeEventListener("resize", on);
   }, []);
 
-  // 1x fits the page in the window (width and height), so 0.5x..4x is relative to "fit".
-  // The controls float over the bottom of the window (the menu bar's place), so the page leaves room for them below.
-  const barH = 84;
-  const fitW = Math.max(160, Math.min(vw - (vw <= 520 ? 24 : 48), (vh - barH - 40) * PAGE_ASPECT, 980));
+  const fitW = fitWidth(vw, vh);
   const pageW = fitW * zoom;
+  const homeZoom = readZoom(vw, vh);
 
   // --- grow out of the sheet, and back -------------------------------------------------
   // The risen sheet already is the résumé, so it is not loaded or faded in again (Dvija, 11 Dec): the first page moves from the
@@ -84,7 +126,7 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
     if (!el || !pg) return [];
     const at = sheetTransform(frameRef.current, pg.getBoundingClientRect());
     const bg = getComputedStyle(el).backgroundColor;
-    const ui = [...el.querySelectorAll<HTMLElement>(".rv-bar, .rv-page:not(:first-child)")];
+    const ui = [...el.querySelectorAll<HTMLElement>(".rv-dock, .rv-page:not(:first-child)")];
     const kf = <T,>(a: T, b: T) => (forward ? [a, b] : [b, a]);
     const opts: KeyframeAnimationOptions = { duration: ms, easing, fill: forward ? "none" : "forwards" };
     return [
@@ -181,8 +223,12 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
     const [a, b] = [...ptrs.current.values()];
     return Math.hypot(a.x - b.x, a.y - b.y);
   };
+  // A press on the backdrop (outside every page) that does not move is a click that closes, like the desk round a waiting book.
+  const backdropPress = useRef<{ x: number; y: number } | null>(null);
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    backdropPress.current =
+      ptrs.current.size === 1 && e.button === 0 && e.target instanceof Element && !e.target.closest(".rv-page") ? { x: e.clientX, y: e.clientY } : null;
     if (ptrs.current.size === 2) gesture.current = { d: dist() || 1, z: zoomRef.current };
     else if (e.pointerType === "mouse" && e.button === 0) {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -203,6 +249,7 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
     }
   };
   const onPointerEnd = (e: PointerEvent<HTMLDivElement>) => {
+    backdropPress.current = null;
     ptrs.current.delete(e.pointerId);
     if (ptrs.current.size < 2) gesture.current = null;
     setGrabbing(false);
@@ -213,7 +260,8 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
     if (e.key === "Escape") {
       e.stopPropagation(); // the desk's own Esc handler on window would send a second "back"
       e.nativeEvent.stopImmediatePropagation();
-      close();
+      if (menu) setMenu(false);
+      else close();
     } else if (e.key === "+" || e.key === "=") {
       e.preventDefault();
       zoomTo(stepZoom(zoomRef.current, 1));
@@ -222,7 +270,10 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
       zoomTo(stepZoom(zoomRef.current, -1));
     } else if (e.key === "0") {
       e.preventDefault();
-      zoomTo(1);
+      zoomTo(homeZoom);
+    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "p") {
+      e.preventDefault(); // print the résumé, not the viewer
+      print();
     } else if (e.key === "Tab") {
       const items = [...(root.current?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled), [tabindex='0']") ?? [])];
       if (!items.length) return;
@@ -244,6 +295,104 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
   }, [ready]);
 
   const pct = Math.round(zoom * 100);
+  const [theme, toggleTheme] = useTheme();
+  const [menu, setMenu] = useState(false);
+  const dock = useRef<HTMLDivElement>(null);
+  // The menu opens on hover (a click or tap still toggles it); it waits a moment before closing, so the pointer can cross the gap.
+  const menuTimer = useRef(0);
+  const openMenu = () => {
+    window.clearTimeout(menuTimer.current);
+    setMenu(true);
+  };
+  const leaveMenu = () => {
+    window.clearTimeout(menuTimer.current);
+    menuTimer.current = window.setTimeout(() => setMenu(false), 180);
+  };
+  useEffect(() => () => window.clearTimeout(menuTimer.current), []);
+
+  // The bar's hover pill slides between buttons, as the desk nav's does (deskChrome.css .dc-nav-hi).
+  const bar = useRef<HTMLDivElement>(null);
+  const [barHi, setBarHi] = useState<{ x: number; w: number } | null>(null);
+  const hiOn = (e: { currentTarget: HTMLElement }) => {
+    const el = e.currentTarget;
+    if (el.matches(":disabled")) return;
+    setBarHi({ x: el.offsetLeft, w: el.offsetWidth });
+  };
+  // The menu pop-up closes on a press anywhere outside the dock.
+  useEffect(() => {
+    if (!menu) return;
+    const on = (e: globalThis.PointerEvent) => {
+      if (dock.current && e.target instanceof Node && !dock.current.contains(e.target)) setMenu(false);
+    };
+    document.addEventListener("pointerdown", on, true);
+    return () => document.removeEventListener("pointerdown", on, true);
+  }, [menu]);
+
+  // Adaptive glass: the bar turns Tinted while any page is under it (white paper), Clear over the plain backdrop.
+  const [overPage, setOverPage] = useState(true);
+  useEffect(() => {
+    const sc = scroller.current;
+    if (!sc) return;
+    const on = () => {
+      const d = dock.current?.getBoundingClientRect();
+      if (!d) return;
+      let hit = false;
+      sc.querySelectorAll(".rv-page").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.left < d.right && r.right > d.left && r.top < d.bottom && r.bottom > d.top) hit = true;
+      });
+      setOverPage(hit);
+    };
+    on();
+    // The pages and the bar settle after the first check (the PDF draws, the viewer fades and grows in), which once left the bar
+    // Clear, and so white, over the page in dark theme (Dvija, 18 Dec): check again whenever any of them changes size, and on every
+    // frame of the first second while the viewer opens.
+    const ro = new ResizeObserver(on);
+    ro.observe(sc);
+    if (dock.current) ro.observe(dock.current);
+    sc.querySelectorAll(".rv-page").forEach((el) => ro.observe(el));
+    const t0 = performance.now();
+    let raf = requestAnimationFrame(function tick() {
+      on();
+      if (performance.now() - t0 < 1000) raf = requestAnimationFrame(tick);
+    });
+    sc.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+      sc.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
+  }, [pages, zoom, ready]);
+
+  // Which page is in view: the one that covers the middle of the window (or the nearest to it).
+  const [page, setPage] = useState(1);
+  useEffect(() => {
+    const sc = scroller.current;
+    if (!sc) return;
+    const on = () => {
+      const mid = sc.getBoundingClientRect().top + sc.clientHeight / 2;
+      let best = 1;
+      let bestD = Infinity;
+      sc.querySelectorAll(".rv-page").forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        const d = mid < r.top ? r.top - mid : mid > r.bottom ? mid - r.bottom : 0;
+        if (d < bestD) {
+          bestD = d;
+          best = i + 1;
+        }
+      });
+      setPage(best);
+    };
+    on();
+    sc.addEventListener("scroll", on, { passive: true });
+    return () => sc.removeEventListener("scroll", on);
+  }, [pages, zoom]);
+  const print = () => {
+    track("resume-print");
+    printPdf();
+  };
   return (
     <div
       ref={root}
@@ -255,30 +404,88 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
       style={ready ? undefined : { visibility: "hidden", pointerEvents: "none" }}
       onKeyDown={onKeyDown}
     >
-      <div className="rv-bar">
-        <span className="rv-title">Dvija Patel, résumé</span>
-        <span className="rv-spacer" />
-        <button type="button" className="rv-btn" onClick={() => zoomTo(stepZoom(zoom, -1))} disabled={zoom <= MIN_ZOOM} aria-label="Zoom out">
-          &minus;
-        </button>
-        <button type="button" className="rv-btn rv-pct" onClick={() => zoomTo(1)} aria-label={`Zoom ${pct} percent, reset to fit`}>
-          {pct}%
-        </button>
-        <button type="button" className="rv-btn" onClick={() => zoomTo(stepZoom(zoom, 1))} disabled={zoom >= MAX_ZOOM} aria-label="Zoom in">
-          +
-        </button>
-        <a className="rv-btn" href={PDF} download>
-          Download
-        </a>
-        <button type="button" className="rv-btn" onClick={close}>
-          Close
+      {/* The way out besides a click off the page and Esc (Dvija, 18 Dec): the glass cross, top left, over the plain backdrop. */}
+      <CloseX label="Close the CV" glass="clear" onClick={close} />
+      <div className="rv-dock" ref={dock} data-cursor-keep data-glass={overPage ? "tinted" : "clear"}>
+        <div className="rv-menu-wrap" onMouseEnter={openMenu} onMouseLeave={leaveMenu}>
+          <button
+            type="button"
+            className="rv-round"
+            onClick={() => setMenu((m) => !m)}
+            aria-label="Menu"
+            title="Menu"
+            aria-expanded={menu}
+            aria-controls="rv-menu"
+          >
+            <Icon d={MENU} />
+          </button>
+          {/* One card, one list (Dvija, 18 Dec): every section but the CV, Essays included, in the Contact cards' look and motion. */}
+          <div id="rv-menu" className="dc-contact rv-cards" data-open={menu || undefined} aria-hidden={menu ? undefined : true}>
+            <nav className="dc-card" aria-label="Sections">
+              <div className="dc-card-links">
+                {[
+                  ...NAV.filter((n) => n.key === "work" || n.key === "playground").map((n) => ({ label: n.label, href: n.href, action: n.action })),
+                  { label: "Essays", href: "/writing", action: { type: "openSection", section: "writing" } as DeskAction },
+                  ...NAV.filter((n) => n.key === "about" || n.key === "chat").map((n) => ({ label: n.label, href: n.href, action: n.action })),
+                ].map((n) => (
+                  <a
+                    key={n.label}
+                    href={n.href}
+                    tabIndex={menu ? 0 : -1}
+                    onClick={(e) => {
+                      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      setMenu(false);
+                      dispatch(n.action);
+                    }}
+                  >
+                    {n.label}
+                  </a>
+                ))}
+              </div>
+            </nav>
+          </div>
+        </div>
+        <div className="rv-bar" ref={bar} onMouseLeave={() => setBarHi(null)}>
+          <span className="rv-bar-hi" aria-hidden="true" data-on={barHi ? "" : undefined} style={barHi ? { transform: `translateX(${barHi.x}px)`, width: barHi.w } : undefined} />
+          <span className="rv-title">Dvija Patel, résumé</span>
+          <span className="rv-page-num" aria-live="polite">
+            <span className="rv-pn-long">Page {page} of {pages}</span>
+            <span className="rv-pn-short" aria-hidden="true">{page} / {pages}</span>
+          </span>
+          <span className="rv-sep" aria-hidden="true" />
+          <button type="button" className="rv-btn rv-icon" onMouseEnter={hiOn} onFocus={hiOn} onClick={() => zoomTo(stepZoom(zoom, -1))} disabled={zoom <= MIN_ZOOM} aria-label="Zoom out" title="Zoom out">
+            <Icon d={MINUS} />
+          </button>
+          <span className="rv-pct" aria-label={`Zoom ${pct} percent`}>
+            {pct}%
+          </span>
+          <button type="button" className="rv-btn rv-icon" onMouseEnter={hiOn} onFocus={hiOn} onClick={() => zoomTo(stepZoom(zoom, 1))} disabled={zoom >= MAX_ZOOM} aria-label="Zoom in" title="Zoom in">
+            <Icon d={PLUS} />
+          </button>
+          <span className="rv-sep" aria-hidden="true" />
+          <a className="rv-btn rv-icon" onMouseEnter={hiOn} onFocus={hiOn} href={PDF} download onClick={() => track("resume-download")} aria-label="Download PDF" title="Download PDF">
+            <Icon d={DOWNLOAD} />
+          </a>
+          <button type="button" className="rv-btn rv-icon rv-print" onMouseEnter={hiOn} onFocus={hiOn} onClick={print} aria-label="Print" title="Print">
+            <Icon d={PRINT} />
+          </button>
+        </div>
+        <button
+          type="button"
+          className="rv-round"
+          onClick={toggleTheme}
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          title={theme === "dark" ? "Light mode" : "Dark mode"}
+        >
+          <ThemeIcon theme={theme} />
         </button>
       </div>
       <div
         ref={scroller}
         className={"rv-scroll" + (grabbing ? " rv-grabbing" : "")}
         tabIndex={0}
-        aria-label="Résumé pages. Arrow keys scroll; plus, minus and 0 zoom."
+        aria-label="Résumé pages. Arrow keys scroll; plus, minus and 0 zoom; Escape or the close button closes."
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
@@ -290,6 +497,7 @@ export default function ResumeViewer({ dispatch, frame }: ViewProps) {
                 key={i}
                 ref={i === 0 ? firstPage : undefined}
                 className="rv-page"
+                data-cursor-keep
                 src={`/assets/resume/page-${i + 1}.png`}
                 alt={`Dvija Patel résumé, page ${i + 1} of ${pages}`}
                 width={pageW}

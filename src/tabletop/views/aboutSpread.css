@@ -26,14 +26,14 @@
 }
 .ab-right {
   left: 50%;
-  background: #fdfeff;
+  background: var(--white-20);
 }
-/* Every right page is #232323 with light text on the dark desk (Dvija, 16 Dec; paper.ts RIGHT_PAGE). */
+/* Every right page is var(--grey-70) with light text on the dark desk (Dvija, 16 Dec; paper.ts RIGHT_PAGE). */
 :root[data-desk-theme="dark"] .ab-right {
-  background: #232323;
+  background: var(--grey-70);
 }
 :root[data-desk-theme="dark"] .ab-text {
-  color: #cbcbcb;
+  color: var(--grey-10);
 }
 .ab-fig {
   position: absolute;
@@ -73,7 +73,7 @@
   position: absolute;
   margin: 0;
   font: 500 28px/39.2px "DM Sans", system-ui, sans-serif;
-  color: #212121;
+  color: var(--white-100);
 }
 .ab-line {
   display: block;
@@ -90,10 +90,21 @@
   text-decoration-thickness: 2.5px;
 }
 
-/* Phone: the picture as a banner over the paragraph. */
+/* Phone (Dvija's screens, 18 Dec): the paragraph, then the polaroid, on the right page's colour. */
 .ab-col {
   box-sizing: border-box;
-  padding: 6px 0 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 8px 0 24px;
+}
+.ab-phone-polaroid {
+  display: block;
+  width: min(78%, 340px);
+  height: auto;
+  transform: rotate(-4deg);
+  pointer-events: none;
 }
 .ab-banner {
   position: relative;
@@ -110,8 +121,8 @@
 }
 .ab-flowcopy {
   margin: 0;
-  font: 500 17px/1.5 "DM Sans", system-ui, sans-serif;
-  color: #212121;
+  font: 500 17px/1.55 "DM Sans", system-ui, sans-serif;
+  color: var(--ink);
 }
 
 @keyframes ab-in {

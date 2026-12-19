@@ -32,7 +32,7 @@
   }
 }
 /* Once a page has been turned the book is already open: a view that mounts now shows at once, without its first-open entrance delay. */
-.tt-views[data-turned] :is(.ws-box, .ws-crease, .ab-box, .ab-crease, .pg-box, .pgx-crease, .wr-box, .wr-crease, .ps-sheet) {
+.tt-views[data-turned] :is(.ws-box, .ws-crease, .ab-box, .ab-crease, .pg-box, .pgx-crease, .wr-box, .wr-crease, .ps-sheet[data-enter="open"]) {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -59,4 +59,14 @@
 }
 .wr-crease {
   animation: wr-in 240ms ease-out 800ms both;
+}
+
+/* The iPad's opening (DeskBook, data-book-staging): the page and its corner peel wait until the book has come to rest on its right page,
+   then fade in over the printed spread. */
+:root[data-book-staging="pad"] :is(.tt-views, .pt-box) {
+  opacity: 0;
+  pointer-events: none;
+}
+.pt-box {
+  transition: opacity 260ms ease-out;
 }

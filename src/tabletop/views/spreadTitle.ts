@@ -38,8 +38,9 @@ export const TITLES = {
       [{ t: "PL" }, { t: "A", i: true }, { t: "Y" }],
       [{ t: "GR" }, { t: "OU", i: true }, { t: "ND" }],
     ],
-    top: "#fdf2fd",
-    bottom: "#f6baf8",
+    // Figma 306:48335 (Dvija, 19 Dec): the pale pink the frame's grain and glow give its 70% white.
+    top: "#fedbff",
+    bottom: "#f5c8fe",
   },
 } satisfies Record<string, SpreadTitleDef>;
 export type TitleKey = keyof typeof TITLES;

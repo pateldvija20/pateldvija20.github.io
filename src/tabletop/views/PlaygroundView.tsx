@@ -5,14 +5,15 @@ import type { ViewProps } from "../views.ts";
 import PhoneSheet from "./PhoneSheet.tsx";
 import { useNarrow } from "./useNarrow.ts";
 import { createPortal } from "react-dom";
-import { TAG_COLORS, type PlayCard, type PlayChip, type PlayProject } from "../playground/projects.ts";
+import { playCat, type PlayCard, type PlayProject } from "../playground/projects.ts";
 import { copyText } from "../playground/lab/copy.ts";
 import HacksvitThumb from "../playground/HacksvitThumb.tsx";
-import { PLAY_FIG, PLAY_FONTS, PLAY_GRID, PLAY_HEAD, PLAY_LEFT_SRC, layoutPlayGrid, layoutPlayHead, playFiltered, playRatio as playRatioOf, type PlayFilter } from "./playPage.ts";
+import { PLAY_FIG, PLAY_FONTS, PLAY_GRID, PLAY_HEAD, PLAY_LEFT_SRC, layoutPlayGrid, layoutPlayHead, playFiltered, playRatio as playRatioOf, playWide, type PlayFilter, type PlayPick } from "./playPage.ts";
 import "./playgroundView.css";
 import SpreadTitle from "./SpreadTitle.tsx";
 import Crease from "./Crease.tsx";
 import { useViewReady } from "../viewReady.ts";
+import CloseX from "../CloseX.tsx";
 
 /** The composed thumbnails, by the name a project gives in `thumb`. */
 const THUMBS = { hacksvit: HacksvitThumb };
@@ -97,7 +98,7 @@ function LabCard({ card }: { card: Extract<PlayCard, { kind: "lab" }> }) {
 function ToolCard({ card }: { card: Extract<PlayCard, { kind: "tool" }> }) {
   const Tool = useMemo(() => lazy(card.load), [card]);
   return (
-    <div className="pg-card pg-card-tool" role="group" aria-label={card.label} style={card.bg ? { background: card.bg } : undefined}>
+    <div className="pg-card pg-card-tool" role="group" aria-label={card.label} style={card.bg ? ({ "--card-bg": card.bg } as CSSProperties) : undefined}>
       {/* The clip of the piece in use, small at the top right (Dvija, 15 Dec); the live piece below it. */}
       {card.pip ? (
         <div className="pg-pip">
@@ -298,44 +299,47 @@ function Pic({ p }: { p: PlayProject }) {
 /** The project, on its own sheet: Back at the top, the title and story, Previous and Next at the foot; the gallery beside. */
 function Detail({ p, onBack, onStep }: { p: PlayProject; onBack: () => void; onStep: (d: 1 | -1) => void }) {
   const galleryRef = useRef<HTMLDivElement>(null);
-  const backRef = useRef<HTMLButtonElement>(null);
+  const crossRef = useRef<HTMLButtonElement>(null);
   // A new project starts at the top of its gallery.
   useEffect(() => {
     galleryRef.current?.scrollTo({ top: 0 });
+    // On desktop the gallery scrolls on its own, beside the column.
+    galleryRef.current?.querySelector(".pg-gallery")?.scrollTo({ top: 0 });
   }, [p.slug]);
   useEffect(() => {
-    backRef.current?.focus({ preventScroll: true });
+    crossRef.current?.focus({ preventScroll: true });
   }, []);
+  // Figma 334:5635: on desktop a column on the left (the cross, the tag over the title, the story, Code and Prompt, Previous /
+  // Next at its foot) and the gallery beside it (Dvija, 19 Dec); on the phone one page that scrolls, the gallery below.
   return (
-    <div className="pg-detail">
-      <aside className="pg-panel">
-        {/* Figma 138:28811: a close cross at the top, the project in the middle, Previous and Next at the foot. */}
-        <button ref={backRef} type="button" className="pg-close" onClick={onBack} aria-label="Back to the Playground" title="Back">
-          <svg viewBox="0 0 24 24" aria-hidden>
-            <path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </button>
-        <div className="pg-panel-in" key={p.slug}>
-          <p className="pg-tag pg-tag-sheet" style={{ background: TAG_COLORS[p.tag].bg, color: TAG_COLORS[p.tag].ink }}>
-            {p.tag}
-          </p>
-          {/* Plain DM Sans, without the Aleo vowels (Dvija, 15 Dec). */}
-          <h3 className="pg-name">{p.title}</h3>
-          <div className="pg-story">
-            <p className="pg-body">{p.body}</p>
-            {p.copy ? <CopyRows copy={p.copy} /> : null}
-          </div>
-        </div>
+    <div ref={galleryRef} className="pg-detail" tabIndex={-1}>
+      <div className="pg-top">
+        {/* The cross every view uses, at every size (Dvija, 19 Dec). */}
+        <CloseX ref={crossRef} inline label="Back to the Playground" onClick={onBack} />
         <nav className="pg-steps" aria-label="Playground projects">
-          <button type="button" className="pg-link" onClick={() => onStep(-1)}>
-            ← Previous
+          {/* A swipe sideways on a touch screen does the same. */}
+          <button type="button" className="pg-link" onClick={() => onStep(-1)} aria-label="Previous project">
+            ←<span className="pg-step-word"> Previous</span>
           </button>
-          <button type="button" className="pg-link" onClick={() => onStep(1)}>
-            Next →
+          <button type="button" className="pg-link" onClick={() => onStep(1)} aria-label="Next project">
+            <span className="pg-step-word">Next </span>→
           </button>
         </nav>
-      </aside>
-      <div ref={galleryRef} className="pg-gallery" key={p.slug} tabIndex={0} aria-label={`${p.title}: images`}>
+      </div>
+      <header className="pg-head" key={p.slug}>
+        <div className="pg-head-title">
+          {/* Plain DM Sans, without the Aleo vowels (Dvija, 15 Dec). */}
+          <h3 className="pg-name">{p.title}</h3>
+          <p className="pg-tag pg-tag-sheet">
+            {p.label ?? playCat(p)}
+          </p>
+        </div>
+        <div className="pg-story">
+          <p className="pg-body">{p.body}</p>
+          {p.copy ? <CopyRows copy={p.copy} /> : null}
+        </div>
+      </header>
+      <div className="pg-gallery" key={`g-${p.slug}`} aria-label={`${p.title}: images`}>
         {p.cards.map((c, i) => (
           <Card key={i} card={c} />
         ))}
@@ -388,7 +392,8 @@ function useFontsTick() {
   return tick;
 }
 
-/** The toggle (Exploration / Tools) and, on Exploration, the chips. */
+/** The toggle (Dvija, 18 Dec): one button, no icon, that reads the list shown and swaps to the other when pressed. */
+/** The header: one row of chips, All, the types and Tools, scrolling sideways when it does not fit (Dvija, 19 Dec: no toggle). */
 function Head({ filter, onChange }: { filter: PlayFilter; onChange: (f: PlayFilter) => void }) {
   const tick = useFontsTick();
   const head = useMemo(() => {
@@ -398,7 +403,7 @@ function Head({ filter, onChange }: { filter: PlayFilter; onChange: (f: PlayFilt
   }, [filter, tick]);
   return (
     <div className="pgx-head" style={{ padding: PLAY_HEAD.pad }}>
-      {filter.side === "Exploration" && head ? (
+      {head ? (
         <div className="pgx-chips" role="group" aria-label="Filter by type">
           {head.chips.map((c) => (
             <button
@@ -406,20 +411,13 @@ function Head({ filter, onChange }: { filter: PlayFilter; onChange: (f: PlayFilt
               type="button"
               className="pgx-chip"
               aria-pressed={c.on}
-              onClick={() => onChange({ side: "Exploration", chip: c.label === "All" ? null : (c.label as PlayChip) })}
+              onClick={() => onChange({ chip: c.label === "All" ? null : (c.label as PlayPick) })}
             >
               {c.label}
             </button>
           ))}
         </div>
       ) : null}
-      <div className="pgx-toggle" role="group" aria-label="Show">
-        {(["Exploration", "Tools"] as const).map((side) => (
-          <button key={side} type="button" className="pgx-tab" aria-pressed={filter.side === side} onClick={() => onChange({ side, chip: null })}>
-            {side}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
@@ -435,9 +433,10 @@ function Grid({ list, onOpen }: { list: PlayProject[]; onOpen: (i: number) => vo
   if (!lay) return null;
   return (
     <ul className="pgx-grid" style={{ height: lay.height - PLAY_HEAD.h }}>
-      {lay.cells.map((c, i) => (
-        <li key={c.p.slug} className="pgx-cell" style={{ left: c.x, top: c.y - PLAY_HEAD.h, width: c.w }}>
-          <button type="button" className="pgx-item" onClick={() => onOpen(i)}>
+      {lay.cells.map((c) => (
+        <li key={c.p.slug} className="pgx-cell" data-wide={c.wide || undefined} style={{ left: c.x, top: c.y - PLAY_HEAD.h, width: c.w }}>
+          {/* A wide card may be placed after the narrow ones that follow it (layoutPlayGrid): true it by its place in the list. */}
+          <button type="button" className="pgx-item" onClick={() => onOpen(list.indexOf(c.p))}>
             <span className="pgx-pic" style={{ height: c.h }} data-soon={c.p.placeholder || undefined}>
               <Pic p={c.p} />
             </span>
@@ -445,8 +444,14 @@ function Grid({ list, onOpen }: { list: PlayProject[]; onOpen: (i: number) => vo
               {c.lines.map((l, j) => (
                 <span key={j} className="pgx-line">
                   {l}
+                  {c.cat.line === j ? <span className="pgx-cat" style={{ left: c.cat.x }}>{playCat(c.p)}</span> : null}
                 </span>
               ))}
+              {c.cat.line === c.lines.length ? (
+                <span className="pgx-line">
+                  <span className="pgx-cat" style={{ left: 0 }}>{playCat(c.p)}</span>
+                </span>
+              ) : null}
             </span>
           </button>
         </li>
@@ -460,12 +465,15 @@ function PhoneList({ list, onOpen }: { list: PlayProject[]; onOpen: (i: number) 
   return (
     <ul className="pgx-plist">
       {list.map((p, i) => (
-        <li key={p.slug}>
+        <li key={p.slug} data-wide={playWide(p) || undefined}>
           <button type="button" className="pgx-item" onClick={() => onOpen(i)}>
             <span className="pgx-pic" style={{ aspectRatio: String(playRatioOf(p)) }} data-soon={p.placeholder || undefined}>
               <Pic p={p} />
             </span>
-            <span className="pgx-title">{p.title}</span>
+            <span className="pgx-title pgx-title-row">
+              <span>{p.title}</span>
+              <span className="pgx-cat-inline">{playCat(p)}</span>
+            </span>
           </button>
         </li>
       ))}
@@ -476,7 +484,7 @@ function PhoneList({ list, onOpen }: { list: PlayProject[]; onOpen: (i: number) 
 export default function PlaygroundView({ dispatch, frame }: ViewProps) {
   const readyRef = useViewReady<HTMLDivElement>("playground");
   const narrow = useNarrow();
-  const [filter, setFilter] = useState<PlayFilter>({ side: "Exploration", chip: null });
+  const [filter, setFilter] = useState<PlayFilter>({ chip: null });
   const list = useMemo(() => playFiltered(filter), [filter]);
   const N = list.length;
   /** The project open on its sheet (its place in the filtered list), or null; `leaving` while the sheet slides back down. */
@@ -484,6 +492,7 @@ export default function PlaygroundView({ dispatch, frame }: ViewProps) {
   const [leaving, setLeaving] = useState(false);
   const leaveTimer = useRef(0);
   const scroll = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{ id: number; x: number; y: number; top: boolean } | null>(null);
 
   const back = () => {
     if (open === null || leaving) return;
@@ -535,23 +544,41 @@ export default function PlaygroundView({ dispatch, frame }: ViewProps) {
   const sheet =
     open !== null && list[open]
       ? createPortal(
-          <div className="pg-sheet-up" data-leaving={leaving || undefined} role="dialog" aria-modal="true" aria-label={list[open].title}>
+          <div
+            className="pg-sheet-up"
+            data-leaving={leaving || undefined}
+            role="dialog"
+            aria-modal="true"
+            aria-label={list[open].title}
+            // Touch (Dvija, 18 Dec): a swipe sideways moves between projects, a pull down from the top goes back to the grid.
+            onPointerDown={(e) => {
+              swipe.current = e.pointerType === "mouse" ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, top: e.currentTarget.scrollTop <= 0 };
+            }}
+            onPointerUp={(e) => {
+              const s0 = swipe.current;
+              swipe.current = null;
+              if (!s0 || s0.id !== e.pointerId) return;
+              const dx = e.clientX - s0.x;
+              const dy = e.clientY - s0.y;
+              if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+              else if (s0.top && dy > 90 && dy > 1.5 * Math.abs(dx)) back();
+            }}
+            onPointerCancel={() => {
+              swipe.current = null;
+            }}
+          >
             <Detail p={list[open]} onBack={back} onStep={step} />
           </div>,
-          document.body,
+          // On a phone, beside the page sheets in the desk's leaning layer, under its nav (which stays up there; Dvija's screen, 18 Dec).
+          (narrow && document.querySelector<HTMLElement>(".desk-lean")) || document.body,
         )
       : null;
 
   if (narrow) {
     return (
-      <PhoneSheet label="Playground" className="pg-phone" onBack={() => dispatch({ type: "back" })}>
+      <PhoneSheet label="Playground" className="pg-phone" onBack={() => dispatch({ type: "back" })} onStep={(d) => dispatch({ type: d > 0 ? "nextSection" : "prevSection" })}>
+        {/* Dvija's phone screens (18 Dec): the right page only, its filters and the cards, edge to edge; the toggle in the top bar. */}
         <div className="pgx-phone">
-          <div className="pgx-banner">
-            <div className="pgx-banner-fig">
-              <img src={PLAY_LEFT_SRC} alt="" draggable={false} />
-              <SpreadTitle which="playground" />
-            </div>
-          </div>
           <h2 className="pg-sr">Playground</h2>
           <Head filter={filter} onChange={pick} />
           <PhoneList list={list} onOpen={setOpen} />

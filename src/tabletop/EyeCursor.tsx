@@ -68,7 +68,7 @@ export default function EyeCursor() {
         // Not while something is being dragged (a Playground sticker, QA 15 Dec): the pointer would vanish mid-drag over a picture.
         const dragging = document.documentElement.hasAttribute("data-dragging");
         overText = !dragging && !!(t && t instanceof Element && (t.closest(TEXT_FIELD) || t.closest("[data-cursor-hide]")));
-        overClose = !!(t && t instanceof Element && t.closest(CLOSE));
+        overClose = !!(t && t instanceof Element && t.closest(CLOSE) && !t.closest("[data-cursor-keep]"));
         if (hit !== target) {
           target = hit;
           if (hit) {
@@ -295,9 +295,9 @@ export default function EyeCursor() {
         <HandCursorArt />
       </div>
       <div className="eye-cursor-close">
-        <svg viewBox="0 0 48 48" width="48" height="48">
-          <circle cx="24" cy="24" r="19" />
-          <path d="M18 18L30 30M30 18L18 30" />
+        {/* The close button's own cross (CloseX.tsx), in its hovered pill (Dvija, 18 Dec: "the look should be the same"). */}
+        <svg width="8" height="8" viewBox="0 0 14 14" fill="none">
+          <path d="m2 2 10 10M12 2 2 12" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
         </svg>
       </div>
     </div>,

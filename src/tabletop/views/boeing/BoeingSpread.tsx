@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { SHADE_W, shadeCss } from "../editorial/editorialShade.ts";
 import { ARROW_PATH, BANDS, CASE_URL, CROPS, DESCRIPTION, EYEBROW, FRAMES, LENSES, PAGE_H, PAGE_W, SRC, TEXT, TITLE } from "./boeingContent.ts";
 import "./boeing.css";
+import { WHITE } from "../../shades.ts";
 
 /**
  * The Boeing spread, from the Figma: a blueprint collage on the left page, the title, description and button on the right. Both pages are
@@ -12,7 +13,7 @@ import "./boeing.css";
 function Arrow() {
   return (
     <svg aria-hidden viewBox="0 0 12.9999 14.7281" fill="none" preserveAspectRatio="none">
-      <path d={ARROW_PATH} fill="#F0ECE8" />
+      <path d={ARROW_PATH} fill={WHITE[56]} />
     </svg>
   );
 }

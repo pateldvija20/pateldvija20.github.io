@@ -2,11 +2,15 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import WorkBook, { COVER_Z, WORK_SIZE, coverTick, coverUv, foilHolo } from "../objects/WorkBook";
-import { BOOK_BOARD, BOOK_POSE, BOOK_SIZE, OPEN_SLIDE, READ_SCALE, deskToWorld, heroPose, mixPose, poseForView, REST_POSE, readPlace, type BookPoseState } from "../bookPose.ts";
+import { BOOK_BOARD, BOOK_POSE, BOOK_SIZE, OPEN_SLIDE, READ_SCALE, deskToWorld, heroPose, mixPose, poseForView, readPlace, restPoseFor, type BookPoseState } from "../bookPose.ts";
+import { deskLayout } from "../deskLayout.ts";
+import { carried } from "../layoutMove.ts";
+import { BOOK_REST_SCALE as REST_SCALE } from "../bookPose.ts";
 import { readCentre, toDesk, type Frame } from "../deskSpace.ts";
 import { type DeskAction, type DeskView } from "../deskState.ts";
 import { bookTilt } from "../lean.ts";
-import { holoInput, motionAllowed, pointer } from "../pointerState.ts";
+import { askMotion, holoInput, motionAllowed, pointer } from "../pointerState.ts";
+import { overWaitingBook } from "../waitHit.ts";
 import OpenBook from "./OpenBook";
 import { applyClip, clipKeep, clipOff, clipRect, makeClip, panelClip, spreadClip } from "./clip";
 import { caseHero } from "../caseHero.ts";
@@ -21,6 +25,7 @@ import { heroFollow, heroRect, keepRect } from "./liftState.ts";
 import { opening } from "../opening/openingStore.ts";
 import { precompileLanded, setFade } from "./fade";
 import { ROLL_MS, SWING_MS, backClose, inOut3 } from "./backClose.ts";
+import { PHONE_GLIDE_MS, dropGhost, endRide, phoneRide, ride } from "./phoneRide.ts";
 
 export { BOOK_POSE };
 
@@ -54,6 +59,11 @@ const REST_TILT = 1 / 3;
  *  the book's own middle (not the window's) and FOCUS_GAIN times as fast, so a small move over the book turns it. */
 const FOCUS_TILT = 1.5;
 const FOCUS_GAIN = 3;
+/** The tablet and phone opening (Dvija, 18 Dec): how much smaller the book dips as it starts, for how long, and how long both pages hold before it moves in. */
+const DIP = 0.92;
+const DIP_MS = 240;
+const SPREAD_BEAT_MS = 320;
+/** A phone's close-in (how long the open book takes to grow to cover the screen, and back): PHONE_GLIDE_MS, phoneRide.ts. */
 
 export default function DeskBook({ view, dispatch, open, frame }: { view: DeskView; dispatch: (a: DeskAction) => void; open: Live; frame: Frame }) {
   const hit = useHit();
@@ -180,13 +190,76 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
 
     // Ease the pose toward the view's pose.
     // Closing from the back, the book stays up where it was open until it has rolled over; then it goes home.
-    const tgt = poseForView(bc ? "book" : v.kind, placeRef.current);
-    const k = quick ? 1 : 1 - Math.exp(-dt * 7);
+    let tgt = poseForView(bc ? "book" : v.kind, placeRef.current);
+    // The iPad's right-page view (Dvija, 18 Dec): the book first opens where it waited, both pages in view, and only once it is open
+    // glides over and grows to its right page.
+    const pl = placeRef.current;
+    // On a tablet or phone (Dvija, 18 Dec), subtly: the book dips a little smaller as it starts to open, opens to both pages, holds them a
+    // beat, then comes toward the screen onto its right page (the iPad) or the page sheet grows out of it (a phone, phoneSheet.css).
+    const now = performance.now();
+    if (v.kind !== "book" || bc) {
+      bookSince.current = 0;
+      openedAt.current = 0;
+    } else {
+      if (!bookSince.current) bookSince.current = now;
+      if (o >= 0.98 && !openedAt.current) openedAt.current = now;
+    }
+    const staged = (pl.rightPage || pl.phone) && v.kind === "book" && !bc && !quick;
+    const holding = !openedAt.current || now - openedAt.current < SPREAD_BEAT_MS;
+    // Until the iPad's book has come to rest on its right page, its printed spread stays and the HTML page (and its corner peel) waits.
+    // On a phone the page sheet waits until the whole book has grown to cover the screen, then fades in over its right page.
+    const glideRaw = openedAt.current ? (now - openedAt.current - SPREAD_BEAT_MS) / PHONE_GLIDE_MS : -1;
+    const staging = staged && (pl.rightPage ? !settled.current : !!pl.fill && glideRaw < 1);
+    if (staging !== stagingOn.current) {
+      stagingOn.current = staging;
+      // "pad" hides the iPad's page until the book has landed (flip.css); a phone's page rides on the book instead (phoneRide.ts).
+      if (staging) document.documentElement.setAttribute("data-book-staging", pl.rightPage ? "pad" : "phone");
+      else document.documentElement.removeAttribute("data-book-staging");
+    }
+    if (staged && pl.rightPage && holding) tgt = { x: pl.x, y: pl.y, rotDeg: 0, scale: pl.spreadScale };
+    // A phone (Dvija, 18 Dec): after the beat the whole book, both pages, grows toward the screen until its right page covers it; then the
+    // page sheet fades in over it. On a set curve and time (no easing lag), so the sheet knows when it has landed.
+    let glide = -1;
+    // Closing from the page (PhoneSheet's cross sets data-sheet-leave): the book goes back from the screen to its open spread on the same
+    // curve as the page folding back onto it, then closes as usual.
+    const leaving = !!pl.fill && v.kind === "book" && !bc && !quick && document.documentElement.hasAttribute("data-sheet-leave");
+    if (leaving) {
+      if (!leaveAt.current) leaveAt.current = now;
+      glide = inOut3(1 - (now - leaveAt.current) / PHONE_GLIDE_MS);
+      const a = poseForView("book", pl);
+      const b = pl.fill!;
+      tgt = { x: a.x + (b.x - a.x) * glide, y: a.y + (b.y - a.y) * glide, rotDeg: a.rotDeg * (1 - glide), scale: a.scale + (b.scale - a.scale) * glide };
+    } else leaveAt.current = 0;
+    if (leaving) glideFrom.current = null;
+    else if (staged && pl.fill && !holding) {
+      if (!glideFrom.current) glideFrom.current = { ...pose.current };
+      glide = inOut3(glideRaw);
+      const a = glideFrom.current;
+      const b = pl.fill;
+      tgt = { x: a.x + (b.x - a.x) * glide, y: a.y + (b.y - a.y) * glide, rotDeg: a.rotDeg * (1 - glide), scale: a.scale + (b.scale - a.scale) * glide };
+    } else glideFrom.current = null;
+    if (staged && now - bookSince.current < DIP_MS) tgt = { ...tgt, scale: tgt.scale * DIP };
+    const k = quick || glide >= 0 ? 1 : 1 - Math.exp(-dt * 7);
     const cur = pose.current;
     cur.x += (tgt.x - cur.x) * k;
     cur.y += (tgt.y - cur.y) * k;
     cur.rotDeg += (tgt.rotDeg - cur.rotDeg) * k;
     cur.scale += (tgt.scale - cur.scale) * k;
+    settled.current = !staged || (!holding && Math.abs(cur.scale - tgt.scale) < 0.02 * tgt.scale && Math.abs(cur.x - tgt.x) + Math.abs(cur.y - tgt.y) < 6);
+    // At rest on the desk: it follows its rest place exactly while the window is dragged (no easing lag), and between the desk and tablet
+    // shapes it sits part-way between the two layouts' places (layoutMove.ts).
+    if (tgt === restPoseFor(placeRef.current.layout)) {
+      const mv = carried("book", (l) => {
+        const r = restPoseFor(l);
+        return { x: r.x, y: r.y, rot: r.rotDeg, k: r.scale / REST_SCALE };
+      }, size.width, size.height);
+      if (mv.active || lifted.current < 0.02) {
+        cur.x = mv.x;
+        cur.y = mv.y;
+        cur.rotDeg = mv.rot;
+        cur.scale = REST_SCALE * mv.scale;
+      }
+    }
 
     // The case study's hero slot, once the page has measured it.
     const isCase = v.kind === "case";
@@ -213,7 +286,9 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
       const row = v.section === "work" ? v.slug : v.keepRow;
       lastPage.current = v.section === "work" && row ? row : "section:" + v.section;
     }
-    const swingArt = !flipState.on && !isCase && v.kind !== "canvas" && !caseHero.held && follow.current === 0 && (bc ? bcSwing < 1 : o > 0.001 && o < 0.999);
+    // On a phone the open book keeps its printed spread too: the page sheet grows out of its right page and then covers it (Dvija's phone screens, 18 Dec).
+    const phoneOpen = placeRef.current.phone && v.kind === "book" && o >= 0.999;
+    const swingArt = !flipState.on && !isCase && v.kind !== "canvas" && !caseHero.held && follow.current === 0 && (bc ? bcSwing < 1 : (o > 0.001 && o < 0.999) || phoneOpen || stagingOn.current);
     if (swingArt && lastPage.current) {
       caseHero.slug = lastPage.current;
       caseHero.mix = 1;
@@ -251,7 +326,7 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
     const w = deskToWorld(P.x, P.y);
     // How far it has come up toward the camera (0 on the desk, 1 waiting or open): higher, so it is drawn over the cup.
     const phone = placeRef.current.phone;
-    lifted.current += ((tgt === REST_POSE ? 0 : 1) - lifted.current) * k;
+    lifted.current += ((tgt === restPoseFor(placeRef.current.layout) ? 0 : 1) - lifted.current) * k;
     const top = placeRef.current.openScale - 1
     const up = phone || top < 0.05 ? Math.min(1, lifted.current) : Math.max(0, Math.min(1, lifted.current * ((P.scale - 1) / top)));
     // The opening sets the book down: held a touch larger above the desk, then landing at its rest pose (the plan's `scale` is exactly 1 once down).
@@ -272,12 +347,29 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
     g.rotation.y = -THREE.MathUtils.degToRad(P.rotDeg);
     g.position.set(w.x, thick / 2 * s + 0.002 + 0.12 * up + 0.03 * hover.current, w.z);
 
+    // A phone: the page sheet rides on the right page while the book opens and grows, and while it goes back and closes (phoneRide.ts).
+    // Closing, the book view ends before the cover is down: a copy of the sheet (PhoneSheet leaves it) rides until the book is shut.
+    const fill = pl.fill;
+    let rideEl: HTMLElement | null = null;
+    if (fill && !bc && !quick) {
+      // (The copy rides from the moment it is left, whatever the view says: the sheet goes a frame before this component hears the view has.)
+      if (phoneRide.ghost && o > 0.001 && !staging) rideEl = phoneRide.ghost;
+      else if (v.kind === "book" && (staging || leaving)) rideEl = document.querySelector<HTMLElement>(".ps-sheet:not([data-ghost])");
+    }
+    if (rideEl && fill) ride(rideEl, P.scale / fill.scale, o, camera, window.innerWidth, window.innerHeight);
+    else endRide();
+    if (phoneRide.ghost && rideEl !== phoneRide.ghost) dropGhost();
+
     // It leans toward the pointer about its own middle: fully while it waits, by a third at rest on the desk (so the foil catches the light
     // either way). Not when open, in a case, or under reduced motion and touch.
-    const tiltWant = !motionAllowed() || !L.landed ? 0 : v.kind === "focus" ? FOCUS_TILT : v.kind === "desk" ? REST_TILT : 0;
+    // On a touch screen (tablets, phones) there is no pointer: the phone's own tilt leans the waiting book instead (Dvija, 18 Dec), so the
+    // foil's sheen moves as the phone is turned in the hand.
+    const byTilt = !motionAllowed() && !quick && holoInput.amount() > 0;
+    const tiltWant = !(motionAllowed() || byTilt) || !L.landed ? 0 : v.kind === "focus" ? FOCUS_TILT : v.kind === "desk" && !byTilt ? REST_TILT : 0;
     tiltAmt.current += (tiltWant - tiltAmt.current) * (1 - Math.exp(-dt * 6));
     let aim = pointer;
-    if (v.kind === "focus") {
+    if (byTilt) aim = { x: holoInput.x, y: holoInput.y };
+    else if (v.kind === "focus") {
       // From the book's middle on screen (ndc y is up; the pointer's y is down).
       const c = focusAt.copy(g.position).project(camera);
       aim = { x: (pointer.x - c.x) * FOCUS_GAIN, y: (pointer.y + c.y) * FOCUS_GAIN };
@@ -339,7 +431,67 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
     }
   });
 
+  // The book answers at every size (Dvija, 18 Dec: on tablets and phones too, a tap brings it to the middle, a tap or swipe opens it).
   const interactive = () => viewRef.current.kind !== "case" && openNow.current <= 0.5;
+
+  // A touch screen has no hover, so the canvas is not catching the pointer when a tap lands (scene/hit.tsx): the tap reaches the page
+  // under it instead. Here a tap on the book (at rest, or waiting) still picks it up; and while it waits, a swipe across it opens it.
+  // Taps the scene did catch (the canvas is their target), and taps on the menu or any other control, are left alone.
+  const lastPick = useRef(0);
+  /** When the book view began, and when the book was first fully open in it (0: not yet): the tablet and phone opening's stages. */
+  const bookSince = useRef(0);
+  const openedAt = useRef(0);
+  const settled = useRef(true);
+  const stagingOn = useRef(false);
+  const glideFrom = useRef<BookPoseState | null>(null);
+  const leaveAt = useRef(0);
+  const pick = () => {
+    // One tap is one pick: the scene's own click and the page's click below can both see the same tap.
+    if (performance.now() - lastPick.current < 400) return;
+    lastPick.current = performance.now();
+    askMotion();
+    dispatch({ type: "clickBook" });
+  };
+  useEffect(() => {
+    const canvas = () => document.querySelector(".desk-canvas canvas, .desk-canvas");
+    const onBook = (x: number, y: number) => {
+      const p = toDesk(frameRef.current, x, y);
+      return overWaitingBook(p.x, p.y, pose.current);
+    };
+    const free = (t: EventTarget | null) =>
+      t instanceof Element && !t.closest("[data-blocks-scene], a, button, input, textarea, select, canvas") && !canvas()?.contains(t);
+    let down: { x: number; y: number; id: number } | null = null;
+    let swiped = 0;
+    const onDown = (e: PointerEvent) => {
+      down = viewRef.current.kind === "focus" && free(e.target) && onBook(e.clientX, e.clientY) ? { x: e.clientX, y: e.clientY, id: e.pointerId } : null;
+    };
+    const onUp = (e: PointerEvent) => {
+      const d = down;
+      down = null;
+      if (!d || d.id !== e.pointerId || viewRef.current.kind !== "focus") return;
+      const dx = e.clientX - d.x;
+      const dy = e.clientY - d.y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+        swiped = performance.now();
+        pick();
+      }
+    };
+    const onClick = (e: MouseEvent) => {
+      if (performance.now() - swiped < 500) return; // the click a mouse sends after a swipe
+      const k = viewRef.current.kind;
+      if ((k !== "desk" && k !== "focus") || openNow.current > 0.5 || !free(e.target) || !onBook(e.clientX, e.clientY)) return;
+      pick();
+    };
+    window.addEventListener("pointerdown", onDown, true);
+    window.addEventListener("pointerup", onUp, true);
+    window.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("pointerup", onUp, true);
+      window.removeEventListener("click", onClick);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const over = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     if (hovered.current || !interactive() || isBlocked(e)) return;
@@ -363,7 +515,7 @@ export default function DeskBook({ view, dispatch, open, frame }: { view: DeskVi
           onClick={(e) => {
             e.stopPropagation();
             if (!interactive() || isBlocked(e)) return;
-            dispatch({ type: "clickBook" });
+            pick();
           }}
         >
           {/* Upright book -> flat: -90 deg about X puts the cover on +Y and the head toward -Z (screen up); z squeezes the thickness. */}

@@ -1,42 +1,54 @@
-/* <Lab>: sits in a gallery card on the project sheet; sizes follow the sheet's --u (the Figma frame's px). */
+/* <Lab>: sits in a gallery card on the project sheet; sizes follow the sheet's --u (the Figma frame's px).
+   The piece sits centred on top with nothing behind it, and its controls run across underneath (Dvija, 18 Dec). */
 .lab {
-  --lab-ink: #212121;
-  --lab-muted: #6b6e73;
-  --lab-line: #d9dce0;
-  --lab-stage: #f3f3f3;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: calc(48 * var(--u));
+  --lab-ink: var(--grey-70);
+  --lab-muted: var(--grey-40);
+  --lab-line: var(--white-58);
+  --lab-field: var(--white-40);
+  --lab-off: var(--grey-20);
+  --lab-on-ink: var(--white-base);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(72 * var(--u));
   width: 100%;
-  align-items: start;
   color: var(--lab-ink);
   font-size: max(13px, calc(26 * var(--u)));
   line-height: 1.35;
   animation: lab-in 200ms ease-out both;
 }
+/* The dark theme (Dvija, 18 Dec): the sheet turns grey-70, so the controls take light ink. */
+:root[data-desk-theme="dark"] .lab {
+  --lab-ink: var(--grey-10);
+  --lab-muted: var(--grey-30);
+  --lab-line: var(--grey-50);
+  --lab-field: var(--grey-60);
+  --lab-off: var(--grey-50);
+  --lab-on-ink: var(--grey-80);
+}
 @keyframes lab-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+/* No backdrop and nothing clipped, so a piece that tilts or casts a shadow shows it whole. */
 .lab-stage {
   display: grid;
   place-items: center;
-  min-height: calc(560 * var(--u));
-  padding: calc(32 * var(--u));
-  border-radius: calc(12 * var(--u));
-  background: var(--lab-stage);
-  overflow: hidden;
+  width: 62%;
+  padding-top: calc(48 * var(--u));
 }
 .lab-side {
   display: flex;
   flex-direction: column;
-  gap: calc(28 * var(--u));
+  gap: calc(40 * var(--u));
+  width: 100%;
   min-width: 0;
 }
 .lab-controls {
-  display: flex;
-  flex-direction: column;
-  gap: calc(24 * var(--u));
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: calc(36 * var(--u)) calc(56 * var(--u));
+  align-items: start;
 }
 .lab-field {
   display: flex;
@@ -67,7 +79,7 @@
   padding: 8px 10px;
   border: 1px solid var(--lab-line);
   border-radius: 8px;
-  background: #fcfcfd;
+  background: var(--lab-field);
 }
 .lab input[type="range"] {
   width: 100%;
@@ -123,7 +135,7 @@
   height: 26px;
   padding: 3px;
   border-radius: 999px;
-  background: #c9ccd1;
+  background: var(--lab-off);
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -132,7 +144,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #f9fafb;
+  background: var(--lab-on-ink);
   transition: transform 0.15s ease;
 }
 .lab-switch[aria-checked="true"] {
@@ -153,7 +165,7 @@
   padding: 9px 16px;
   border-radius: 999px;
   background: var(--lab-ink);
-  color: #f9fafb;
+  color: var(--lab-on-ink);
   font-weight: 600;
   cursor: pointer;
 }
@@ -196,13 +208,12 @@
 }
 @media (max-width: 767px) {
   .lab {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: 28px;
     font-size: 14px;
   }
   .lab-stage {
-    min-height: 220px;
-    padding: 16px;
+    width: 100%;
+    padding-top: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -4,7 +4,7 @@ import { SHADE_W, shadeStops } from "../editorial/editorialShade.ts";
 import { loadAll as loadBoeing, paintLeft as paintBoeingLeft, type Imgs as BoeingImgs } from "../boeing/boeingArt.ts";
 import { PAGE_W as BOEING_W } from "../boeing/boeingContent.ts";
 import { rowBySlug } from "../../workIndex.ts";
-import { WX_FONTS, paintWorkIndex } from "../workIndexArt.ts";
+import { WX_FONTS, loadRowIcons, paintWorkIndex } from "../workIndexArt.ts";
 import { ARROW_PATH, BIND_DESK_PAGE, CONTENT, FH, FW, INK, LEFT_SRC, PRIMARY_LABEL, RIGHT, SECONDARY_LABEL, hasSpread, type SpreadContent, type SpreadSlug } from "./spreadContent.ts";
 
 /**
@@ -381,7 +381,7 @@ export async function paintSpreadPages(slug: string, t: { left: PageTarget; righ
   paint();
   if (slug === "bind-desk" || slug === "billy-and-buddy") cardUpListeners.add(paint);
   repaints.set(slug, paint);
-  const [loaded, , icon] = await Promise.all([loadLeftImages(slug), loadSpreadFonts(), loadRowIcon(slug)]);
+  const [loaded, , icon] = await Promise.all([loadLeftImages(slug), loadSpreadFonts(), loadRowIcon(slug), loadRowIcons()]);
   imgs = { ...loaded, icon };
   paint();
 }

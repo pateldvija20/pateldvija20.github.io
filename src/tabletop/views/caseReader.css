@@ -8,6 +8,28 @@
   z-index: 20;
   overflow: hidden;
   animation: tt-case-in 220ms ease-out backwards;
+  /* The desk's theme (tabletop.css; Dvija, 18 Dec), every neutral a step of the shade scale (index.css): the black ramp in dark,
+     the white ramp in light. caseTheme.ts reads these roles and sets the project's accent; this picks which accent shade the text uses. */
+  --case-bg: var(--black-base);
+  --case-ink: var(--black-05);
+  --case-muted: var(--black-20);
+  --case-raised: var(--black-54);
+  --case-sunken: var(--black-52);
+  --case-divider: var(--black-50);
+  --case-accent-text: var(--case-accent-dark);
+  --case-on-accent: var(--black-base);
+  color-scheme: dark;
+}
+:root[data-desk-theme="light"] .tt-case {
+  --case-bg: var(--white-base);
+  --case-ink: var(--white-100);
+  --case-muted: var(--white-90);
+  --case-raised: var(--white-56);
+  --case-sunken: var(--white-58);
+  --case-divider: var(--white-60);
+  --case-accent-text: var(--case-accent-light);
+  --case-on-accent: var(--white-100);
+  color-scheme: light;
 }
 @keyframes tt-case-in {
   from {
@@ -47,7 +69,7 @@
   padding: 6px 4px;
   border: none;
   background: none;
-  color: var(--cs-ink, #18191a);
+  color: var(--cs-ink, var(--grey-80));
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -57,7 +79,7 @@
 .tt-case-back:hover,
 .tt-case-back:active,
 .tt-case-back:focus-visible {
-  color: var(--cs-muted, #626262);
+  color: var(--cs-muted, var(--black-40));
   text-decoration: none;
   outline: none;
 }
@@ -94,9 +116,8 @@
    column where the old site left room for its lamp. Inline style sets justify-content, hence !important. */
 .tt-case nav[data-ui="Side navigation"] {
   justify-content: flex-start !important;
-  padding-top: 72px !important;
+  padding-top: 92px !important;
 }
-
 /* The project's accent (caseTheme.ts, Dvija 10 Dec): bold highlights in the text, and links in running text. Inline colours win. */
 .tt-case :is(strong, b) {
   color: var(--cs-accent);

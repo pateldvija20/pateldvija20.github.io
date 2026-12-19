@@ -7,6 +7,7 @@ import { fillGrain } from "./paperNoise.ts";
 import { STAMP, drawStampCanvas } from "./stamp.ts";
 import { fontFamily, typeFor, type Type } from "./editorialType.ts";
 import "./editorial.css";
+import { BLACK, GREY } from "../../shades.ts";
 
 /**
  * The editorial spread drawn on canvases: the Bind Desk's two pages (and the right page without its button) as the 3D book's page textures, so a
@@ -103,9 +104,9 @@ function paintPage(g: CanvasRenderingContext2D, side: 0 | 1, W: number, H: numbe
   const im = EDITORIAL.image;
   // The picture's resting shadow, as the page has it: a tight contact shadow and a soft one.
   g.save();
-  g.fillStyle = "#e9e7e3";
+  g.fillStyle = BLACK[5];
   for (const [oy, blur, a] of [[1, 2, 0.1], [2, 14, 0.06]] as const) {
-    g.shadowColor = `rgba(11,8,6,${a})`;
+    g.shadowColor = `${GREY[100]}${Math.round(a * 255).toString(16).padStart(2, "0")}`;
     g.shadowBlur = blur * f;
     g.shadowOffsetY = oy * f;
     g.beginPath();
@@ -117,7 +118,7 @@ function paintPage(g: CanvasRenderingContext2D, side: 0 | 1, W: number, H: numbe
   g.beginPath();
   g.roundRect(img.x, img.y, img.w, img.h, im.radius);
   g.clip();
-  g.fillStyle = "#e9e7e3";
+  g.fillStyle = BLACK[5];
   g.fillRect(img.x, img.y, img.w, img.h);
   if (pic && pic.naturalWidth > 0) {
     const k = Math.max(img.w / pic.naturalWidth, img.h / pic.naturalHeight);

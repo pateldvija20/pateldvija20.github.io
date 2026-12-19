@@ -8,6 +8,7 @@ import { heroRect, keepRect } from "../scene/liftState.ts";
 import type { ViewProps } from "../views.ts";
 import { caseExit, EXIT_MS, type LeaveOptions } from "./caseExit.ts";
 import "./caseReader.css";
+import CloseX from "../CloseX.tsx";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -131,9 +132,8 @@ export default function CaseReader({ view, dispatch }: ViewProps) {
         if ((e.target as HTMLElement).closest('[data-ui="Hero"]')) leave();
       }}
     >
-      <button type="button" className="tt-case-back" onClick={() => leave()}>
-        ← Back
-      </button>
+      {/* The way back to the book (Dvija, 18 Dec): the cross every view uses, plain here since the case study's chrome has no glass. */}
+      <CloseX label="Back to the book" plain onClick={() => leave()} />
       <CaseStudy key={slug} project={project} sections={sectionsFor(slug)} />
     </div>
   );

@@ -6,8 +6,8 @@ import { rowOf, useSectionFlip } from "./useSectionFlip.ts";
 import PageTurn from "./views/PageTurn.tsx";
 import { caseExit } from "./views/caseExit.ts";
 import { useNarrow } from "./views/useNarrow.ts";
-import { readFrame, readPlace, waitPoseFor } from "./bookPose.ts";
-import { deskFrame, toDesk, type Frame } from "./deskSpace.ts";
+import { BOOK_SIZE, openPoseFor, readPlace, spreadFrameFor, waitPoseFor } from "./bookPose.ts";
+import { DP_PER_UNIT, deskFrame, toDesk, toPx, type Frame } from "./deskSpace.ts";
 import { overWaitingBook } from "./waitHit.ts";
 import { leanOffset, leansIn } from "./lean.ts";
 import { motionAllowed, pointer, trackHolo, trackPointer } from "./pointerState.ts";
@@ -22,6 +22,7 @@ import DeskChrome, { type NavKey } from "./DeskChrome.tsx";
 import EyeCursor from "./EyeCursor.tsx";
 import "./tabletop.css";
 import "./flip.css";
+import CloseX from "./CloseX.tsx";
 
 type Action = DeskAction | { type: "set"; view: DeskView };
 
@@ -63,8 +64,8 @@ function viewKey(v: DeskView): keyof typeof VIEWS | null {
 /** The nav item a desk view belongs to (a case study is under Projects, the old canvas under Play). */
 function navKey(v: DeskView): NavKey | null {
   const k = viewKey(v);
-  // Writing has no item in the menu: it is reached by turning the page on from Playground (or back from About).
-  return k === "case" ? "work" : k === "writing" ? null : k;
+  // Writing is the Essay item (Dvija, 18 Dec).
+  return k === "case" ? "work" : k;
 }
 
 const SECTION_LINKS: { label: string; href: string; action: DeskAction }[] = [
@@ -81,13 +82,13 @@ function SectionNav({ dispatch }: { dispatch: (a: DeskAction) => void }) {
   return (
     <nav
       aria-label="Sections"
-      style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 5, display: "flex", flexWrap: "wrap", gap: "8px 24px", padding: "16px 24px", background: "#141414", color: "#E9E4D8" }}
+      style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 5, display: "flex", flexWrap: "wrap", gap: "8px 24px", padding: "16px 24px", background: "#141414", color: "#E2E4E6" }}
     >
       {SECTION_LINKS.map((l) => (
         <a
           key={l.href}
           href={l.href}
-          style={{ color: "#E9E4D8" }}
+          style={{ color: "#E2E4E6" }}
           onClick={(e) => {
             if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
@@ -154,7 +155,13 @@ function useLean(ref: React.RefObject<HTMLDivElement | null>, on: boolean) {
       cur.x += (want.x - cur.x) * k;
       cur.y += (want.y - cur.y) * k;
       const el = ref.current;
-      if (el) el.style.transform = Math.abs(cur.x) + Math.abs(cur.y) < 0.02 ? "" : `translate3d(${cur.x.toFixed(2)}px, ${cur.y.toFixed(2)}px, 0)`;
+      if (el) {
+        const still = Math.abs(cur.x) + Math.abs(cur.y) < 0.02;
+        el.style.transform = still ? "" : `translate3d(${cur.x.toFixed(2)}px, ${cur.y.toFixed(2)}px, 0)`;
+        // The UI (the nav, the theme switch, the crosses) holds still while the desk leans (Dvija, 18 Dec): it is moved back by as much (deskChrome.css).
+        el.style.setProperty("--lean-x", still ? "0px" : `${cur.x.toFixed(2)}px`);
+        el.style.setProperty("--lean-y", still ? "0px" : `${cur.y.toFixed(2)}px`);
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -235,14 +242,23 @@ export default function TabletopApp() {
 
   // Keep the address in step with the view. Odd addresses are rewritten to their canonical form.
   // The first run replaces an odd or legacy address with its canonical one, so Back does not stay on the same view.
+  // Each pushed entry remembers the address it came from. When the view heads back to exactly that address (Back on a case, closing
+  // the book, Esc), the app steps back in history instead of pushing, so the browser's own Back afterwards does not reopen what was
+  // just left. The popstate that step fires is ours, so `ownPop` tells the listener below to ignore it.
   const firstPath = useRef(true);
+  const ownPop = useRef(false);
   useEffect(() => {
     const path = viewToPath(view);
     const first = firstPath.current;
     firstPath.current = false;
-    if (path === window.location.pathname) return;
+    const here = window.location.pathname;
+    if (path === here) return;
+    const from = (window.history.state as { from?: string } | null)?.from;
     if (first) window.history.replaceState(null, "", path + window.location.search);
-    else window.history.pushState(null, "", path + window.location.search);
+    else if (from === path) {
+      ownPop.current = true;
+      window.history.back();
+    } else window.history.pushState({ from: here }, "", path + window.location.search);
   }, [view]);
 
   // Turning the page of the open book from one section to the next (and the browser's Back, which is the same thing).
@@ -258,9 +274,14 @@ export default function TabletopApp() {
     // and only then show the view the address names. A second Back during the fade just changes where it lands.
     const landing: { v: DeskView | null } = { v: null };
     const onPop = () => {
+      // Our own step back (see the address effect above): the view is already where the address now points.
+      if (ownPop.current) {
+        ownPop.current = false;
+        return;
+      }
       const v = pathToView(window.location.pathname);
       const c = viewToPath(v);
-      if (c !== window.location.pathname) window.history.replaceState(null, "", c);
+      if (c !== window.location.pathname) window.history.replaceState(window.history.state, "", c);
       landing.v = v;
       if (viewRef.current.kind === "case" && caseExit.leave) caseExit.leave({ scroll: false, then: () => dispatch({ type: "set", view: landing.v ?? v }) });
       else dispatch({ type: "set", view: v });
@@ -367,7 +388,23 @@ export default function TabletopApp() {
   // Where a book brought forward waits on this window: the desk's middle, or on a phone the middle of what is visible.
   const place = readPlace(frame, size.w, size.h);
   // The spread views lie on the open book, READ_SCALE larger than the desk's own scale (smaller on a short window, to clear the nav).
-  const spreadFrame = readFrame(frame, undefined, place.phone ? undefined : place.openScale);
+  // On the iPad it is the right page, filling the window (bookPose.ts readPlace).
+  const spreadFrame = spreadFrameFor(frame, place);
+  // Where the open book's right page is on a phone, for the page sheet to grow out of (phoneSheet.css ps-zoom): the open spread's right
+  // page, where the book starts its close-in from (the sheet and the book then grow together: DeskBook PHONE_GLIDE_MS).
+  useEffect(() => {
+    if (!place.phone) return;
+    const open = openPoseFor(place);
+    const spine = toPx(frame, open.x, open.y);
+    const pw = BOOK_SIZE.w * DP_PER_UNIT * open.scale * frame.scale;
+    const ph = BOOK_SIZE.h * DP_PER_UNIT * open.scale * frame.scale;
+    const s = pw / Math.max(1, size.w);
+    const st = document.documentElement.style;
+    st.setProperty("--rp-x", `${spine.x}px`);
+    st.setProperty("--rp-y", `${spine.y - ph / 2}px`);
+    st.setProperty("--rp-s", `${s}`);
+    st.setProperty("--rp-h", `${ph / s}px`);
+  }, [place, frame, size.w]);
 
   return (
     <div className="desk">
@@ -380,7 +417,6 @@ export default function TabletopApp() {
           // A book is waiting: a click on the bare desk puts it back (the book, above, takes its own clicks).
           <div
             className="desk-catch"
-            data-cursor-close
             onPointerMove={(e) => {
               // Over the waiting book a click opens it, so no close cross there (Dvija, 17 Dec): drop the hook while the pointer is on the cover.
               const p = toDesk(frame, e.clientX, e.clientY);
@@ -391,8 +427,7 @@ export default function TabletopApp() {
               // A click on the waiting book or its tabs is the scene's (R3F sees it on the page and opens the book): do nothing here, or the two would cancel out.
               const p = toDesk(frame, e.clientX, e.clientY);
               if (overWaitingBook(p.x, p.y, waitPoseFor(place))) return;
-              // The desk is dark behind the book, so the résumé is not there to click: anywhere else puts the book back.
-              dispatch({ type: "back" });
+              // Only the cross puts the book back (Dvija, 18 Dec): a click on the bare desk does nothing.
             }}
           />
         ) : null}
@@ -421,16 +456,19 @@ export default function TabletopApp() {
             <Full shown dispatch={dispatch} view={view} frame={frame} />
           </Suspense>
         ) : null}
-        {/* Over an open book too (Dvija, 11 Dec): its clock, theme switch and menu stay, with a cross at the top left to close it. Phones have
-            their own sheet with a back button. */}
+        {/* Over an open book too (Dvija, 11 Dec): its clock, theme switch and menu stay, with a cross at the top left to close it. On
+            phones too, over the page sheet (Dvija's phone screens, 18 Dec). */}
         <DeskChrome
-          shown={revealed && (view.kind === "desk" || view.kind === "focus" || (view.kind === "book" && !narrow))}
+          shown={revealed && (view.kind === "desk" || view.kind === "focus" || view.kind === "book")}
           onDesk={revealed && view.kind === "desk"}
           open={view.kind === "book" ? view.section : null}
           active={navKey(view)}
           frame={frame}
           dispatch={dispatch}
+          steps={narrow && view.kind === "book" ? { prev: !!prevStopOf(stopOf(view)!), next: !!nextStopOf(stopOf(view)!) } : null}
         />
+        {/* A book waiting on the desk: the same way-out cross as an open book (Dvija, 18 Dec), besides a click on the bare desk. */}
+        {view.kind === "focus" && revealed ? <CloseX label="Put the book back" glass="clear" onClick={() => dispatch({ type: "back" })} /> : null}
         {gone ? null : <Opening onReveal={() => setRevealed(true)} onGone={() => setGone(true)} />}
       </div>
     </div>
