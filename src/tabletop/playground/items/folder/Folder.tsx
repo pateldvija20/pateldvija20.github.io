@@ -4,14 +4,14 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
 } from "react"
-import CloseX from "../../../CloseX"
 
 /**
  * The file folder from the first Scattered desk, as a Playground piece (Figma 123:16451, "file_dark"; Dvija, 19 Dec).
  *
  * Figma wires the variants with prototype interactions, and this follows them:
- *   state1 (tilted) --hover--> state2 (square) --click--> state3 (open, six sheets in the pocket)
+ *   state1 (tilted) --hover--> state3 (open, six sheets in the pocket; Dvija, 19 Dec: hover opens it, leaving shuts it again)
  *   a sheet --click--> state4 (it lifts out above the folder) --> state5 (it lands in front) --> state6 (the folder shuts behind it)
  * Added on Dvija's answers: hovering a sheet in the open folder raises it a little and any sheet can be pulled; the sheets carry
  * made-up project names; a cross puts the pulled sheet back. Later the same day: no outlines on the sheets or covers, each sheet
@@ -306,17 +306,39 @@ const CSS = `
 }
 .fd-full .fd-tab { left: 28px; top: 22px; font-size: 16px; }
 .fd-full .fd-dot { background: #2f2f2f; }
+/* Grown, the sheet reads as one column (Dvija, 19 Dec): the title, its line, the picture across the width, then the text. */
 .fd-full .fd-doc {
-  inset: 84px 56px 56px;
-  grid-template-columns: 1fr 34%;
-  column-gap: 56px;
+  inset: 84px clamp(24px, 7cqw, 56px) clamp(24px, 7cqw, 56px);
+  display: flex;
+  flex-direction: column;
   transition: opacity 220ms ease;
 }
 .fd-full[data-open] .fd-doc { opacity: 1; transition-delay: 220ms; }
-.fd-full .fd-doc h3 { font-size: clamp(32px, 5cqw, 64px); }
-.fd-full .fd-meta { font-size: 18px; }
+.fd-full .fd-doc h3 { font-size: clamp(30px, 6cqw, 56px); }
+.fd-full .fd-meta { margin-top: 10px; font-size: 18px; }
+.fd-full .fd-art { order: 3; flex: 1 1 auto; min-height: 120px; margin-top: 32px; }
+.fd-full .fd-lines { order: 4; flex: none; align-self: flex-start; width: 100%; max-width: 560px; margin-top: 32px; }
 .fd-full .fd-lines i { height: 14px; }
-.fd-full-x { position: absolute; top: 14px; right: 14px; }
+/* The cross: a flat button in the paper's ink, no glass (Dvija, 19 Dec), level with the tab. */
+.fd-x {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(47 47 47 / 0.08);
+  color: #2f2f2f;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.fd-x:hover { background: rgb(47 47 47 / 0.14); }
+.fd-x:active { transform: scale(0.94); }
+.fd-x:focus-visible { outline: 2px solid #2f2f2f; outline-offset: 2px; }
 .fd-bg {
   position: absolute;
   inset: 0;
@@ -487,6 +509,26 @@ export default function Folder() {
     phase === "pull" || phase === "lift" ? FOLDER_Y.low : FOLDER_Y.mid
   const tilt = phase === "rest" && !hoverFolder ? REST_TILT : 0
 
+  // Hover opens the folder and leaving shuts it (Dvija, 19 Dec). A short grace before shutting, so the pointer can cross the gap
+  // while the panel changes shape. Touch and the keyboard still open it with a tap or Enter (the hit button below).
+  // The same rule shuts it when a put-back sheet has dropped in and the pointer is already elsewhere.
+  const mouse = useRef(false)
+  const enterFolder = (e: ReactPointerEvent) => {
+    mouse.current = e.pointerType === "mouse"
+    setHoverFolder(true)
+    if (mouse.current && phase === "rest") setPhase("open")
+  }
+  const leaveFolder = (e: ReactPointerEvent) => {
+    mouse.current = e.pointerType === "mouse"
+    setHoverFolder(false)
+    setHoverSheet(null)
+  }
+  useEffect(() => {
+    if (phase !== "open" || hoverFolder || !mouse.current) return
+    const t = window.setTimeout(() => setPhase("rest"), 260)
+    return () => window.clearTimeout(t)
+  }, [phase, hoverFolder])
+
   const pull = (i: number) => {
     if (phase !== "open") return
     setPicked(i)
@@ -529,11 +571,8 @@ export default function Folder() {
             <div
               className="fd-folder"
               style={{ top: folderY, transform: `rotate(${tilt}deg)` }}
-              onPointerEnter={() => setHoverFolder(true)}
-              onPointerLeave={() => {
-                setHoverFolder(false)
-                setHoverSheet(null)
-              }}
+              onPointerEnter={enterFolder}
+              onPointerLeave={leaveFolder}
             >
               <div className="fd-back">
                 <Panel d={BACK_PATH} />
@@ -663,9 +702,11 @@ export default function Folder() {
             <span className="fd-art" />
           </span>
           {phase === "full" ? (
-            <div className="fd-full-x">
-              <CloseX inline glass="clear" label="Put the sheet back" onClick={() => setPhase("shrink")} />
-            </div>
+            <button type="button" className="fd-x" aria-label="Put the sheet back" title="Put the sheet back" onClick={() => setPhase("shrink")}>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+                <path d="m2 2 10 10M12 2 2 12" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+            </button>
           ) : null}
         </div>
       ) : null}

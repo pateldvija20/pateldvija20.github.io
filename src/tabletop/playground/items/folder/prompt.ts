@@ -9,14 +9,14 @@ export const FOLDER_PROMPT: string = `Build an interactive file folder component
 
 ## States (each part moves between poses with a 0.3-0.4s ease-out, so changing your mind mid-move retargets smoothly)
 1. **Rest.** The closed folder is tilted -5deg. The sheets sit behind the front panel; two of them are slightly askew (+4deg and -4deg) so their edges peek past the top.
-2. **Hover.** The folder straightens to 0deg.
-3. **Open (click).** The front panel folds down towards the viewer about its bottom edge: \`transform-origin: 50% 100%; transform: perspective(6000px) rotateX(-59deg)\`, so it becomes short and flares wider at the top. The six sheets step down the pocket, each ~35px lower and a little wider than the one behind it, so every tab label shows. Their lower parts stay hidden inside the pocket (clip-path on each sheet).
+2. **Hover.** The folder straightens to 0deg and opens at once (with a mouse; on touch or the keyboard a tap or Enter opens it). Leaving the folder shuts it again after a ~0.2s grace, so crossing the gap while it changes shape does not flicker.
+3. **Open.** The front panel folds down towards the viewer about its bottom edge: \`transform-origin: 50% 100%; transform: perspective(6000px) rotateX(-59deg)\`, so it becomes short and flares wider at the top. The six sheets step down the pocket, each ~35px lower and a little wider than the one behind it, so every tab label shows. Their lower parts stay hidden inside the pocket (clip-path on each sheet).
 4. **Peek.** In the open folder, hovering (or focusing) a sheet raises it ~34px out of the pocket.
 5. **Pull (click a sheet).** The sheet rises straight up until it clears the front panel completely, while the folder moves down to make room.
 6. **Land.** After ~0.3s it comes down in front of the folder at full size and its contents fade in: a big title, a meta line (kind and date), a few grey skeleton text lines and a coloured block on the right.
 7. **Shut.** After another ~0.3s the folder closes behind the sheet.
-8. **Grow.** Then the sheet grows from where it rests to fill the whole box (24px in from its edges, ~0.45s ease-out, animating its left, top, width and height), and its contents fade in once it has grown.
-9. **Put back.** A round close button (x) at the grown sheet's top right, or Escape, shrinks it back onto the folder and runs the chain backwards: the sheet rises back over the front panel (so it never passes through it), then drops into its place in the pocket.
+8. **Grow.** Then the sheet grows from where it rests to fill the whole box (24px in from its edges, ~0.45s ease-out, animating its left, top, width and height), and its contents fade in once it has grown, stacked in one column: the title, the meta line, the coloured block across the full width (taking the spare height), then the skeleton lines.
+9. **Put back.** A flat round close button (x, 36px, ink at 8% opacity, no glass or shadow) at the grown sheet's top right, or Escape, shrinks it back onto the folder and runs the chain backwards: the sheet rises back over the front panel (so it never passes through it), then drops into its place in the pocket.
 - Clicking the open front panel closes the folder to its tilted rest.
 
 ## Details

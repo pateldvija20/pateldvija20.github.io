@@ -181,14 +181,14 @@ const FOLDER: PlayProject = {
   label: "UI component",
   chips: ["UI"],
   date: "Dec ‘26",
-  // A loop of the folder opening, a sheet pulled out to full size and put back, recorded from the live piece (Dvija, 19 Dec).
+  // A loop of the folder opening on hover, a sheet pulled out to full size and put back, recorded from the live piece (Dvija, 19 Dec).
   cover: { src: "/assets/playground/folder/loop.mp4" },
-  body: "The file folder from the first version of my desk, back as a piece of its own. Hover to straighten it, click to open it, then pull a sheet out.",
+  body: "The file folder from the first version of my desk, back as a piece of its own. Hover to open it, then pull a sheet out.",
   cards: [
     {
       kind: "tool",
       load: () => import("./items/folder/Folder.tsx"),
-      label: "The folder, live: hover to straighten it, click to open it, click a sheet to pull it out",
+      label: "The folder, live: hover to open it, click a sheet to pull it out",
     },
   ],
   copy: {
