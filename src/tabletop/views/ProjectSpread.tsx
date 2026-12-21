@@ -125,7 +125,7 @@ export default function ProjectSpread({ slug, frame, dispatch }: { slug: string;
     }
   }
   if (narrow) {
-    const img = content ? ({ "--bg": content.heroBg || "var(--white-56)", aspectRatio: `${1 / content.aspect}` } as CSSProperties) : undefined;
+    const img = content ? ({ "--bg": content.heroBg || "var(--black-0)", aspectRatio: `${1 / content.aspect}` } as CSSProperties) : undefined;
     return (
       <PhoneSheet label={title} className="pj-sheet" backLabel="Work" onBack={() => dispatch({ type: "openSection", section: "work" })}>
         {content ? (

@@ -23,6 +23,8 @@ export type PlayCard =
       bg?: string;
       /** Half width: runs of half cards sit two to a row. */
       half?: boolean;
+      /** Two rows tall on the left of a two-column block, the next two half cards stacked beside it (the Icons' phone, Dvija 21 Dec). */
+      tall?: boolean;
       /** A small looping clip of the piece in use, shown at the card's top right above the live component. */
       pip?: { src: string; webm?: string; poster: string; label: string };
     }
@@ -64,9 +66,9 @@ export type PlayProject = {
   body: string;
   cards: PlayCard[];
   /** The project's picture on the Playground spread, cropped to fill (`pos` as CSS object-position). None: a "coming soon" panel. */
-  cover?: { src: string; pos?: string; /** "contain": the picture is shown whole on its own margin colour, never cropped. */ fit?: "contain" };
+  cover?: { src: string; pos?: string; /** "contain": the picture is shown whole on its own margin colour, never cropped. */ fit?: "contain"; };
   /** A composed thumbnail for the current slide in place of `cover`, by name (the view maps it to its component, so this file stays loadable by the tests). */
-  thumb?: "hacksvit" | "stamp";
+  thumb?: "hacksvit" | "stamp" | "icons" | "onboarding";
   placeholder?: boolean;
   /** The pill on the project's page in place of its categories (the Folder: "UI component"; Dvija, 19 Dec). Without it the pill shows playCat, as the grid does. */
   label?: string;
@@ -216,7 +218,7 @@ const STICKERS: PlayProject = {
   body: "Six stickers in three styles, for a light and a dark page. Each one acts out its idea. On its own card, drag the two lines to compare the styles; on the mat, pick a sticker up to peel it off and move it.",
   cards: [
     // The show reel first, then the singles two to a row, then the mat (Dvija, 19 Dec).
-    { kind: "video", src: "/assets/playground/stickers/loop.mp4", poster: "/assets/playground/stickers/poster.jpg", label: "The show reel: the stickers switching styles, then all eighteen dropping on the mat", ratio: 900 / 800 },
+    { kind: "video", src: "/assets/playground/stickers/loop.mp4", poster: "/assets/playground/stickers/poster.jpg", label: "The show reel: the stickers swapping and acting, one in all three styles, a corner peel, then all eighteen in a grid scattering onto the mat", ratio: 900 / 800 },
     stickerCard((m) => m.BalanceCard, "The balance sticker: drag the lines to compare its three styles"),
     stickerCard((m) => m.MagnifierCard, "The magnifier sticker: drag the lines to compare its three styles"),
     stickerCard((m) => m.PuzzleCard, "The puzzle sticker: drag the lines to compare its three styles"),
@@ -226,6 +228,90 @@ const STICKERS: PlayProject = {
     stickerCard((m) => m.Mat, "All eighteen stickers on the cutting mat: pick one up to peel it off and move it", false),
   ],
   cover: { src: "/assets/playground/stickers/loop.mp4" },
+};
+
+const iconCard = (pick: (m: typeof import("./items/icons/Icons.tsx")) => ComponentType, label: string): PlayCard => ({
+  kind: "tool",
+  load: () => import("./items/icons/Icons.tsx").then((m) => ({ default: pick(m) })),
+  label,
+  half: true,
+});
+
+/** A use-case scene for the Icons page: the icons at work in made-up product UI, looping on its own. */
+const sceneCard = (pick: (m: typeof import("./items/icons/Scenes.tsx")) => ComponentType, label: string, half = false, tall = false): PlayCard => ({
+  kind: "tool",
+  load: () => import("./items/icons/Scenes.tsx").then((m) => ({ default: pick(m) })),
+  label,
+  half,
+  tall,
+});
+
+/**
+ * The Icons (Dvija, 21 Dec; Figma 403:8755): all ten on their tiles across the top, then a card per icon two to a row, with four
+ * use-case scenes mixed in among them (no show reel: the scenes show the icons in use instead).
+ */
+const ICONS_PROJECT: PlayProject = {
+  slug: "icons",
+  title: "Icons",
+  tag: "Exploration",
+  label: "Icon exploration",
+  chips: ["Motion", "Icon"],
+  date: "Dec ‘26",
+  thumb: "icons",
+  body: "Ten topic icons in one family: soft 2.5D shapes, black bodies and bright accents, each on a pale tile of its own colour. Every icon acts out its topic on a gentle loop; watch them at work too in a social post, a dashboard, community cards and a phone screen.",
+  cards: [
+    {
+      kind: "tool",
+      load: () => import("./items/icons/Icons.tsx").then((m) => ({ default: m.ReelCard })),
+      label: "All ten icons on their tiles, each acting out its topic in turn",
+    },
+    iconCard((m) => m.DesignCard, "The design icon, on loop: the brush paints a Z"),
+    sceneCard((m) => m.SocialScene, "In use: a social post announcing a design sprint, with the icons as its avatar, tag and reactions", true),
+    iconCard((m) => m.MemeCard, "The meme icon, on loop: it laughs"),
+    iconCard((m) => m.MarketingCard, "The marketing icon, on loop: the reactions stream out"),
+    sceneCard((m) => m.DashboardScene, "In use: a desktop dashboard with the icons as its navigation, stat badges and chart legend"),
+    iconCard((m) => m.FinanceCard, "The finance icon, on loop: the coins flip"),
+    iconCard((m) => m.WalletCard, "The wallet icon, on loop: it squeezes and springs open"),
+    sceneCard((m) => m.PhoneScene, "In use: a phone topic picker, choosing interests by their icons", true, true),
+    iconCard((m) => m.StartupCard, "The startup icon, on loop: the flame flares"),
+    iconCard((m) => m.Web3Card, "The web3 icon, on loop: the block turns and slots in"),
+    iconCard((m) => m.ChatCard, "The community icon, on loop: the bubbles talk"),
+    iconCard((m) => m.CodingCard, "The coding icon, on loop: it types"),
+    sceneCard((m) => m.CardsScene, "In use: community cards, a cursor clicking Join on each as its art plays"),
+    iconCard((m) => m.VideoCard, "The video editing icon, on loop: the pen presses play"),
+  ],
+};
+
+const onboardingCard = (pick: (m: typeof import("./items/onboarding/cards.tsx")) => ComponentType, label: string, half = true): PlayCard => ({
+  kind: "tool",
+  load: () => import("./items/onboarding/cards.tsx").then((m) => ({ default: pick(m) })),
+  label,
+  half,
+});
+
+const OB = "/assets/playground/onboarding";
+
+/** The onboarding (Dvija, 20–21 Dec; Figma 195:39239): the welcome screens rebuilt as a working onboarding for a made-up learning app. */
+const ONBOARDING: PlayProject = {
+  slug: "onboarding",
+  title: "Onboarding",
+  tag: "Exploration",
+  label: "Onboarding animation",
+  chips: ["UI", "Motion"],
+  date: "Dec ‘26",
+  // One lap of the full flow, recorded from the live piece (tools/onboarding-review/record.mjs).
+  // The grid card shows the pictures live (Dvija, 21 Dec: the zoomed clip looked blurred).
+  thumb: "onboarding",
+  cover: { src: `${OB}/loop.mp4` },
+  // A draft line until Dvija's paragraph arrives.
+  body: "Four welcome screens for Cohort, a made-up learning community, rebuilt as a working onboarding. Each screen acts out what the app does: chats rolling through a spotlight, live events dropping in, weekly challenges shuffling to the front and a deck of open mics fanning out. The flow plays on its own; swipe, drag or click a dot to move through it.",
+  cards: [
+    onboardingCard((m) => m.FlowCard, "The onboarding, live: swipe, drag or click a dot to move through the four screens", false),
+    onboardingCard((m) => m.ChatCard, "Screen 1: chats roll through the spotlight and replies pop up"),
+    onboardingCard((m) => m.EventsCard, "Screen 2: live event cards drop in and settle"),
+    onboardingCard((m) => m.ChallengesCard, "Screen 3: three challenges take turns at the front, each with its applicant"),
+    onboardingCard((m) => m.DeckCard, "Screen 4: the open mic card fans out into a deck"),
+  ],
 };
 
 const STAMP: PlayProject = {
@@ -253,11 +339,10 @@ export const PLAY_PROJECTS: PlayProject[] = [
   // Chips from Dvija's list (16 Dec); the Puzzle tool was dropped.
   FOLDER,
   STICKERS,
-  soon("lamp-swing", "Lamp & swing", "Exploration", ["3D"]),
   soon("letter", "Letter", "Exploration", ["UI"]),
   STAMP,
-  soon("icons", "Icons", "Exploration", ["Motion", "Icon"]),
-  soon("onboarding", "Onboarding", "Exploration", ["Motion"]),
+  ICONS_PROJECT,
+  ONBOARDING,
   soon("nouri", "Nouri + meal planner", "Projects", ["UI"]),
   soon("aletheia", "Aletheia", "Projects", ["UI"]),
   soon("knora", "Knora", "Projects", ["UI"]),

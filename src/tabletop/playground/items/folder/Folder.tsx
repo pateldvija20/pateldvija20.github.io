@@ -131,14 +131,14 @@ const PAPERS: (Swatch & { edge: string })[] = [
 ]
 const BACKDROPS: Swatch[] = [
   // The card's own colour, so the box is light in the light theme and dark in the dark one (Dvija, 19 Dec).
-  { key: "grey", label: "Card background", color: "var(--paper)", ring: "#a6a7a8" },
+  { key: "grey", label: "Card background", color: "var(--paper)", ring: "#acadad" },
   {
     key: "yellow",
     label: "Banana background",
     color: "#fdf6d6",
     ring: "#c9b25c",
   },
-  { key: "ink", label: "Ink background", color: "#121213", ring: "#797a7b" },
+  { key: "ink", label: "Ink background", color: "#121313", ring: "#797a7a" },
 ]
 
 /**
@@ -355,8 +355,8 @@ const CSS = `
   padding: 6px 8px 6px 16px;
   border-radius: 999px;
   white-space: nowrap;
-  background: rgb(249 250 252 / 0.55);
-  box-shadow: 0 0 0 1px rgb(155 155 156 / 0.28), 0 1px 1px rgb(40 28 18 / 0.05), 0 4px 12px rgb(40 28 18 / 0.07);
+  background: rgb(249 250 250 / 0.55);
+  box-shadow: 0 0 0 1px rgb(155 156 156 / 0.28), 0 1px 1px rgb(40 28 18 / 0.05), 0 4px 12px rgb(40 28 18 / 0.07);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   color: #555556;
@@ -364,8 +364,8 @@ const CSS = `
 }
 .fd-bar[data-bg="ink"],
 :root[data-desk-theme="dark"] .fd-bar[data-bg="grey"] {
-  background: rgb(249 250 252 / 0.1);
-  box-shadow: 0 0 0 1px rgb(249 250 252 / 0.14), 0 4px 12px rgb(6 6 7 / 0.2);
+  background: rgb(249 250 250 / 0.1);
+  box-shadow: 0 0 0 1px rgb(249 250 250 / 0.14), 0 4px 12px rgb(6 7 7 / 0.2);
   color: #c4c4c5;
 }
 .fd-group { display: flex; align-items: center; gap: 6px; }
@@ -381,7 +381,7 @@ const CSS = `
   cursor: pointer;
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
-.fd-pill[aria-checked="true"] { box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 2px rgb(249 250 252 / 0.9), 0 0 0 4px var(--ring); }
+.fd-pill[aria-checked="true"] { box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 2px rgb(249 250 250 / 0.9), 0 0 0 4px var(--ring); }
 .fd-pill:active { transform: scale(0.92); }
 .fd-pill:focus-visible { outline: 2px solid #2f7cf6; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {

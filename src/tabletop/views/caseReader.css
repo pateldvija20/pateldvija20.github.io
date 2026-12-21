@@ -11,24 +11,24 @@
   /* The desk's theme (tabletop.css; Dvija, 18 Dec), every neutral a step of the shade scale (index.css): the black ramp in dark,
      the white ramp in light. caseTheme.ts reads these roles and sets the project's accent; this picks which accent shade the text uses. */
   --case-bg: var(--black-base);
-  --case-ink: var(--black-05);
-  --case-muted: var(--black-20);
-  --case-raised: var(--black-54);
-  --case-sunken: var(--black-52);
-  --case-divider: var(--black-50);
+  --case-ink: var(--black-0);
+  --case-muted: var(--black-10);
+  --case-raised: var(--dark-grey-50);
+  --case-sunken: var(--dark-grey-20);
+  --case-divider: var(--black-40);
   --case-accent-text: var(--case-accent-dark);
   --case-on-accent: var(--black-base);
   color-scheme: dark;
 }
 :root[data-desk-theme="light"] .tt-case {
   --case-bg: var(--white-base);
-  --case-ink: var(--white-100);
-  --case-muted: var(--white-90);
-  --case-raised: var(--white-56);
-  --case-sunken: var(--white-58);
-  --case-divider: var(--white-60);
+  --case-ink: var(--black-40);
+  --case-muted: var(--light-grey-40);
+  --case-raised: var(--black-0);
+  --case-sunken: var(--black-0);
+  --case-divider: var(--light-grey-0);
   --case-accent-text: var(--case-accent-light);
-  --case-on-accent: var(--white-100);
+  --case-on-accent: var(--black-40);
   color-scheme: light;
 }
 @keyframes tt-case-in {
@@ -69,7 +69,7 @@
   padding: 6px 4px;
   border: none;
   background: none;
-  color: var(--cs-ink, var(--grey-80));
+  color: var(--cs-ink, var(--dark-grey-40));
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -79,7 +79,7 @@
 .tt-case-back:hover,
 .tt-case-back:active,
 .tt-case-back:focus-visible {
-  color: var(--cs-muted, var(--black-40));
+  color: var(--cs-muted, var(--black-30));
   text-decoration: none;
   outline: none;
 }

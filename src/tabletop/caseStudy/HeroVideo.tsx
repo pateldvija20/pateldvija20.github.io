@@ -37,7 +37,7 @@ export function HeroVideo({ className = "" }: { className?: string }) {
     <div className={`relative h-full w-full select-none overflow-hidden ${className}`} style={{ containerType: "size" }} aria-hidden>
       <img src={`${DIR}/documents.jpg`} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
       {/* Darkens the photo so the window stays the brightest thing in the frame. */}
-      <div className="absolute inset-0" style={{ background: "color-mix(in srgb, var(--grey-70) 50%, transparent)" }} />
+      <div className="absolute inset-0" style={{ background: "color-mix(in srgb, var(--dark-grey-20) 50%, transparent)" }} />
       {/* As wide as the box allows while keeping an 11% margin above and below. */}
       <div
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden"
@@ -45,8 +45,8 @@ export function HeroVideo({ className = "" }: { className?: string }) {
           width: `min(80cqw, ${78 * RATIO}cqh)`,
           aspectRatio: `${RATIO}`,
           borderRadius: 8,
-          boxShadow: "0 1px 0 color-mix(in srgb, var(--grey-80) 6%, transparent), 0 18px 48px -16px rgba(83, 62, 20, 0.28)",
-          outline: "1px solid color-mix(in srgb, var(--grey-80) 8%, transparent)",
+          boxShadow: "0 1px 0 color-mix(in srgb, var(--dark-grey-40) 6%, transparent), 0 18px 48px -16px rgba(83, 62, 20, 0.28)",
+          outline: "1px solid color-mix(in srgb, var(--dark-grey-40) 8%, transparent)",
           background: "var(--white-base)",
         }}
       >

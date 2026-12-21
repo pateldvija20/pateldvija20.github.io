@@ -1,26 +1,26 @@
 /* The Writing book's open spread (Dvija, 16 Dec). Each page holds its Figma frame (1238.5 x 1601) at Figma px, scaled to
    cover the page by WritingSpread.tsx. Left: the "Writing thumbnail" art. Right: the "index page" list, which is the page
-   white on the light desk and a dark grey (var(--grey-70)) with light text on the dark one. Never pure black or white. */
+   white on the light desk and a dark grey (var(--dark-grey-20)) with light text on the dark one. Never pure black or white. */
 .wr-box {
   position: absolute;
   z-index: 10;
   pointer-events: auto;
   animation: wr-in 240ms ease-out 800ms both;
 
-  /* The index page is light on both desks (Dvija, 16 Dec): the page white on the light desk; var(--grey-70) with light text on the dark one (paper.ts RIGHT_PAGE). */
-  --wr-page: var(--white-20);
-  --wr-ink: var(--grey-60);
-  --wr-dim: var(--grey-40);
-  --wr-rule: color-mix(in srgb, var(--grey-70) 10%, transparent);
-  --wr-hover: color-mix(in srgb, var(--grey-70) 3.5%, transparent);
+  /* The index page is light on both desks (Dvija, 16 Dec): the page white on the light desk; var(--dark-grey-20) with light text on the dark one (paper.ts RIGHT_PAGE). */
+  --wr-page: var(--white-10);
+  --wr-ink: var(--dark-grey-0);
+  --wr-dim: var(--light-grey-30);
+  --wr-rule: color-mix(in srgb, var(--dark-grey-20) 10%, transparent);
+  --wr-hover: color-mix(in srgb, var(--dark-grey-20) 3.5%, transparent);
 }
 :root[data-desk-theme="dark"] .wr-box,
 :root[data-desk-theme="dark"] .wr-col {
-  --wr-page: var(--grey-70);
-  --wr-ink: var(--grey-10);
-  --wr-dim: var(--grey-30);
-  --wr-rule: color-mix(in srgb, var(--white-10) 9%, transparent);
-  --wr-hover: color-mix(in srgb, var(--white-10) 3%, transparent);
+  --wr-page: var(--dark-grey-20);
+  --wr-ink: var(--light-grey-0);
+  --wr-dim: var(--light-grey-20);
+  --wr-rule: color-mix(in srgb, var(--white-0) 9%, transparent);
+  --wr-hover: color-mix(in srgb, var(--white-0) 3%, transparent);
 }
 .wr-inner {
   position: absolute;
@@ -127,12 +127,12 @@ a.wr-link:focus-visible {
   gap: 8px;
   box-sizing: border-box;
   padding: 0 0 32px; /* the sheet's own 20 px margin, as the other pages */
-  background: var(--wr-page, var(--white-20));
-  --wr-page: var(--white-20);
-  --wr-ink: var(--grey-60);
-  --wr-dim: var(--grey-40);
-  --wr-rule: color-mix(in srgb, var(--grey-70) 10%, transparent);
-  --wr-hover: color-mix(in srgb, var(--grey-70) 3.5%, transparent);
+  background: var(--wr-page, var(--white-10));
+  --wr-page: var(--white-10);
+  --wr-ink: var(--dark-grey-0);
+  --wr-dim: var(--light-grey-30);
+  --wr-rule: color-mix(in srgb, var(--dark-grey-20) 10%, transparent);
+  --wr-hover: color-mix(in srgb, var(--dark-grey-20) 3.5%, transparent);
 }
 .wr-banner {
   position: relative;
@@ -159,10 +159,20 @@ a.wr-link:focus-visible {
   flex: 0 0 96px;
   font-size: var(--type-body-s);
 }
-/* H3 (type/type.css) at the list's 500. */
+/* Body L (type/type.css) at the list's 500, the kind Body S (Dvija, 21 Dec: H3 read too big). */
 .wr-col .wr-title {
-  font-size: var(--type-h3);
-  line-height: var(--lh-h3);
+  font-size: var(--type-body-l);
+  line-height: var(--lh-body-l);
+}
+/* The list in the middle of the page's height (Dvija, 21 Dec), not at its top. */
+.ps-body:has(> .wr-col) {
+  display: flex;
+  flex-direction: column;
+}
+.ps-body > .wr-col {
+  flex: 1 0 auto;
+  justify-content: center;
+  width: 100%;
 }
 
 @keyframes wr-in {

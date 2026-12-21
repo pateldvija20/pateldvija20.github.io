@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { WHITE } from "../shades";
+import { WHITE, BLACK } from "../shades";
 
 /**
  * The case-study pages follow the desk's theme (Dvija, 18 Dec): the black ramp of the shade scale in dark, the white ramp in light
@@ -17,9 +17,9 @@ const ACCENT: Record<string, string> = {
   "billy-and-buddy": "#A3EFE6",
   solace: "#82C147",
 };
-/** The light theme's page and type (white Base and white 100; shades.ts), which the accent text is checked against. */
+/** The light theme's page and type (white Base and black 40; shades.ts), which the accent text is checked against. */
 const LIGHT_BG = WHITE.base;
-const LIGHT_INK = WHITE[100];
+const LIGHT_INK = BLACK[40];
 
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 /** `a` moved toward `b` by t (0..1), as #rrggbb. */

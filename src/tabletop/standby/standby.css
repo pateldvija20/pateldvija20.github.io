@@ -10,9 +10,9 @@
   height: 258px;
   /* A thin dark bezel round the screen. */
   padding: 1.5px;
-  border: 1px solid var(--grey-base);
+  border: 1px solid var(--light-grey-base);
   border-radius: 19px;
-  background: linear-gradient(145deg, var(--grey-60), var(--grey-90));
+  background: linear-gradient(145deg, var(--dark-grey-0), var(--dark-grey-50));
   /* Warm-tinted, narrow (refined shadows). */
   box-shadow: 0 1px 1px rgb(40 28 16 / 0.35), 0 6px 14px -6px rgb(40 28 16 / 0.55);
   cursor: pointer;
@@ -57,7 +57,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: 17.5px;
-  background: var(--grey-100);
+  background: var(--dark-grey-base);
 }
 
 /* ---------- The flip clock (Dvija's reference, 15 Dec): two square cards, the hour over the minutes ---------- */
@@ -68,8 +68,8 @@
 }
 .fc-card {
   --fc-size: 96px;
-  --fc-ink: var(--grey-20);
-  --fc-card: var(--grey-90);
+  --fc-ink: var(--light-grey-10);
+  --fc-card: var(--dark-grey-50);
   position: relative;
   display: block;
   width: var(--fc-size);
@@ -96,7 +96,7 @@
   border-radius: 0 0 10px 10px;
   transform-origin: 50% 0%;
   /* A touch lighter below the split, as the reference's lower halves are. */
-  background: var(--grey-90);
+  background: var(--dark-grey-50);
 }
 /* The number, full card height, shown through each half's window. */
 .fc-num {
@@ -131,7 +131,7 @@
   right: 0;
   top: calc(50% - 0.6px);
   height: 1.2px;
-  background: var(--black-80);
+  background: var(--black-90);
   z-index: 3;
 }
 .fc-tag {
@@ -171,7 +171,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--black-80);
+  background: var(--black-90);
   pointer-events: none;
 }
 .fc-flap-top::after {

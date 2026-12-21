@@ -11,13 +11,26 @@ export type ViewProps = {
 
 type Loader = () => Promise<{ default: ComponentType<ViewProps> }>;
 
-/** The HTML views, loaded on demand. Later tasks replace the stub files. */
-export const VIEWS: Record<"work" | "case" | "playground" | "writing" | "about" | "resume" | "chat", Loader> = {
-  work: () => import("./views/WorkSpread.tsx"),
-  case: () => import("./views/CaseReader.tsx"),
-  playground: () => import("./views/PlaygroundView.tsx"),
-  writing: () => import("./views/WritingSpread.tsx"),
-  about: () => import("./views/AboutSpread.tsx"),
-  resume: () => import("./views/ResumeViewer.tsx"),
-  chat: () => import("./views/ChatPanel.tsx"),
+type Key = "work" | "case" | "playground" | "writing" | "about" | "resume" | "chat";
+
+/** Each view's component once its module has loaded (by the idle preload or a first visit), so it can render at once. */
+const loaded: Partial<Record<Key, ComponentType<ViewProps>>> = {};
+export const loadedView = (k: Key) => loaded[k];
+const track =
+  (k: Key, load: Loader): Loader =>
+  () =>
+    load().then((m) => {
+      loaded[k] = m.default;
+      return m;
+    });
+
+/** The HTML views, loaded on demand. */
+export const VIEWS: Record<Key, Loader> = {
+  work: track("work", () => import("./views/WorkSpread.tsx")),
+  case: track("case", () => import("./views/CaseReader.tsx")),
+  playground: track("playground", () => import("./views/PlaygroundView.tsx")),
+  writing: track("writing", () => import("./views/WritingSpread.tsx")),
+  about: track("about", () => import("./views/AboutSpread.tsx")),
+  resume: track("resume", () => import("./views/ResumeViewer.tsx")),
+  chat: track("chat", () => import("./views/ChatPanel.tsx")),
 };

@@ -30,9 +30,9 @@ import { PROJECTS } from "./projects";
 export const BODY_FONT = "var(--type-body, 17px)";
 export const BODY_TRACK = 0;
 export const BODY_LH = 1.6;
-export const MUTED = "var(--cs-muted, var(--black-40))";
-export const INK = "var(--cs-ink, var(--grey-80))";
-export const DIVIDER = "var(--cs-divider, var(--black-05))";
+export const MUTED = "var(--cs-muted, var(--black-30))";
+export const INK = "var(--cs-ink, var(--dark-grey-40))";
+export const DIVIDER = "var(--cs-divider, var(--black-0))";
 export const MONO = "'DM Mono', monospace";
 /** The eyebrow size `CaseStudy` sets its own section headings in. */
 export const LABEL_FONT = "var(--type-label, 13px)";
@@ -111,7 +111,7 @@ export function Figure({
   return (
     <div
       className={`relative overflow-hidden ${className}`}
-      style={{ aspectRatio: ratio, borderRadius: radius, background: "var(--cs-well, var(--white-56))", ...style }}
+      style={{ aspectRatio: ratio, borderRadius: radius, background: "var(--cs-well, var(--black-0))", ...style }}
     >
       {ok ? (
         <img
@@ -122,7 +122,7 @@ export function Figure({
           className="absolute inset-0 h-full w-full select-none object-cover"
         />
       ) : (
-        <div className="absolute inset-0 bg-[var(--cs-well,var(--white-56))]" style={{ borderRadius: radius }} />
+        <div className="absolute inset-0 bg-[var(--cs-well,var(--black-0))]" style={{ borderRadius: radius }} />
       )}
     </div>
   );

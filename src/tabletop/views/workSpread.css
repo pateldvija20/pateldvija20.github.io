@@ -9,8 +9,8 @@
   pointer-events: auto;
   touch-action: manipulation;
   animation: ws-in 240ms ease-out 800ms both;
-  --surface: var(--white-20);
-  --ink: var(--white-100);
+  --surface: var(--white-10);
+  --ink: var(--black-40);
   color: var(--ink);
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -30,7 +30,7 @@
   top: 0;
   transform-origin: 0 0;
   /* Paper behind both pages: the left page is plain paper (and the preview box), only the right page carries the index. */
-  background: var(--white-20);
+  background: var(--white-10);
 }
 .ws-right {
   position: absolute;
@@ -42,14 +42,14 @@
 
 
 /* ---- The index ---- */
-/* Every right page is var(--grey-70) with light text on the dark desk (Dvija, 16 Dec; paper.ts RIGHT_PAGE). An open row keeps its own band. */
+/* Every right page is var(--dark-grey-20) with light text on the dark desk (Dvija, 16 Dec; paper.ts RIGHT_PAGE). An open row keeps its own band. */
 :root[data-desk-theme="dark"] .wx-page {
-  --paper: var(--grey-70);
-  --ink: var(--grey-10);
+  --paper: var(--dark-grey-20);
+  --ink: var(--light-grey-0);
 }
 .wx-page {
-  --paper: var(--white-20);
-  --ink: var(--grey-80);
+  --paper: var(--white-10);
+  --ink: var(--dark-grey-40);
   --u: calc(100cqw / 1238.5);
   /* The index's title and head sizes (type/type.css: H2 and Display on tablet and phone). The row's cut, the pill's line-up and the
      wrap are tied to the title (em of the 72 title, measured there), so a smaller title keeps the same look. */
@@ -559,7 +559,8 @@
 }
 
 /* ---- Phone sheet (below 700 px): the same index at the sheet's width, rows in a column; the open row grows to fit its text. ---- */
-.ws-sheet .ps-body {
+.ws-sheet .ps-body,
+.ps-sheet.ws-sheet > .ps-body {
   padding: 0 0 calc(28px + env(safe-area-inset-bottom, 0px));
 }
 .ws-sheet .ps-body > * {

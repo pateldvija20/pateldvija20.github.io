@@ -1,9 +1,9 @@
 /* Desk-wide styles and palette. No pure black or white: every neutral is a step of the shade scale (index.css, Dvija 18 Dec). */
 .desk {
   --desk-bg: var(--black-base);
-  --desk-fg: var(--black-05); /* the desk's own UI text */
-  --paper: var(--black-05);
-  --ink: var(--white-100);
+  --desk-fg: var(--black-0); /* the desk's own UI text */
+  --paper: var(--black-0);
+  --ink: var(--black-40);
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -18,7 +18,7 @@
 /* Light mode (Dvija, 11 Dec; shade scale 18 Dec): the white ramp's Base, never pure white. Set on <html> by DeskChrome. */
 :root[data-desk-theme="light"] .desk {
   --desk-bg: var(--white-base);
-  --desk-fg: var(--white-100);
+  --desk-fg: var(--black-40);
 }
 
 /* Behind a selected (waiting) book the desk goes dark like the résumé's backdrop (Dvija, 11 Dec): this covers the flat desk;

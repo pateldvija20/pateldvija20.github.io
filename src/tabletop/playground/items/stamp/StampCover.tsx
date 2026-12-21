@@ -35,8 +35,8 @@ export default function StampCover({ active: _active }: { active?: boolean }) {
       const w = box.clientWidth, h = box.clientHeight
       if (!w || !h) return
       const dpr = Math.min(2, window.devicePixelRatio || 1)
-      // A print about a fifth of the cover's width, so it reads at grid size.
-      const size = Math.max(44, w * 0.2)
+      // Big prints, about two and a half across the cover, so it reads bold at grid size (Dvija, 21 Dec: more dramatic).
+      const size = Math.max(90, w * 0.42)
       const px = Math.round(size * dpr)
       const ms = await Promise.all(BUILT_IN.map((a) => mask(a, px)))
       if (id !== run) return
@@ -73,8 +73,9 @@ export default function StampCover({ active: _active }: { active?: boolean }) {
             x: x / w,
             y: y / h,
             r: (rand() - 0.5) * 36,
-            p: 0.62 + rand() * 0.38,
-            level: 0.6 + rand() * 0.4,
+            // Pressed hard with a full pad: bold, dark ink (Dvija, 21 Dec).
+            p: 0.92 + rand() * 0.08,
+            level: 0.92 + rand() * 0.08,
             seed: rand(),
           }
           drawPrint(g, pr, ms[art], w, h, dpr)
@@ -91,7 +92,7 @@ export default function StampCover({ active: _active }: { active?: boolean }) {
   }, [])
 
   return (
-    <span ref={boxRef} className="stp-cover" aria-hidden style={{ position: "absolute", inset: 0, display: "block", background: "var(--paper, #f3f4f6)" }}>
+    <span ref={boxRef} className="stp-cover" aria-hidden style={{ position: "absolute", inset: 0, display: "block", background: "var(--paper, #f9fafa)" }}>
       <canvas ref={cvRef} style={{ display: "block", width: "100%", height: "100%" }} />
     </span>
   )

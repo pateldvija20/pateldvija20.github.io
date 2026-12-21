@@ -2,7 +2,7 @@ import { WORK_ROWS, type WorkRow } from "../workIndex.ts";
 import { drawTitleText } from "../type/titleCanvas.ts";
 import { rightInk, rightPage } from "../paper.ts";
 import { CONTENT, FW, PRIMARY_LABEL, SECONDARY_LABEL, hasSpread, type SpreadSlug } from "./spread/spreadContent.ts";
-import { GREY, WHITE } from "../shades.ts";
+import { WHITE, DARK_GREY } from "../shades.ts";
 
 /**
  * The Work index's right page drawn on a canvas, for the page-turn leaves and the case hero's book (closed, or with one row open).
@@ -12,8 +12,8 @@ import { GREY, WHITE } from "../shades.ts";
  * the caller scales the canvas (k desk px per u) and this file never repeats a desk-px magic number.
  */
 export const WX = {
-  paper: WHITE[20],
-  ink: GREY[80],
+  paper: WHITE[10],
+  ink: DARK_GREY[40],
   /** .wx-head / .wx-row border-block */
   rule: 2,
   /** .wx-head padding (block, inline), font-size */

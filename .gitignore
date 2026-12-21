@@ -35,3 +35,5 @@ _to-delete/
 # Local tuning tools (holo lab for the book foil, Dec 2026)
 tools/holo-lab/
 tools/swirl-lab/
+
+tools/onboarding-review/

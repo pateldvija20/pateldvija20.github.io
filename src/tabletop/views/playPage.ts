@@ -1,5 +1,5 @@
 import { PLAY_CHIPS, PLAY_PROJECTS, playCat, playSide, type PlayChip, type PlayProject } from "../playground/projects.ts"
-import { GREY, WHITE } from "../shades.ts"
+import { WHITE, LIGHT_GREY, DARK_GREY, BLACK } from "../shades.ts"
 import { TITLES, TITLE_FONTS, paintSpreadTitle } from "./spreadTitle.ts"
 
 /**
@@ -46,10 +46,10 @@ export type PlayColors = { page: string; track: string; segOn: string; cat: stri
 
 /** By the page's own look: "light" is Figma's Index_dark right page (shown on the dark desk), "dark" its Index_light one. */
 export const PLAY_COLORS: Record<"light" | "dark", PlayColors> = {
-  // Keyed by the desk's theme (Dvija, 16 Dec: every right page is #fdfdfe on the light desk, #242526 with light text on the dark one). The
+  // Keyed by the desk's theme (Dvija, 16 Dec: every right page is #fdfefe on the light desk, #242525 with light text on the dark one). The
   // dark page keeps the Figma dark frame's pills.
-  light: { page: WHITE[20], track: WHITE[56], segOn: WHITE[100], cat: WHITE[80], on: WHITE[58], ink: WHITE[100], chip: WHITE[58], chipOn: WHITE[100], chipOnInk: WHITE[20], title: WHITE[100], soon: WHITE[56], soonInk: "#7a7486", chipLine: WHITE[60], chipOnLine: "#9d6ce8", thumb: WHITE[10], dim: WHITE[80] },
-  dark: { page: GREY[70], track: GREY.base, segOn: GREY[80], cat: GREY[30], on: GREY[40], ink: GREY[10], chip: GREY.base, chipOn: GREY[10], chipOnInk: GREY[70], title: GREY[10], soon: WHITE[100], soonInk: GREY[30], chipLine: GREY[50], chipOnLine: "#ccaceb", thumb: GREY[10], dim: GREY[30] },
+  light: { page: WHITE[10], track: BLACK[0], segOn: BLACK[40], cat: LIGHT_GREY[30], on: BLACK[0], ink: BLACK[40], chip: BLACK[0], chipOn: BLACK[40], chipOnInk: WHITE[10], title: BLACK[40], soon: BLACK[0], soonInk: "#7a7486", chipLine: LIGHT_GREY[0], chipOnLine: "#9d6ce8", thumb: WHITE[0], dim: LIGHT_GREY[30] },
+  dark: { page: DARK_GREY[20], track: LIGHT_GREY.base, segOn: DARK_GREY[40], cat: LIGHT_GREY[20], on: LIGHT_GREY[30], ink: LIGHT_GREY[0], chip: LIGHT_GREY.base, chipOn: LIGHT_GREY[0], chipOnInk: DARK_GREY[20], title: LIGHT_GREY[0], soon: BLACK[40], soonInk: LIGHT_GREY[20], chipLine: LIGHT_GREY[40], chipOnLine: "#ccaceb", thumb: LIGHT_GREY[0], dim: LIGHT_GREY[20] },
 }
 
 /** The right page's colours for the desk's theme (both light pages now, 16 Dec). */

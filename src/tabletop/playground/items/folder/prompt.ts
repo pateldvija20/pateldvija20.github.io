@@ -24,7 +24,7 @@ export const FOLDER_PROMPT: string = `Build an interactive file folder component
 - Under the folder, one horizontal glassy pill with three labelled groups of round swatches (the selected one gets a ring):
   - **Folder:** blue (#65b4ff), lilac (#b9a2f5), mint (#7fd3bd).
   - **Paper:** white (#f8f7f4, outline #dcdad3), dull yellow (#f2e8c8, outline #d8cba3), grey (#e5e6e8, outline #c9cacd).
-  - **Background:** the box behind the folder: light grey (#ebecee), banana (#fdf6d6), ink (#121213). On ink, the bar turns dark glass.
+  - **Background:** the box behind the folder: light grey (#e3e4e4), banana (#fdf6d6), ink (#121313). On ink, the bar turns dark glass.
 - Every sheet is a button: keyboard focus and Enter work like hover and click. Only the sheets you can currently pull are focusable.
 - Under \`prefers-reduced-motion: reduce\`, every transition is instant.
 `;

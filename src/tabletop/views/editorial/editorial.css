@@ -10,11 +10,11 @@
 
 .ed,
 .ed-sheet {
-  --paper-left: var(--grey-100);
+  --paper-left: var(--dark-grey-base);
   --paper-right: var(--white-base);
-  --body-ink: var(--grey-52);
-  --right-ink: var(--grey-100);
-  --sheet-body-ink: var(--grey-50);
+  --body-ink: var(--light-grey-50);
+  --right-ink: var(--dark-grey-base);
+  --sheet-body-ink: var(--light-grey-40);
   font-family: var(--ed-font);
 }
 .ed {
@@ -106,7 +106,7 @@
   text-underline-offset: 0.18em;
 }
 .ed-cta:hover {
-  color: var(--grey-50);
+  color: var(--light-grey-40);
 }
 .ed-cta:focus-visible {
   outline: 2px solid #e2631b;
@@ -150,8 +150,8 @@
   height: 100%;
   border-radius: 12px;
   overflow: hidden;
-  background: var(--black-05);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--white-56) 0%, transparent), 0 1px 2px color-mix(in srgb, var(--grey-100) 10%, transparent), 0 2px 14px color-mix(in srgb, var(--grey-100) 6%, transparent);
+  background: var(--black-0);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--black-0) 0%, transparent), 0 1px 2px color-mix(in srgb, var(--dark-grey-base) 10%, transparent), 0 2px 14px color-mix(in srgb, var(--dark-grey-base) 6%, transparent);
   transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.2s ease-out;
   will-change: transform;
 }
@@ -233,7 +233,7 @@
 /* Grabbed: a slight lift, a soft shadow, a touch larger. */
 .ed-img[data-grab] .ed-img-face {
   transform: translateY(-5px) scale(1.018);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--white-56) 6%, transparent), 0 14px 32px -8px color-mix(in srgb, var(--grey-100) 18%, transparent), 0 4px 12px color-mix(in srgb, var(--grey-100) 10%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--black-0) 6%, transparent), 0 14px 32px -8px color-mix(in srgb, var(--dark-grey-base) 18%, transparent), 0 4px 12px color-mix(in srgb, var(--dark-grey-base) 10%, transparent);
 }
 .ed-img[data-grab] .ed-hint,
 .ed-img[data-grab] .ed-face-rim {

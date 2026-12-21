@@ -37,7 +37,7 @@ import { useViewReady } from "../viewReady.ts";
  * its row is hovered or open. OnCore: flasks over faint atom orbits on charcoal (Figma 273:45681, Dvija, 16 Dec).
  */
 const THUMB_PAGES: Readonly<Record<string, { src: string; bg: string }>> = {
-  trialops: { src: "/assets/work/thumbs/oncore.jpg", bg: "var(--grey-70)" },
+  trialops: { src: "/assets/work/thumbs/oncore.jpg", bg: "var(--dark-grey-20)" },
 };
 const LEFT_SLUGS: readonly string[] = [...SPREAD_SLUGS, ...Object.keys(THUMB_PAGES)];
 const hasLeft = (slug: string) => hasSpread(slug) || slug in THUMB_PAGES;

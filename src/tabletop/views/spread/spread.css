@@ -4,7 +4,7 @@
  */
 .sp,
 .sp-sheet {
-  --sp-ink: var(--grey-100);
+  --sp-ink: var(--dark-grey-base);
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   color: var(--sp-ink);
   /* DM Sans at its default optical size, as in the Figma (whose line breaks this reproduces); spreadArt.ts does the same on canvas. */
@@ -63,7 +63,7 @@
   opacity: 0;
 }
 .sp-left-bind-desk {
-  background: var(--grey-base);
+  background: var(--light-grey-base);
 }
 .sp-bo {
   position: absolute;
@@ -114,7 +114,7 @@
 .bd-card-grey {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--white-70), var(--grey-30));
+  background: linear-gradient(180deg, var(--black-10), var(--light-grey-20));
   pointer-events: none;
 }
 .bd-card-img,

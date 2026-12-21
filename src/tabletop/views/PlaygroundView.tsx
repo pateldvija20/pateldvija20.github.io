@@ -16,7 +16,10 @@ import { useViewReady } from "../viewReady.ts";
 import CloseX from "../CloseX.tsx";
 
 /** The composed thumbnails, by the name a project gives in `thumb`. */
-const THUMBS = { hacksvit: HacksvitThumb, stamp: lazy(() => import("../playground/items/stamp/StampCover.tsx")) };
+const THUMBS = { hacksvit: HacksvitThumb, stamp: lazy(() => import("../playground/items/stamp/StampCover.tsx")),
+  icons: lazy(() => import("../playground/items/icons/Icons.tsx")),
+  onboarding: lazy(() => import("../playground/items/onboarding/Thumb.tsx")),
+};
 
 /**
  * Playground (Dvija, 16 Dec; Figma 291:47997 and 292:48145; layout and colours in playPage.ts): the open book's left page is the purple
@@ -221,14 +224,19 @@ function CopyRows({ copy }: { copy: NonNullable<PlayProject["copy"]> }) {
   );
 }
 
-/** The gallery's rows: each card on its own, except runs of half cards, two to a row (the Stickers' singles, Dvija 19 Dec). */
+/** The gallery's rows: each card on its own, except runs of half cards, two to a row (the Stickers' singles, Dvija 19 Dec); a tall
+ * card takes the next two half cards into a block of two columns: itself two rows high on the left, the two stacked on the right
+ * (the Icons' phone, 21 Dec). */
+type Row = { cards: PlayCard[]; tall?: boolean };
 function galleryRows(cards: PlayCard[]) {
-  const rows: PlayCard[][] = [];
+  const rows: Row[] = [];
+  const isHalf = (c: PlayCard) => c.kind === "tool" && !!c.half;
   for (const c of cards) {
-    const half = c.kind === "tool" && c.half;
     const last = rows[rows.length - 1];
-    if (half && last && last.length < 2 && last[0].kind === "tool" && last[0].half) last.push(c);
-    else rows.push([c]);
+    if (c.kind === "tool" && c.tall) rows.push({ cards: [c], tall: true });
+    else if (isHalf(c) && last && last.tall && last.cards.length < 3) last.cards.push(c);
+    else if (isHalf(c) && last && !last.tall && last.cards.length < 2 && isHalf(last.cards[0])) last.cards.push(c);
+    else rows.push({ cards: [c] });
   }
   return rows;
 }
@@ -307,7 +315,16 @@ function Pic({ p }: { p: PlayProject }) {
     );
   }
   if (p.cover && VIDEO.test(p.cover.src))
-    return <video src={p.cover.src} poster={p.cover.src.replace(/loop\.(mp4|webm)$/, "poster.jpg")} autoPlay={!reduced()} muted playsInline loop />;
+    return (
+      <video
+        src={p.cover.src}
+        poster={p.cover.src.replace(/loop\.(mp4|webm)$/, "poster.jpg")}
+        autoPlay={!reduced()}
+        muted
+        playsInline
+        loop
+      />
+    );
   if (p.cover) return <img src={p.cover.src} alt="" style={{ objectPosition: p.cover.pos }} draggable={false} />;
   return <span className="pgx-soon">Coming soon</span>;
 }
@@ -357,14 +374,14 @@ function Detail({ p, onBack, onStep }: { p: PlayProject; onBack: () => void; onS
       </header>
       <div className="pg-gallery" key={`g-${p.slug}`} aria-label={`${p.title}: images`}>
         {galleryRows(p.cards).map((row, i) =>
-          row.length > 1 || (row[0].kind === "tool" && row[0].half) ? (
-            <div key={i} className="pg-grid2">
-              {row.map((c, j) => (
+          row.tall || row.cards.length > 1 || (row.cards[0].kind === "tool" && row.cards[0].half) ? (
+            <div key={i} className={row.tall ? "pg-grid2 pg-grid-tall" : "pg-grid2"}>
+              {row.cards.map((c, j) => (
                 <Card key={j} card={c} />
               ))}
             </div>
           ) : (
-            <Card key={i} card={row[0]} />
+            <Card key={i} card={row.cards[0]} />
           ),
         )}
       </div>

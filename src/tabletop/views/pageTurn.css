@@ -82,9 +82,9 @@
 /* The margin arrows, drawn as keycaps like the Playground's up and down keys, in grey, black and white (Dvija, 15 Dec):
    a grey base with the white cap on top and a black glyph; pressed, the cap drops onto the base. */
 :root {
-  --pt-cap: var(--white-20);
+  --pt-cap: var(--white-10);
   --pt-key: #8c8c90;
-  --pt-ink: var(--white-100);
+  --pt-ink: var(--black-40);
 }
 .pt-arrow {
   position: absolute;

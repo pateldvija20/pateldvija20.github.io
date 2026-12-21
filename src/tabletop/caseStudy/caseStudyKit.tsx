@@ -71,7 +71,7 @@ export const P = ({ children, className = "" }: { children: ReactNode; className
 );
 
 export const Strong = ({ children }: { children: ReactNode }) => (
-  <strong className="font-semibold" style={{ color: "var(--cs-strong, var(--cs-ink, var(--grey-80)))" }}>
+  <strong className="font-semibold" style={{ color: "var(--cs-strong, var(--cs-ink, var(--dark-grey-40)))" }}>
     {children}
   </strong>
 );

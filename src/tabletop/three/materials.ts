@@ -14,7 +14,7 @@ export function toy(color: string, extra: THREE.MeshPhysicalMaterialParameters =
     clearcoatRoughness: 0.4,
     sheen: 0.5,
     sheenRoughness: 0.55,
-    sheenColor: new THREE.Color(WHITE[10]),
+    sheenColor: new THREE.Color(WHITE[0]),
     ...extra,
   });
 }

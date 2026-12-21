@@ -6,8 +6,8 @@
   display: flex;
   flex-direction: column;
   /* Backdrop: a light grey in the light theme, a dark grey in the dark (Dvija, 18 Dec), so the page stands off it. */
-  background: var(--white-56);
-  color: var(--white-100);
+  background: var(--black-0);
+  color: var(--black-40);
   font: 500 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
   will-change: transform;
 }
@@ -15,8 +15,8 @@
 /* The pages scroll under the bar (Dvija, 18 Dec). Its glass is the desk nav's adaptive glass (deskChrome.css): ResumeViewer marks it
    Tinted while a page is under it, so the labels hold over white paper, and Clear over the plain backdrop. */
 [data-desk-theme="dark"] .rv {
-  background: var(--grey-80);
-  color: var(--black-05);
+  background: var(--dark-grey-40);
+  color: var(--black-0);
 }
 /* The controls sit where the desk's menu bar is, and look like it (Dvija, 15 Dec: "turn the menu into this bar for the resume"): the
    same glass pill at the same place, its buttons spaced and coloured like the menu's links. */
@@ -29,7 +29,7 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 10px; /* the desk nav's gap between the pill and the theme circle */
+  gap: 14px; /* the desk nav's gap between the pill and the theme circle */
 }
 /* The pill: page counter, zoom, download, print. */
 .rv-bar {
@@ -37,7 +37,7 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 4px;
+  padding: var(--bar-pad, 6px); /* the desk nav's padding (Dvija, 19 Dec) */
   border-radius: 999px;
   background: var(--nav-bg);
   box-shadow: var(--nav-shadow);
@@ -80,13 +80,13 @@
    has no current item, stretching between the bar's buttons. */
 .rv-bar-hi {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
+  top: var(--bar-pad, 6px);
+  bottom: var(--bar-pad, 6px);
   left: 0;
   width: 0;
   border-radius: 999px;
   background: var(--nav-hi);
-  box-shadow: 0 1px 3px rgb(40 28 18 / 0.12);
+  box-shadow: var(--nav-hi-shadow); /* pressed in, as on the desk nav (Dvija, 19 Dec) */
   opacity: 0;
   transition:
     transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1),
@@ -111,8 +111,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 49px;
-  height: 49px;
+  width: 53px; /* the desk nav's theme circle */
+  height: 53px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -145,14 +145,24 @@
 .rv-scroll.rv-grabbing,
 .rv-scroll.rv-grabbing .rv-page { cursor: grabbing; user-select: none; }
 .rv-pages { padding: 24px 24px 104px; display: flex; flex-direction: column; align-items: center; gap: 20px; min-width: max-content; }
-.rv-page { display: block; flex: none; height: auto; background: var(--paper, var(--black-05)); cursor: grab; box-shadow: 0 1px 2px rgb(40 28 18 / 0.06), 0 4px 14px rgb(40 28 18 / 0.06); user-select: none; -webkit-user-drag: none; }
+.rv-page { display: block; flex: none; height: auto; background: var(--paper, var(--black-0)); cursor: grab; box-shadow: 0 1px 2px rgb(40 28 18 / 0.06), 0 4px 14px rgb(40 28 18 / 0.06); user-select: none; -webkit-user-drag: none; }
 .rv-status { margin: auto; opacity: 0.7; }
 @media (max-width: 640px) {
   .rv-bar { font-size: 13px; }
   .rv-icon { width: 44px; height: 44px; }
   .rv-pct, .rv-page-num { height: 44px; min-width: 44px; padding: 0 4px; }
-  .rv-round { width: 44px; height: 44px; }
-  .rv-dock { gap: 6px; }
+  /* The circles are the bar's height: a 44px button and the padding. */
+  .rv-dock { --bar-pad: 4px; gap: 10px; }
+  .rv-round { width: 52px; height: 52px; }
+}
+/* The iPad, upright: the desk nav's smaller bar there (deskChrome.css), so the two match: 4px padding, 32px controls, 40px circles
+   (Dvija, 19 Dec). */
+@media (min-width: 641px) and (max-width: 1100px) and (orientation: portrait) {
+  .rv-dock { --bar-pad: 4px; }
+  .rv-bar { font-size: 14px; }
+  .rv-icon { width: 32px; height: 32px; }
+  .rv-pct, .rv-page-num { height: 32px; }
+  .rv-round { width: 40px; height: 40px; }
 }
 @media (max-width: 520px) {
   .rv-pages { padding: 12px 12px 96px; }
@@ -163,8 +173,7 @@
 @media (max-width: 480px) {
   .rv-pages { padding-top: calc(max(20px, env(safe-area-inset-top)) + 25px + 14px); }
   .rv-dock { gap: 6px; }
-  .rv-bar { padding: 3px; }
-  .rv-round { width: 42px; height: 42px; }
+  .rv-round { width: 48px; height: 48px; }
   .rv-icon { width: 40px; height: 40px; }
   .rv-pct, .rv-page-num { height: 40px; min-width: 0; }
   .rv-pct { padding: 0 2px; }
@@ -176,8 +185,8 @@
 }
 /* The smallest phones (320 px): a touch tighter still. */
 @media (max-width: 360px) {
-  .rv-dock { gap: 4px; }
-  .rv-round { width: 40px; height: 40px; }
+  .rv-dock { --bar-pad: 3px; gap: 4px; } /* keeps the bar off the screen's edges at 320 */
+  .rv-round { width: 42px; height: 42px; }
   .rv-icon { width: 36px; height: 36px; }
   .rv-pct, .rv-page-num { height: 36px; }
   .rv-sep { margin: 0 2px; }

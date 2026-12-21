@@ -7,14 +7,14 @@
  * Every other page (the Work index, About, Playground) keeps the cool white of revision 2.8.
  */
 
-export const LIGHT_PAPER = "#FDFDFE";
+export const LIGHT_PAPER = "#FDFEFE";
 
 /** The right page of every section spread (Work, Playground, About, Writing): the page white on the light desk, a dark grey on the
  *  dark one (Dvija, 16 Dec), its text light. */
-export const RIGHT_PAGE = { light: "#fdfdfe", dark: "#242526" } as const;
+export const RIGHT_PAGE = { light: "#fdfefe", dark: "#242525" } as const;
 /** The text on the dark page, and its quieter second tone. */
-export const RIGHT_INK_DARK = "#d7d7d7";
-export const RIGHT_DIM_DARK = "#9b9b9c";
+export const RIGHT_INK_DARK = "#d7d8d8";
+export const RIGHT_DIM_DARK = "#9b9c9c";
 export const deskIsDark = () => typeof document !== "undefined" && document.documentElement.dataset.deskTheme === "dark";
 export const rightPage = () => (deskIsDark() ? RIGHT_PAGE.dark : RIGHT_PAGE.light);
 /** The right page's text colour: `light` is the spread's own ink on the light desk. */
@@ -69,7 +69,7 @@ export function isEditorialPage(key: string): boolean {
 
 /** The paper colour of one page side of a spread. */
 export function paperColor(key: string, side: PageSide = "left"): string {
-  // Every section's right page follows the desk's theme, as its HTML does (#242526 on the dark desk).
+  // Every section's right page follows the desk's theme, as its HTML does (#242525 on the dark desk).
   if (side === "right" && key.startsWith("section:")) return rightPage().toUpperCase();
   const p = SPREAD_PAPERS[key];
   if (!p) return LIGHT_PAPER;

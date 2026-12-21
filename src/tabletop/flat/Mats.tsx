@@ -44,7 +44,7 @@ const BLEED = LEAN_PX + 8;
 const CUTTING_MAT_SRC = "/assets/desk/cutting-mat.svg"; // 1100 x 800 viewBox, the same proportions as the mockup's mat
 
 /** The mats' one shadow: a short, wide, faint fall-off just under the edge (desk px; scaled with the desk). */
-const MAT_SHADOW = (s: number) => `0 ${2 * s}px ${10 * s}px color-mix(in srgb, var(--black-80) 22%, transparent)`;
+const MAT_SHADOW = (s: number) => `0 ${2 * s}px ${10 * s}px color-mix(in srgb, var(--black-90) 22%, transparent)`;
 
 /**
  * The theme switch on tablets and phones (Dvija, 18 Dec: "the mat itself just moves aside"): the cutting mat slides and turns between
@@ -154,7 +154,7 @@ export default function Mats({
           transformOrigin: "0 0",
           transform: `rotate(${Cb.rot}deg)`,
           borderRadius: Cb.r,
-          background: "#1B1C1D",
+          background: "#1B1C1C",
           boxShadow: MAT_SHADOW(s),
           transition: slide,
         }}

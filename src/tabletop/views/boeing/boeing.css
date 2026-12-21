@@ -6,7 +6,7 @@
 .bo-sheet {
   --bo-blue: #002f9e;
   --bo-paper: var(--white-base);
-  --bo-ink: var(--grey-100);
+  --bo-ink: var(--dark-grey-base);
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
 .bo {
@@ -31,7 +31,7 @@
   width: 864px;
 }
 .bo-left {
-  background: var(--grey-100);
+  background: var(--dark-grey-base);
 }
 .bo-right {
   background: var(--bo-paper);
@@ -147,7 +147,7 @@
   gap: 10px;
   padding: 8px;
   background: #0d3493;
-  color: var(--white-56);
+  color: var(--black-0);
   font: 500 16px/1.5 "DM Sans", ui-sans-serif, system-ui, sans-serif;
   white-space: nowrap;
   cursor: pointer;

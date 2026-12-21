@@ -4,16 +4,16 @@
  * No pure black or white.
  */
 .dchat {
-  --chat-bg: var(--grey-80);
-  --chat-them: var(--grey-50); /* Figma 228:45135 */
+  --chat-bg: var(--dark-grey-40);
+  --chat-them: var(--light-grey-40); /* Figma 228:45135 */
   /* the visitor's replies (and the send button): blue, as in iMessage (Dvija, 14 Dec) */
   --chat-me: #2f7cf6;
   --chat-me-ink: var(--white-base);
-  --chat-caramel-ink: var(--grey-80);
-  --chat-text: var(--black-05);
-  --chat-dim: var(--grey-30);
-  --chat-line: var(--grey-50);
-  --chat-field: var(--grey-70);
+  --chat-caramel-ink: var(--dark-grey-40);
+  --chat-text: var(--black-0);
+  --chat-dim: var(--light-grey-20);
+  --chat-line: var(--light-grey-40);
+  --chat-field: var(--dark-grey-20);
   --chat-caramel: #c9824a;
   --chat-caramel-wash: rgb(201 130 74 / 0.15);
   position: absolute;

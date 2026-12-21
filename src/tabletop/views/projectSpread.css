@@ -9,8 +9,8 @@
   /* The box takes no click itself; only the button does. */
   pointer-events: none;
   animation: pj-in 240ms ease-out 800ms both;
-  --ink: var(--white-100);
-  --paper: var(--white-20);
+  --ink: var(--black-40);
+  --paper: var(--white-10);
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
 .pj-box.pj-box-return {
@@ -63,7 +63,7 @@
 }
 .pj-read:hover {
   /* No lift: the same button is drawn on the book's page under it, and a lifted one would show it. */
-  background: var(--grey-base);
+  background: var(--light-grey-base);
 }
 .pj-read:focus-visible {
   outline: 3px solid #e2631b;
@@ -132,7 +132,7 @@
   width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  background: var(--bg, var(--white-56));
+  background: var(--bg, var(--black-0));
 }
 .pj-img img {
   display: block;
@@ -155,7 +155,7 @@
   border-radius: 999px;
 }
 .pj-year {
-  color: var(--white-90);
+  color: var(--light-grey-40);
 }
 .pj-title {
   margin: 0;

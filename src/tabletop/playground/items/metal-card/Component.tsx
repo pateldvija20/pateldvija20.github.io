@@ -66,7 +66,7 @@ type FinishLook = {
   ripple: number;
 };
 
-const RAISED = "drop-shadow(0 -0.5px 0 rgba(253, 254, 255, 0.3)) drop-shadow(0 1px 0.5px rgba(11, 11, 11, 0.55))";
+const RAISED = "drop-shadow(0 -0.5px 0 rgba(253, 254, 255, 0.3)) drop-shadow(0 1px 0.5px rgba(11, 12, 12, 0.55))";
 
 const FINISHES: Record<MetalFinish, (tint: string) => FinishLook> = {
   titanium: () => ({
@@ -98,7 +98,7 @@ const FINISHES: Record<MetalFinish, (tint: string) => FinishLook> = {
     base: `linear-gradient(160deg, ${tint}, ${tint})`,
     ink: "#fdfeff",
     inkDim: `color-mix(in oklab, #fdfeff 86%, ${tint})`,
-    emboss: "drop-shadow(0 -0.5px 0 rgba(253, 254, 255, 0.25)) drop-shadow(0 1px 0.5px rgba(11, 11, 11, 0.2))",
+    emboss: "drop-shadow(0 -0.5px 0 rgba(253, 254, 255, 0.25)) drop-shadow(0 1px 0.5px rgba(11, 12, 12, 0.2))",
     // Richer (Dvija, 19 Dec): less pale mixed into the colours, a little more shade, so the mesh reads saturated, not pastel.
     grain: 0.08,
     sheen: 0.06,
@@ -175,8 +175,8 @@ const CSS = `
   background: linear-gradient(100deg, var(--mc-wave) 15%, color-mix(in oklab, var(--mc-wave) 90%, #fdfeff) 90%);
   filter: blur(3.2cqw) saturate(1.15);
   /* The top-left corner stays the base colour: the wave rises in from the left edge, as in the Figma reference. */
-  -webkit-mask-image: linear-gradient(128deg, rgba(11, 11, 11, 0) 22%, rgba(11, 11, 11, 1) 46%);
-  mask-image: linear-gradient(128deg, rgba(11, 11, 11, 0) 22%, rgba(11, 11, 11, 1) 46%);
+  -webkit-mask-image: linear-gradient(128deg, rgba(11, 12, 12, 0) 22%, rgba(11, 12, 12, 1) 46%);
+  mask-image: linear-gradient(128deg, rgba(11, 12, 12, 0) 22%, rgba(11, 12, 12, 1) 46%);
   transform:
     translate(calc(var(--mc-nx) * -5% + var(--mc-fa) * 3%), calc(var(--mc-ny) * -7% + var(--mc-fb) * 5%))
     rotate(calc(-10deg + var(--mc-fa) * 4deg));
@@ -222,8 +222,8 @@ const CSS = `
 .mc-shade {
   background: radial-gradient(
     ellipse 120% 110% at var(--mc-px) var(--mc-py),
-    rgba(11, 11, 11, 0) 35%,
-    rgba(11, 11, 11, var(--mc-falloff)) 100%
+    rgba(11, 12, 12, 0) 35%,
+    rgba(11, 12, 12, var(--mc-falloff)) 100%
   );
 }
 /* The soft, wide reflection: a broad band that slides the opposite way to the cursor, as a reflection does. */
@@ -262,7 +262,7 @@ const CSS = `
   box-shadow:
     inset 0 0 0 1px rgba(253, 254, 255, 0.14),
     inset 0 1px 0 rgba(253, 254, 255, 0.3),
-    inset 0 -1px 0 rgba(11, 11, 11, 0.3);
+    inset 0 -1px 0 rgba(11, 12, 12, 0.3);
 }
 /* The text sits on the surface, embossed: its face takes the same highlight as the metal (brightest where the light is),
    and its edges catch the light on one side and shade on the other. */

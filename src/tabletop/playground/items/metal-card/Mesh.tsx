@@ -6,8 +6,8 @@ import MetalCard from "./Component.tsx";
 /** The box's three colours (Dvija, 19 Dec): the grid tile's banana yellow, a light grey, and a deep ink the card glows against. */
 const BACKDROPS = [
   { key: "yellow", label: "Banana yellow", color: "#fdf6d6", ring: "#c9b25c" },
-  { key: "grey", label: "Light grey", color: "#ebecee", ring: "#a6a7a8" },
-  { key: "ink", label: "Ink", color: "#121213", ring: "#797a7b" },
+  { key: "grey", label: "Light grey", color: "#e3e4e4", ring: "#acadad" },
+  { key: "ink", label: "Ink", color: "#121313", ring: "#797a7a" },
 ] as const;
 type Backdrop = (typeof BACKDROPS)[number]["key"];
 
@@ -37,14 +37,14 @@ const CSS = `
   gap: 8px;
   padding: 6px;
   border-radius: 999px;
-  background: rgb(249 250 252 / 0.55);
-  box-shadow: 0 0 0 1px rgb(155 155 156 / 0.28), 0 1px 1px rgb(40 28 18 / 0.05), 0 4px 12px rgb(40 28 18 / 0.07);
+  background: rgb(249 250 250 / 0.55);
+  box-shadow: 0 0 0 1px rgb(155 156 156 / 0.28), 0 1px 1px rgb(40 28 18 / 0.05), 0 4px 12px rgb(40 28 18 / 0.07);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
 .mcx-pills[data-bg="ink"] {
-  background: rgb(249 250 252 / 0.1);
-  box-shadow: 0 0 0 1px rgb(249 250 252 / 0.14), 0 4px 12px rgb(6 6 7 / 0.2);
+  background: rgb(249 250 250 / 0.1);
+  box-shadow: 0 0 0 1px rgb(249 250 250 / 0.14), 0 4px 12px rgb(6 7 7 / 0.2);
 }
 .mcx-pill {
   width: 28px;
@@ -58,7 +58,7 @@ const CSS = `
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 .mcx-pill[aria-checked="true"] {
-  box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 2px rgb(249 250 252 / 0.9), 0 0 0 4px var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 2px rgb(249 250 250 / 0.9), 0 0 0 4px var(--ring);
 }
 .mcx-pill:active {
   transform: scale(0.92);

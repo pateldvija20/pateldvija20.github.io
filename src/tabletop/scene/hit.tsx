@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useThree } from "@react-three/fiber";
-import { GREY } from "../shades.ts";
+import { DARK_GREY } from "../shades.ts";
 
 /** `active` reads whether any 3D object is hovered right now. */
 type Hit = { enter: () => void; leave: () => void; active: () => boolean };
@@ -66,4 +66,4 @@ export const menuHint = { book: false };
 /** Eased about as fast as the HTML backdrop's 320 ms opacity transition (tabletop.css .desk-dark). */
 export const DARK_RATE = 9;
 /** The chat scrim no longer dims the desk (alpha 0); kept so the coaster/book share one value. */
-export const SCRIM = { color: GREY[90], alpha: 0 };
+export const SCRIM = { color: DARK_GREY[50], alpha: 0 };

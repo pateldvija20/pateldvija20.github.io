@@ -53,7 +53,7 @@ function Sheet({ up, animate }: { up: boolean; animate: boolean }) {
         width={w}
         height={h}
         rx={RESUME_BOX.radius}
-        fill="#0B0B0B"
+        fill="#0B0C0C"
         filter="url(#flat-paper-blur)"
         style={{
           opacity: up ? 0.28 : 0.13,
@@ -191,7 +191,7 @@ export default function FlatDesk({
               </g>
             </g>
             {/* Only while the opening sets the résumé down: a soft shadow on the desk under the sheet, wide while it is held up. */}
-            <g ref={shadowEl} fill="#0B0B0B" stroke="none" filter="url(#flat-paper-blur)" style={{ opacity: 0, visibility: "hidden" }} pointerEvents="none">
+            <g ref={shadowEl} fill="#0B0C0C" stroke="none" filter="url(#flat-paper-blur)" style={{ opacity: 0, visibility: "hidden" }} pointerEvents="none">
               <rect transform={`translate(${sheet.x} ${sheet.y}) rotate(${sheet.rot})`} x={-sheet.w / 2} y={-sheet.h / 2} width={sheet.w} height={sheet.h} rx={RESUME_BOX.radius} />
             </g>
             <g ref={resumeEl}>
@@ -204,7 +204,7 @@ export default function FlatDesk({
             </g>
             </g>
             {/* focus ring (keyboard) */}
-            <g className="ring" pointerEvents="none" fill="none" stroke="#E2E4E6" strokeWidth={2} strokeDasharray="8 6">
+            <g className="ring" pointerEvents="none" fill="none" stroke="#E3E4E4" strokeWidth={2} strokeDasharray="8 6">
               <g transform={`translate(${sheet.x} ${sheet.y}) rotate(${sheet.rot})`}>
                 <rect x={-sheet.w / 2 - 10} y={-sheet.h / 2 - 12} width={sheet.w + 20} height={sheet.h + 24} rx={12} />
               </g>

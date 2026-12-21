@@ -83,7 +83,7 @@ function Softbox() {
     l.up.set(0, 0, -1);
     l.lookAt(x, 0, z);
   });
-  return <rectAreaLight ref={ref} args={[WHITE[10], BOX_LEVEL, BOX_SIZE.w, BOX_SIZE.h]} />;
+  return <rectAreaLight ref={ref} args={[WHITE[0], BOX_LEVEL, BOX_SIZE.w, BOX_SIZE.h]} />;
 }
 
 export default function DeskLight() {
@@ -107,7 +107,7 @@ export default function DeskLight() {
     <>
       <Softbox />
       <group rotation={TURN}>
-      <hemisphereLight args={[WHITE[10], "#E8E4DC", 0.4]} />
+      <hemisphereLight args={[WHITE[0], "#E8E4DC", 0.4]} />
       <directionalLight position={[-3, 5, 7]} intensity={1.4} />
       <pointLight position={[-1.6, 2.6, 3.2]} intensity={8} distance={0} decay={2} color="#FFF8EE" />
       <directionalLight position={[4, 3, -5]} intensity={1.6} color="#FFF6EA" />

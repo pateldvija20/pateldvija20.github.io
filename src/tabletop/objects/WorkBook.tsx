@@ -91,8 +91,8 @@ const CLOTH: [number, number, number] = [0x95, 0x97, 0x11];
  * shader (holoFoil) adds a sheen of colour under the cursor. */
 const FOIL: [number, number, number] = [0xf2, 0xf4, 0xf7];
 // The inside of the cover and the page block: the printed pages' cool white (Dvija, 12 Dec: the cream showed as beige mid-flip).
-const ENDPAPER = WHITE[20];
-const PAPER = WHITE[20];
+const ENDPAPER = WHITE[10];
+const PAPER = WHITE[10];
 
 /* ---------- Textures ---------- */
 
@@ -216,7 +216,7 @@ function spineType(g: CanvasRenderingContext2D) {
   g.translate(SW, 0);
   g.rotate(Math.PI / 2);
   g.scale(PXU, PXU);
-  g.fillStyle = WHITE[10];
+  g.fillStyle = WHITE[0];
   g.textBaseline = "middle";
   g.font = `600 0.05px ${FONT}`;
   g.fillText("Dvija Patel", 0.09, T / 2);
@@ -603,7 +603,7 @@ function makeMaterials() {
   });
 
   const cloth = (extra: THREE.MeshPhysicalMaterialParameters) =>
-    toy(WHITE[10], {
+    toy(WHITE[0], {
       roughness: 1,
       metalness: 0,
       clearcoat: 0,

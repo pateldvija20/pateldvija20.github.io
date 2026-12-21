@@ -132,12 +132,12 @@ export function CaseStudy({
 }) {
   // The page's palette: a printed sheet that stays paper white. The `--cs-*` tokens are only set by the retired Organised layout, so
   // these fallbacks are what shows.
-  const face = "var(--cs-face, #fdfdfe)";
-  const ink = "var(--cs-ink, var(--grey-80))";
-  const muted = "var(--cs-muted, var(--black-40))";
-  const divider = "var(--cs-divider, var(--black-05))";
+  const face = "var(--cs-face, #fdfefe)";
+  const ink = "var(--cs-ink, var(--dark-grey-40))";
+  const muted = "var(--cs-muted, var(--black-30))";
+  const divider = "var(--cs-divider, var(--black-0))";
   // The project's accent (caseTheme.ts): the section in view, section labels.
-  const accent = "var(--cs-accent, var(--cs-ink, var(--grey-80)))";
+  const accent = "var(--cs-accent, var(--cs-ink, var(--dark-grey-40)))";
 
   // Scroll-spy: whichever section the reader is in lights up on the rail.
   // A rail click pins its section for the duration of the smooth scroll —

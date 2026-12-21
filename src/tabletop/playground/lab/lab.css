@@ -1,11 +1,11 @@
 /* <Lab>: sits in a gallery card on the project sheet; sizes follow the sheet's --u (the Figma frame's px).
    The piece sits centred on top with nothing behind it, and its controls run across underneath (Dvija, 18 Dec). */
 .lab {
-  --lab-ink: var(--grey-70);
-  --lab-muted: var(--grey-40);
-  --lab-line: var(--white-58);
-  --lab-field: var(--white-40);
-  --lab-off: var(--grey-20);
+  --lab-ink: var(--dark-grey-20);
+  --lab-muted: var(--light-grey-30);
+  --lab-line: var(--black-0);
+  --lab-field: var(--white-20);
+  --lab-off: var(--light-grey-10);
   --lab-on-ink: var(--white-base);
   display: flex;
   flex-direction: column;
@@ -17,14 +17,14 @@
   line-height: 1.35;
   animation: lab-in 200ms ease-out both;
 }
-/* The dark theme (Dvija, 18 Dec): the sheet turns grey-70, so the controls take light ink. */
+/* The dark theme (Dvija, 18 Dec): the sheet turns dark grey 20, so the controls take light ink. */
 :root[data-desk-theme="dark"] .lab {
-  --lab-ink: var(--grey-10);
-  --lab-muted: var(--grey-30);
-  --lab-line: var(--grey-50);
-  --lab-field: var(--grey-60);
-  --lab-off: var(--grey-50);
-  --lab-on-ink: var(--grey-80);
+  --lab-ink: var(--light-grey-0);
+  --lab-muted: var(--light-grey-20);
+  --lab-line: var(--light-grey-40);
+  --lab-field: var(--dark-grey-0);
+  --lab-off: var(--light-grey-40);
+  --lab-on-ink: var(--dark-grey-40);
 }
 @keyframes lab-in {
   from { opacity: 0; }

@@ -14,7 +14,7 @@ import { CREASE, gutterParts, gutterRGBA } from "../crease.ts";
 import { heroFollow } from "./liftState.ts";
 import { phoneRide } from "./phoneRide.ts";
 import { anyReadyTexture, caseHeroTextures, preloadCaseHeroes, warmCaseHeroes } from "./caseHeroArt.ts";
-import { BLACK, WHITE } from "../shades.ts";
+import { WHITE, BLACK } from "../shades.ts";
 
 /**
  * The Work book's hinged rig, in the same upright frame as the closed object (origin at the middle of the foot,
@@ -322,7 +322,7 @@ export default function OpenBook({ read, plain }: { read: () => number; plain: (
       k.creaseShadeMat.map = wantMap;
       k.creaseShadeMat.needsUpdate = true;
     }
-    k.creaseLineMat.color.set(darkGutter ? BLACK[100] : "#3A2C20");
+    k.creaseLineMat.color.set(darkGutter ? BLACK[90] : "#3A2C20");
     k.creaseLineMat.opacity = darkGutter ? 0.22 : CREASE.line;
 
     // Once the book is open, draw the cases' pages in the background so a row's click never meets blank paper.
@@ -340,7 +340,7 @@ export default function OpenBook({ read, plain }: { read: () => number; plain: (
     const setMap = (mat: THREE.MeshBasicMaterial, tint: boolean, tex: THREE.Texture | null, key = "", side: PageSide = "left") => {
       mat.map = tex;
       // The leaf's own faces are plain paper when they have no printed page: the paper of the page they stand for (dark for a project's).
-      if (tint) mat.color.set(tex ? WHITE[10] : paperColor(key, side));
+      if (tint) mat.color.set(tex ? WHITE[0] : paperColor(key, side));
       mat.needsUpdate = true;
     };
     if (sh.left !== caseHero.leftSlug) {

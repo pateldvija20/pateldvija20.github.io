@@ -8,7 +8,7 @@ html[data-theme="light"] {
   --pg-word: var(--white-base);
   --pg-count: var(--white-base); /* the current number in the wordmark's colour, the total fainter (Dvija, 14 Dec) */
   --pg-total: #4a3a66;
-  --pg-cap: var(--white-20);
+  --pg-cap: var(--white-10);
   --pg-key: #aa7dff;
 }
 html[data-theme="dark"] {
@@ -26,7 +26,7 @@ html[data-theme="dark"] {
   z-index: 10;
   pointer-events: auto;
   touch-action: manipulation;
-  --ink: var(--white-100);
+  --ink: var(--black-40);
   color: var(--ink);
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   animation: pg-in 240ms ease-out 800ms both;
@@ -46,7 +46,7 @@ html[data-theme="dark"] {
 .pg-spread {
   --u: calc(100cqw / 2478);
   --paper: var(--white-base);
-  --well: var(--white-56);
+  --well: var(--black-0);
   --muted: var(--pg-total);
   --lilac: var(--pg-count);
   --plum: #130421;
@@ -258,7 +258,7 @@ html[data-theme="dark"] {
 }
 /* A picture with a margin of its own (the Footer's poster): shown whole on that margin's colour, never cropped. */
 .pg-shot[data-contain] {
-  background: var(--white-10);
+  background: var(--white-0);
 }
 .pg-shot[data-contain] > :is(img, video) {
   object-fit: contain;
@@ -304,7 +304,7 @@ html[data-theme="dark"] {
   flex-direction: column;
   gap: calc(12 * var(--u));
   padding-top: calc(14 * var(--u));
-  border-top: 1px solid color-mix(in srgb, var(--grey-70) 16%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--dark-grey-20) 16%, transparent);
 }
 .pg-copy-text {
   display: block;
@@ -314,7 +314,7 @@ html[data-theme="dark"] {
   box-sizing: border-box;
   resize: none;
   padding: calc(12 * var(--u));
-  border: 1px solid color-mix(in srgb, var(--grey-70) 30%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dark-grey-20) 30%, transparent);
   border-radius: calc(10 * var(--u));
   background: var(--paper);
   color: var(--ink);
@@ -397,7 +397,7 @@ html[data-theme="dark"] {
   font-size: calc(24 * var(--u));
   font-weight: 500;
   line-height: 1.4;
-  color: var(--grey-40);
+  color: var(--light-grey-30);
 }
 
 /* ---- The project, on its own sheet over the whole window (a portal on body), slid up over the book. ---- */
@@ -405,9 +405,9 @@ html[data-theme="dark"] {
   --u: calc(100vw / 2478);
   /* Figma 334:5635 (Dvija, 18 Dec): the page (well) and its cards (paper). Dark: #101114 and #1b1d1e, snapped to Grey 90 and 80;
      the text #e9e4d8 is the retired cream, so Grey 10. Light mirrors it on the White ramp. */
-  --paper: var(--white-53); /* lighter grey cards (Dvija, 19 Dec) */
-  --well: var(--white-20);
-  --ink: var(--white-100);
+  --paper: var(--white-base); /* lighter grey cards (Dvija, 19 Dec) */
+  --well: var(--white-10);
+  --ink: var(--black-40);
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -418,9 +418,9 @@ html[data-theme="dark"] {
 }
 /* The sheet follows the site's theme at every size, as the grid page does (Dvija, 18 Dec). */
 :root[data-desk-theme="dark"] .pg-sheet-up {
-  --paper: var(--grey-80);
-  --well: var(--grey-90);
-  --ink: var(--grey-10);
+  --paper: var(--dark-grey-40);
+  --well: var(--dark-grey-50);
+  --ink: var(--light-grey-0);
 }
 :root[data-desk-theme="dark"] .pg-sheet-up .pg-card-tool {
   background: var(--paper);
@@ -563,7 +563,7 @@ html[data-theme="dark"] {
   display: block;
   width: 100%;
   height: auto;
-  background: var(--white-56);
+  background: var(--black-0);
   cursor: pointer;
 }
 /* Half cards, two to a row, the gallery's gap between them. */
@@ -583,6 +583,10 @@ html[data-theme="dark"] {
 }
 .pg-grid2 > .pg-card-tool > .pg-tool-live > * {
   flex: 1 1 auto;
+}
+/* A tall card two rows high on the left, two half cards stacked beside it (the Icons' phone, Dvija 21 Dec). */
+.pg-grid-tall > .pg-card:first-child {
+  grid-row: span 2;
 }
 .pg-pair {
   flex: none;
@@ -629,11 +633,11 @@ html[data-theme="dark"] {
   width: 100%;
   aspect-ratio: 1548 / 809;
   border-radius: calc(12 * var(--u));
-  background: var(--white-56);
+  background: var(--black-0);
   font: 500 calc(32 * var(--u)) / 1.2 "DM Mono", ui-monospace, monospace;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--grey-40);
+  color: var(--light-grey-30);
 }
 
 .pg-name {
@@ -943,37 +947,37 @@ html[data-theme="dark"] {
   font-optical-sizing: auto;
   animation: pg-in 240ms ease-out 800ms both;
   /* The page on the light desk: the Figma page white. */
-  --x-page: var(--white-20);
-  --x-track: var(--white-56);
-  --x-on: var(--white-58);
-  --x-cat: var(--white-80);
-  --x-dim: var(--white-80);
-  --x-ink: var(--white-100);
-  --x-chip: var(--white-58);
-  --x-chip-on: var(--white-100);
-  --x-chip-on-ink: var(--white-20);
-  --x-title: var(--white-100);
-  --x-soon: var(--white-56);
+  --x-page: var(--white-10);
+  --x-track: var(--black-0);
+  --x-on: var(--black-0);
+  --x-cat: var(--light-grey-30);
+  --x-dim: var(--light-grey-30);
+  --x-ink: var(--black-40);
+  --x-chip: var(--black-0);
+  --x-chip-on: var(--black-40);
+  --x-chip-on-ink: var(--white-10);
+  --x-title: var(--black-40);
+  --x-soon: var(--black-0);
   --x-soon-ink: #7a7486;
-  --x-chip-line: var(--white-60);
+  --x-chip-line: var(--light-grey-0);
   --x-chip-on-line: #9d6ce8; /* the outlined chips (Dvija, 18 Dec): playPage.ts chipLine / chipOnLine */
 }
 :root[data-desk-theme="dark"] .pgx-box,
 :root[data-desk-theme="dark"] .pgx-phone {
-  /* The dark page (Dvija, 16 Dec): var(--grey-70), light text, the Figma dark frame's pills. */
-  --x-page: var(--grey-70);
-  --x-track: var(--grey-base);
-  --x-on: var(--grey-40);
-  --x-cat: var(--grey-30);
-  --x-dim: var(--grey-30);
-  --x-ink: var(--grey-10);
-  --x-chip: var(--grey-base);
-  --x-chip-on: var(--grey-10);
-  --x-chip-on-ink: var(--grey-70);
-  --x-title: var(--grey-10);
-  --x-soon: var(--white-100);
-  --x-soon-ink: var(--grey-30);
-  --x-chip-line: var(--grey-50);
+  /* The dark page (Dvija, 16 Dec): var(--dark-grey-20), light text, the Figma dark frame's pills. */
+  --x-page: var(--dark-grey-20);
+  --x-track: var(--light-grey-base);
+  --x-on: var(--light-grey-30);
+  --x-cat: var(--light-grey-20);
+  --x-dim: var(--light-grey-20);
+  --x-ink: var(--light-grey-0);
+  --x-chip: var(--light-grey-base);
+  --x-chip-on: var(--light-grey-0);
+  --x-chip-on-ink: var(--dark-grey-20);
+  --x-title: var(--light-grey-0);
+  --x-soon: var(--black-40);
+  --x-soon-ink: var(--light-grey-20);
+  --x-chip-line: var(--light-grey-40);
   --x-chip-on-line: #ccaceb; /* the outlined chips (Dvija, 18 Dec): playPage.ts chipLine / chipOnLine */
 }
 .pgx-inner {
@@ -1186,19 +1190,19 @@ html[data-theme="dark"] {
 
 /* The phone: the picture as a banner, then the header and the cards in two columns. */
 .pgx-phone {
-  --x-page: var(--white-20);
-  --x-track: var(--white-56);
-  --x-on: var(--white-58);
-  --x-cat: var(--white-80);
-  --x-dim: var(--white-80);
-  --x-ink: var(--white-100);
-  --x-chip: var(--white-58);
-  --x-chip-on: var(--white-100);
-  --x-chip-on-ink: var(--white-20);
-  --x-title: var(--white-100);
-  --x-soon: var(--white-56);
+  --x-page: var(--white-10);
+  --x-track: var(--black-0);
+  --x-on: var(--black-0);
+  --x-cat: var(--light-grey-30);
+  --x-dim: var(--light-grey-30);
+  --x-ink: var(--black-40);
+  --x-chip: var(--black-0);
+  --x-chip-on: var(--black-40);
+  --x-chip-on-ink: var(--white-10);
+  --x-title: var(--black-40);
+  --x-soon: var(--black-0);
   --x-soon-ink: #7a7486;
-  --x-chip-line: var(--white-60);
+  --x-chip-line: var(--light-grey-0);
   --x-chip-on-line: #9d6ce8; /* the outlined chips (Dvija, 18 Dec): playPage.ts chipLine / chipOnLine */
   background: var(--x-page);
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
@@ -1270,10 +1274,10 @@ html[data-theme="dark"] {
 .pgx-phone .pgx-soon {
   font-size: var(--type-label);
 }
-/* H3 (type/type.css), its category Body S beside it. */
+/* Body (type/type.css), semibold, its category Body S beside it (Dvija, 21 Dec: H3 read too big on tablet and phone). */
 .pgx-phone .pgx-title {
   margin-top: 8px;
-  font-size: var(--type-h3);
+  font-size: var(--type-body);
   line-height: var(--lh-h3);
 }
 .pgx-phone .pgx-cat-inline {
@@ -1300,4 +1304,14 @@ body:has(.pg-sheet-up) .dc-x[aria-label="Close the book"] {
 
 .pgx-plist > li[data-wide] .pgx-pic {
   aspect-ratio: auto !important;
+}
+
+/* Play's cross on the chips' row (Dvija, 21 Dec): the chips line up with the floating cross (phoneSheet.css; the bar's 12 px top, less
+   1.5 px to centre a 32 px chip on the 29 px cross) and stop short of it as they scroll. */
+.ps-sheet.pg-phone > .ps-body {
+  padding-top: calc(max(12px, env(safe-area-inset-top, 0px)) - 1.5px);
+}
+.ps-sheet.pg-phone .pgx-phone .pgx-chips {
+  margin-right: 37px;
+  padding-right: 0;
 }

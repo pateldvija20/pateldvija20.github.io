@@ -26,14 +26,14 @@
 }
 .ab-right {
   left: 50%;
-  background: var(--white-20);
+  background: var(--white-10);
 }
-/* Every right page is var(--grey-70) with light text on the dark desk (Dvija, 16 Dec; paper.ts RIGHT_PAGE). */
+/* Every right page is var(--dark-grey-20) with light text on the dark desk (Dvija, 16 Dec; paper.ts RIGHT_PAGE). */
 :root[data-desk-theme="dark"] .ab-right {
-  background: var(--grey-70);
+  background: var(--dark-grey-20);
 }
 :root[data-desk-theme="dark"] .ab-text {
-  color: var(--grey-10);
+  color: var(--light-grey-0);
 }
 .ab-fig {
   position: absolute;
@@ -73,7 +73,7 @@
   position: absolute;
   margin: 0;
   font: 500 28px/39.2px "DM Sans", system-ui, sans-serif;
-  color: var(--white-100);
+  color: var(--black-40);
 }
 .ab-line {
   display: block;
@@ -101,7 +101,7 @@
 }
 .ab-phone-polaroid {
   display: block;
-  width: min(78%, 340px);
+  width: min(56%, 250px); /* smaller (Dvija, 21 Dec; was 78%, 340) */
   height: auto;
   transform: rotate(-4deg);
   pointer-events: none;
@@ -121,7 +121,7 @@
 }
 .ab-flowcopy {
   margin: 0;
-  font: 500 var(--type-body-l) / var(--lh-body) "DM Sans", system-ui, sans-serif; /* Body L, at Body's reading line */
+  font: 400 var(--type-body) / var(--lh-body) "DM Sans", system-ui, sans-serif; /* Body (type/type.css; Dvija, 21 Dec: was Body L) */
   color: var(--ink);
 }
 

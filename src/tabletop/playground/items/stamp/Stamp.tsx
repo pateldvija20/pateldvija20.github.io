@@ -183,7 +183,6 @@ const CSS = `
   cursor: none;
   transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.stp-pad::before { content: ""; position: absolute; inset: 7px; border: 1.5px solid var(--sl); border-radius: 10px; }
 .stp-pad::after { content: ""; position: absolute; inset: 13px; border-radius: 8px; background: var(--ink); transition: background-color 260ms ease, filter 200ms ease; }
 /* While the stamp is held on the pad, the ink under it darkens, pressed. */
 .stp-pad[data-soak] { transform: scale(0.99, 0.985); }
@@ -242,8 +241,9 @@ const CSS = `
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: var(--ink);
-  box-shadow: 0 0 0 2px var(--sr), 0 0 0 3.5px var(--sl), 0 1px 4px rgb(40 28 18 / 0.25);
+  /* A rainbow, so it reads as a colour picker (Dvija, 21 Dec), with a thinner rim than before. */
+  background: conic-gradient(from 0deg, #FF5A5F, #FFB020, #FFE14D, #5BD16B, #2C98FF, #8B5CF6, #FF5AB8, #FF5A5F);
+  box-shadow: 0 0 0 1px var(--sr), 0 0 0 1.75px var(--sl), 0 1px 3px rgb(40 28 18 / 0.2);
   cursor: pointer;
   transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
   z-index: 2;
@@ -297,16 +297,16 @@ const CSS = `
   padding: 6px 8px 6px 16px;
   border-radius: 999px;
   white-space: nowrap;
-  background: rgb(249 250 252 / 0.55);
-  box-shadow: 0 0 0 1px rgb(155 155 156 / 0.28), 0 1px 1px rgb(40 28 18 / 0.05), 0 4px 12px rgb(40 28 18 / 0.07);
+  background: rgb(249 250 250 / 0.55);
+  box-shadow: 0 0 0 1px rgb(155 156 156 / 0.28), 0 1px 1px rgb(40 28 18 / 0.05), 0 4px 12px rgb(40 28 18 / 0.07);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   color: #555556;
   font: 500 13px/1 "DM Sans", system-ui, sans-serif;
 }
 .stp-bar[data-theme="dark"] {
-  background: rgb(249 250 252 / 0.1);
-  box-shadow: 0 0 0 1px rgb(249 250 252 / 0.14), 0 4px 12px rgb(6 6 7 / 0.2);
+  background: rgb(249 250 250 / 0.1);
+  box-shadow: 0 0 0 1px rgb(249 250 250 / 0.14), 0 4px 12px rgb(6 7 7 / 0.2);
   color: #c4c4c5;
 }
 .stp-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -328,7 +328,7 @@ const CSS = `
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 .stp-thumb .stp-face { width: 86%; height: 86%; }
-.stp-thumb[aria-checked="true"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl) 22%, transparent), 0 0 0 2px rgb(249 250 252 / 0.9), 0 0 0 4px var(--sl); }
+.stp-thumb[aria-checked="true"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl) 22%, transparent), 0 0 0 2px rgb(249 250 250 / 0.9), 0 0 0 4px var(--sl); }
 .stp-thumb:active { transform: scale(0.92); }
 .stp-thumb:focus-visible { outline: 2px solid #2f7cf6; outline-offset: 3px; }
 .stp-add {

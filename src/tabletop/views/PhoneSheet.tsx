@@ -4,13 +4,21 @@ import { PHONE_GLIDE_MS, leaveGhost, liveSheet, phoneRide } from "../scene/phone
 
 /** The book's sections in page order: a sheet that takes over from one of these within a moment slides in from that side. */
 const ORDER = ["Work", "Playground", "Writing", "About"];
-/** The swipe hint shows once a visit (Dvija, 18 Dec): the first time the book opens on a page. */
-const HINT_KEY = "tt-swipe-hint";
+/** The swipe hint shows each time the book opens on a page until the visitor has turned a page once (by swipe, the arrows or the nav),
+ *  then never again on this browser (Dvija, 21 Dec; was once a visit, which was easy to miss). */
+const LEARNED_KEY = "tt-turned-page";
 const hintDue = () => {
   try {
-    return !sessionStorage.getItem(HINT_KEY);
+    return !localStorage.getItem(LEARNED_KEY);
   } catch {
-    return false;
+    return true;
+  }
+};
+const learned = () => {
+  try {
+    localStorage.setItem(LEARNED_KEY, "1");
+  } catch {
+    /* storage blocked: it shows again next time */
   }
 };
 let lastGone = -1e9;
@@ -59,6 +67,20 @@ export default function PhoneSheet({
     const from = liveAt ?? (performance.now() - lastGone < 300 ? lastAt : null);
     return from === null || from === at ? "open" : at > from ? "next" : "prev";
   });
+  // A page change slides in only once the new page has been drawn (Dvija, 21 Dec): a heavy page (Play's videos and live thumbnails) can
+  // take most of a second for its first frame, and the slide's clock ran meanwhile, so the page popped in with no slide at all.
+  const [go, setGo] = useState(enter === "open");
+  useEffect(() => {
+    if (go) return;
+    let b = 0;
+    const a = requestAnimationFrame(() => {
+      b = requestAnimationFrame(() => setGo(true));
+    });
+    return () => {
+      cancelAnimationFrame(a);
+      cancelAnimationFrame(b);
+    };
+  }, [go]);
   useEffect(() => {
     liveAt = at;
     return () => {
@@ -95,21 +117,18 @@ export default function PhoneSheet({
   }, [closes]);
   // Sideways swipes turn the page (Dvija, 18 Dec), as the arrows by the nav do.
   const swipe = onSwipe ?? onStep;
-  // "Swipe to turn the page": once a visit, as the book first opens on a page; it fades in, holds, fades out.
+  // "Swipe to turn the page": as the book opens on a page, until a page has been turned; it fades in, holds, fades out.
   const [hint] = useState(() => enter === "open" && !!onStep && hintDue());
+  // A page arriving from the side means a page was turned: the visitor knows how, so the hint is done.
   useEffect(() => {
-    if (!hint) return;
-    try {
-      sessionStorage.setItem(HINT_KEY, "1");
-    } catch {
-      /* private mode: it may show again */
-    }
-  }, [hint]);
+    if (enter !== "open") learned();
+  }, [enter]);
   return (
     <div
       ref={sheetRef}
       className={className ? `ps-sheet ${className}` : "ps-sheet"}
       data-enter={enter}
+      data-go={go || undefined}
       data-leave={leaving || undefined}
       data-blocks-scene
       role="region"
@@ -151,8 +170,14 @@ export default function PhoneSheet({
       {footer ? <div className="ps-foot">{footer}</div> : null}
       {hint ? (
         <div className="ps-hint" aria-hidden>
-          <span className="ps-hint-track">
-            <span className="ps-hint-dot" />
+          {/* A hand swiping right to left, its path drawn behind it (Dvija, 21 Dec). */}
+          <span className="ps-hint-stage">
+            <span className="ps-hint-trail" />
+            <svg className="ps-hint-hand" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 13V4.6a1.6 1.6 0 0 1 3.2 0V11" />
+              <path d="M12.2 10.2a1.6 1.6 0 0 1 3.2 0V11.5" />
+              <path d="M15.4 11a1.6 1.6 0 0 1 3.2 0v3.6a6.4 6.4 0 0 1-6.4 6.4h-1.4a5 5 0 0 1-3.9-1.9l-2.6-3.3a1.6 1.6 0 0 1 2.5-2L9 16" />
+            </svg>
           </span>
           Swipe to turn the page
         </div>

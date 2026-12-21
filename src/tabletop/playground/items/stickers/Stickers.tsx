@@ -106,12 +106,13 @@ export const css = `
   16%, 41%, 66%, 91%, 100% { transform: none; }
 }
 
-/* Magnifier (Dvija, 19 Dec): the pie stays put while the glass scans the paper in a zigzag, line by line; once the glass is home, the
-   pie's gap fills up with a pop, holds, and opens again before the next loop. */
+/* Magnifier (Dvija, 19 Dec): no pie while the glass scans the paper in a zigzag, line by line; once the glass is home the pie's ring
+   pops in, the pie fills up round from the top, gives a last pop, holds, and fades before the next scan. Off, it shows the full pie. */
 [data-on] > .st-art [data-p="glass"] { transform-origin: 50% 50%; animation: st-scan ${ACT_MS}ms ${SNAP} infinite; }
 [data-on] > .st-art [data-p="pie"] { transform-origin: 50% 50%; animation: st-pie-pop ${ACT_MS}ms ${SNAP} infinite; }
 .st-art .st-pfill { stroke-dasharray: var(--pa) 360; }
 [data-on] > .st-art .st-pfill { animation: st-pfill ${ACT_MS}ms ${SNAP} infinite; }
+[data-on] > .st-art [data-p="pring"] { transform-origin: 50% 50%; animation: st-pring ${ACT_MS}ms ${SNAP} infinite; }
 @keyframes st-scan {
   0%, 3% { transform: none; }
   7% { transform: translate(-12px, 10px) scale(0.97); }
@@ -123,8 +124,11 @@ export const css = `
   44% { transform: translate(-10px, 6px) scale(0.98); }
   49%, 100% { transform: none; }
 }
-@keyframes st-pfill { 0%, 50% { stroke-dasharray: 0 360; opacity: 1; } 66% { stroke-dasharray: var(--pa) 360; opacity: 1; } 88% { stroke-dasharray: var(--pa) 360; opacity: 1; } 95%, 100% { stroke-dasharray: var(--pa) 360; opacity: 0; } }
-@keyframes st-pie-pop { 0%, 59% { transform: none; } 63% { transform: scale(1.14); } 67% { transform: scale(0.96); } 71%, 100% { transform: none; } }
+@keyframes st-pring { 0%, 49% { transform: scale(0); opacity: 0; } 50% { transform: scale(0.3); opacity: 1; } 54% { transform: scale(1.12); } 57% { transform: scale(0.97); } 60%, 90% { transform: none; opacity: 1; } 96%, 100% { transform: none; opacity: 0; } }
+@keyframes st-pfill { 0%, 57% { stroke-dasharray: 0 360; opacity: 1; } 72% { stroke-dasharray: var(--pa) 360; opacity: 1; } 90% { stroke-dasharray: var(--pa) 360; opacity: 1; } 96%, 100% { stroke-dasharray: var(--pa) 360; opacity: 0; } }
+/* The whole pie (its outline in the sticker's die-cut too) is gone during the scan, pops in with its ring, gives a last pop when full,
+   and shrinks away before the next scan (Dvija, 19 Dec: no bump in the outline while scanning). */
+@keyframes st-pie-pop { 0%, 49% { transform: scale(0); } 50% { transform: scale(0.3); } 54% { transform: scale(1.12); } 57% { transform: scale(0.97); } 60%, 72% { transform: none; } 76% { transform: scale(1.12); } 80% { transform: scale(0.97); } 84%, 90% { transform: none; } 97%, 100% { transform: scale(0); } }
 
 /* Puzzle (Dvija, 19 Dec: far apart, then together with a bang): the two pieces pull well apart, hang there a beat, then rush in,
    each turning 68deg, and slam together tab in socket; the whole sticker jolts with the impact. They hold as one, then drift back.
@@ -264,8 +268,8 @@ export const css = `
   left: 15px;
   width: 2px;
   border-radius: 2px;
-  background: rgb(249 250 252 / 0.75);
-  box-shadow: 0 0 0 0.5px rgb(155 155 156 / 0.35), 0 1px 3px rgb(40 28 18 / 0.08);
+  background: rgb(249 250 250 / 0.75);
+  box-shadow: 0 0 0 0.5px rgb(155 156 156 / 0.35), 0 1px 3px rgb(40 28 18 / 0.08);
 }
 .st-grip {
   position: absolute;
@@ -277,8 +281,8 @@ export const css = `
   height: 44px;
   margin-top: -22px;
   border-radius: 999px;
-  background: rgb(249 250 252 / 0.55);
-  box-shadow: 0 0 0 1px rgb(155 155 156 / 0.28), 0 1px 1px rgb(40 28 18 / 0.05), 0 4px 12px rgb(40 28 18 / 0.07);
+  background: rgb(249 250 250 / 0.55);
+  box-shadow: 0 0 0 1px rgb(155 156 156 / 0.28), 0 1px 1px rgb(40 28 18 / 0.05), 0 4px 12px rgb(40 28 18 / 0.07);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   color: #555556;
@@ -296,8 +300,8 @@ export const css = `
   transform: translateX(-50%);
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgb(249 250 252 / 0.55);
-  box-shadow: 0 0 0 1px rgb(155 155 156 / 0.28), 0 4px 12px rgb(40 28 18 / 0.07);
+  background: rgb(249 250 250 / 0.55);
+  box-shadow: 0 0 0 1px rgb(155 156 156 / 0.28), 0 4px 12px rgb(40 28 18 / 0.07);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   font: 500 12px/1 "DM Sans", system-ui, sans-serif;
@@ -473,7 +477,10 @@ function withPieFill(markup: string) {
   const a0 = (Math.atan2(y0 - cy, x0 - cx) * 180) / Math.PI
   let gap = a0 - a1
   if (gap < 0) gap += 360
-  const at = pie + use.index
+  // The pie's ring is a circle drawn in the glass, centred on the pie: tag it so it can hide during the scan and pop in after.
+  markup = markup.replace(/<circle cx="([\d.]+)" cy="([\d.]+)"/g, (m, x, y) => (Math.abs(Number(x) - cx) < 4 && Math.abs(Number(y) - cy) < 4 ? `<circle data-p="pring" cx="${x}" cy="${y}"` : m))
+  const pieAt = markup.indexOf('<g data-p="pie">')
+  const at = pieAt + markup.slice(pieAt).indexOf(use[0])
   const clear = use[0].replace(/fill="#[0-9A-Fa-f]+"/, 'fill="none"')
   const wedge = `<circle class="st-pfill" cx="${cx}" cy="${cy}" r="${r / 2}" stroke="${use[2]}" stroke-width="${r}" pathLength="360" transform="rotate(${a0.toFixed(2)} ${cx} ${cy})" style="--pa: ${(360 - gap).toFixed(1)}"/>`
   // Figma's inside stroke on the pie is the pie's own colour, so it never shows there; unmasked it becomes a centred line that pokes

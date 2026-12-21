@@ -12,7 +12,7 @@ import { overWaitingBook } from "./waitHit.ts";
 import { leanOffset, leansIn } from "./lean.ts";
 import { motionAllowed, pointer, trackHolo, trackPointer } from "./pointerState.ts";
 import { initialPath, pathToView, reduce, viewToPath, type DeskAction, type DeskView } from "./deskState.ts";
-import { VIEWS, type ViewProps } from "./views.ts";
+import { VIEWS, loadedView, type ViewProps } from "./views.ts";
 import { schedulePreloadSpreads } from "./preloadSpreads.ts";
 import FlatDesk from "./flat/FlatDesk.tsx";
 import Opening from "./opening/Opening.tsx";
@@ -34,14 +34,26 @@ function step(view: DeskView, a: Action): DeskView {
 
 const DeskScene = lazy(() => import("./scene/DeskScene"));
 
+/**
+ * A view that renders at once when its module is already in (preloadSpreads loads them all while the desk is idle). React.lazy alone
+ * suspends on every view's first render even then, and the Suspense hid the page being left, so the desk flashed through between two
+ * pages on a section's first visit (Dvija, 21 Dec). The choice is kept for the life of a mount, so a view never swaps under itself.
+ */
+function lazyView(k: keyof typeof VIEWS): ComponentType<ViewProps> {
+  const Lazy = lazy(VIEWS[k]);
+  return function View(props: ViewProps) {
+    const [Ready] = useState(() => loadedView(k));
+    return Ready ? <Ready {...props} /> : <Lazy {...props} />;
+  };
+}
 const LAZY: Record<keyof typeof VIEWS, ComponentType<ViewProps>> = {
-  work: lazy(VIEWS.work),
-  case: lazy(VIEWS.case),
-  playground: lazy(VIEWS.playground),
-  writing: lazy(VIEWS.writing),
-  about: lazy(VIEWS.about),
-  resume: lazy(VIEWS.resume),
-  chat: lazy(VIEWS.chat),
+  work: lazyView("work"),
+  case: lazyView("case"),
+  playground: lazyView("playground"),
+  writing: lazyView("writing"),
+  about: lazyView("about"),
+  resume: lazyView("resume"),
+  chat: lazyView("chat"),
 };
 
 /** Which HTML view a desk view shows, if any. */
@@ -84,13 +96,13 @@ function SectionNav({ dispatch }: { dispatch: (a: DeskAction) => void }) {
   return (
     <nav
       aria-label="Sections"
-      style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 5, display: "flex", flexWrap: "wrap", gap: "8px 24px", padding: "16px 24px", background: "#141414", color: "#E2E4E6" }}
+      style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 5, display: "flex", flexWrap: "wrap", gap: "8px 24px", padding: "16px 24px", background: "#141414", color: "#E3E4E4" }}
     >
       {SECTION_LINKS.map((l) => (
         <a
           key={l.href}
           href={l.href}
-          style={{ color: "#E2E4E6" }}
+          style={{ color: "#E3E4E4" }}
           onClick={(e) => {
             if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
@@ -402,8 +414,11 @@ export default function TabletopApp() {
 
   // While a page is turning, the HTML shows the section the leaf is still carrying (then the new one), not the view's.
   // The Work spread it shows keeps the open row (on its way in or out), so it never mounts closed and then plays the row open.
+  // On a phone or tablet the pages are sheets that slide in themselves (PhoneSheet), so there is no turn to wait for: the new page comes at
+  // once. The cross-fade the turn falls back to (useSectionFlip) faded the page out and showed the book's printed new page under it, which
+  // the new sheet then slid over (Dvija, 21 Dec).
   const shown: DeskView =
-    flip.stop && view.kind === "book" ? (flip.stop.section === "work" && rowOf(view) ? bookAt({ section: "work", slug: rowOf(view) }) : bookAt(flip.stop)) : view;
+    !narrow && flip.stop && view.kind === "book" ? (flip.stop.section === "work" && rowOf(view) ? bookAt({ section: "work", slug: rowOf(view) }) : bookAt(flip.stop)) : view;
   // Projects have no spreads of their own any more (the Work spread opens them in place), so the open book never draws a project's pages.
   caseHero.spread = "";
   const key = held ? null : viewKey(shown);
@@ -465,7 +480,7 @@ export default function TabletopApp() {
           </Suspense>
         </SceneBoundary>
         {Work || Spread ? (
-          <div className="tt-views" data-turned={flip.turned || undefined} data-hidden={flip.hidden || undefined} data-leaf={(!narrow && !reducedMotion()) || undefined} data-busy={flip.busy || undefined} data-ghost={cur.ghost || undefined}>
+          <div className="tt-views" data-turned={flip.turned || undefined} data-hidden={(!narrow && flip.hidden) || undefined} data-leaf={(!narrow && !reducedMotion()) || undefined} data-busy={flip.busy || undefined} data-ghost={cur.ghost || undefined}>
             {Work ? (
               <Suspense fallback={null}>
                 <Work shown dispatch={dispatch} view={shown} frame={spreadFrame} />
