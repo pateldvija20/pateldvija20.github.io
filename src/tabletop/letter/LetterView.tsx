@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import CloseX from "../CloseX.tsx";
 import type { ViewProps } from "../views.ts";
-import { INK_MIN, INK_USE, SOAK_MS, drawPrint, mask, printCss, useTheme, type Art, type Print } from "../playground/items/stamp/ink.ts";
+import { INK_MIN, inkUsed, SOAK_MS, drawPrint, mask, printCss, useTheme, type Art, type Print } from "../playground/items/stamp/ink.ts";
 import { pat, thunk, tick, unlockStampAudio } from "../playground/items/stamp/stampAudio.ts";
 import Envelope, { ENV_ASPECT, LETTER_FOLD, LETTER_PANEL } from "./Envelope.tsx";
 import { faceOf, handStamps } from "./handStamps.ts";
 import { LETTER, type LetterPanel } from "./letterCopy.ts";
-import { letterHand, surfacePrints, type PrintSurfaceId } from "./letterHand.ts";
+import { envSide, letterHand, surfacePrints, type PrintSurfaceId } from "./letterHand.ts";
 import { StickerFace, StickerStyles, aspectOf } from "./StickerFace.tsx";
 import { newUid, pick, revealStickers, type Kind } from "./stickerStore.ts";
 import { COASTER_BOX, RESUME_BOX } from "../figmaLayout.ts";
@@ -238,6 +238,8 @@ export default function LetterView({ dispatch, frame }: ViewProps) {
   const [phase, setPhase] = useState<Phase>("arrive");
   const [arrive, setArrive] = useState(0);
   const [flap, setFlap] = useState(0);
+  /** The envelope turned over: 0 flap side up, 1 front up. It comes front up if it was last put back that way (Dvija, 22 Dec). */
+  const [spin, setSpin] = useState(() => (envSide.front ? 1 : 0));
   const [tray, setTray] = useState(0);
   const [pull, setPull] = useState(0);
   const [u, setU] = useState(0);
@@ -414,7 +416,7 @@ export default function LetterView({ dispatch, frame }: ViewProps) {
     // Dry, it presses but leaves nothing.
     if (s.dry) return;
     // Too little left to print is none at all, so the base never shows ink that will not stamp.
-    setLevel((l) => (l - INK_USE < DRY ? 0 : l - INK_USE));
+    setLevel((l) => (l - inkUsed(pr.p) < DRY ? 0 : l - inkUsed(pr.p)));
     const list = surfacePrints[s.sid];
     list.push(pr);
     if (list.length > 40) list.shift();
@@ -554,6 +556,12 @@ export default function LetterView({ dispatch, frame }: ViewProps) {
     void (async () => {
       await tween("arrive", 1300, (t) => live && setArrive(t));
       if (!live) return;
+      // Front up from the desk: it turns over to its flap side before the flap opens.
+      if (envSide.front) {
+        await tween("spin", 620, (t) => live && setSpin(1 - easeInOut(t)));
+        if (!live) return;
+        envSide.front = false;
+      }
       await wait(120);
       setPhase("open");
       void tween("tray", 560, (t) => live && setTray(t));
@@ -567,13 +575,14 @@ export default function LetterView({ dispatch, frame }: ViewProps) {
   const pullOut = async () => {
     setPhase("out");
     const from = st.current.pull;
-    burst();
     await tween("pull", 380 * (1 - from) + 80, (t) => setPull(lerp(from, 1, t)));
-    // Free, it comes down over the envelope while the stickers are still bursting, and only opens once it is there (Dvija, 21 Dec):
-    // no second drag, and no opening up at the top.
+    // Free, it comes down over the envelope, and only opens once it is there (Dvija, 21 Dec): no second drag, no opening at the top.
     await tween("down", 620, (t) => setDown(easeInOut(t)));
     await wait(80);
-    if (st.current.phase === "out") void unfold();
+    if (st.current.phase !== "out") return;
+    // The stickers burst out as it opens, both at once (Dvija, 22 Dec).
+    burst();
+    void unfold();
   };
   const unfold = async () => {
     setPhase("read");
@@ -592,6 +601,9 @@ export default function LetterView({ dispatch, frame }: ViewProps) {
     void tween("tray", 300, (t) => setTray((v) => Math.min(v, 1 - t)));
     if (p0 > 0) await tween("pull", 520 * p0, (t) => setPull(lerp(p0, 0, t)));
     await tween("flap", 420, (t) => setFlap(1 - t));
+    // Shut, it turns over, then goes back to its place front up (Dvija, 22 Dec).
+    await tween("spin", 620, (t) => setSpin(easeInOut(t)));
+    envSide.front = true;
     commitStickers();
     await Promise.all([tween("arrive", 1100, (t) => setArrive(1 - t)), tween("fade", 1100, (t) => setFade(t))]);
     dispatch({ type: "back" });
@@ -820,13 +832,15 @@ export default function LetterView({ dispatch, frame }: ViewProps) {
         style={{
           width: envW,
           height: envH,
-          transform: `translate(${envX - envW / 2}px, ${envY - envH / 2 - tug * envH * 0.03}px) rotate(${envR}deg) scale(${envS})`,
+          // The turn over: squeezed to nothing across its width and back, a little bigger mid-turn as if lifted.
+          transform: `translate(${envX - envW / 2}px, ${envY - envH / 2 - tug * envH * 0.03}px) rotate(${envR}deg) scale(${envS * (1 + 0.06 * Math.sin(Math.PI * spin))}) scaleX(${Math.max(0.001, Math.abs(Math.cos(Math.PI * spin)))})`,
           opacity: 1 - clamp((u - 0.55) / 0.4),
           ["--ew" as string]: `${envW}px`,
         } as CSSProperties}
       >
         <Envelope
           flap={flap}
+          front={spin > 0.5}
           inside={
             <>
               {inEnvelope ? letter("env") : null}

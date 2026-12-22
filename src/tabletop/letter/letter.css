@@ -42,6 +42,10 @@ html[data-desk-theme="light"] .lt-scrim { background: rgb(14 15 15 / 0.44); }
 .lt-inside { z-index: 2; }
 .lt-pocket { z-index: 4; pointer-events: none; }
 .lt-face { z-index: 5; pointer-events: none; }
+/* The envelope turned over (22 Dec): the contents mirrored under one frosted sheet. */
+.lt-cover { top: 0; height: 100%; z-index: 4; pointer-events: none; }
+.lt-inside-mirror { transform: scaleX(-1); }
+.lt-fill-cover { fill: rgb(var(--lt-maroon) / 0.7); stroke: rgb(249 250 250 / 0.18); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .lt-env svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 /* Frosted like glassine: whatever is behind each layer blurs a little through it. */
 .lt-frost { position: absolute; inset: 0; backdrop-filter: blur(3px) saturate(1.1); -webkit-backdrop-filter: blur(3px) saturate(1.1); border-radius: 6px; }

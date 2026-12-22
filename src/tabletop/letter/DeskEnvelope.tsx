@@ -4,7 +4,7 @@ import type { DeskAction, DeskView } from "../deskState.ts";
 import { useDeskLayout } from "../deskLayout.ts";
 import { overScene } from "../sceneHit.ts";
 import Envelope, { ENV_ASPECT, LETTER_FOLD } from "./Envelope.tsx";
-import { letterHand } from "./letterHand.ts";
+import { envSide, letterHand } from "./letterHand.ts";
 import "./letter.css";
 
 /**
@@ -69,6 +69,7 @@ export default function DeskEnvelope({ frame, view, dispatch, shown }: { frame: 
     >
       <div className="ltd-lift">
         <Envelope
+          front={envSide.front}
           inside={
             <>
               <div className="ltd-letter" style={{ left: `${((1 - LETTER_FOLD.w) / 2) * 100}%`, top: `${LETTER_FOLD.top * 100}%`, width: `${LETTER_FOLD.w * 100}%`, height: `${LETTER_FOLD.h * 100}%` }} />

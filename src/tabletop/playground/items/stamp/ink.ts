@@ -37,6 +37,11 @@ export const printCss = (w: number) => Math.min(76, Math.max(52, w * 0.085))
 export const FULL_MS = 520
 /** The ink each print uses, and the least a print can have. About six prints from full to faint. */
 export const INK_USE = 0.15
+/**
+ * Ink a print takes, by how hard (how long) it was pressed (Dvija, 22 Dec): a quick tap takes a little and prints light, a long press
+ * takes more and prints rich. Never more than is on the stamp. From full: about four long presses, or ten quick taps.
+ */
+export const inkUsed = (p: number) => 0.04 + 0.21 * p
 export const INK_MIN = 0.1
 /** Holding the stamp on the pad soaks up ink: from dry to full in this long. A quick tap takes up only a little. */
 export const SOAK_MS = 1100

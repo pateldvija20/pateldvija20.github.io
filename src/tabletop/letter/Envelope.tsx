@@ -33,7 +33,26 @@ const maskOf = (w: number, h: number, ...ds: string[]) =>
 const POCKET_MASK = maskOf(575, 350, SIDE_L, SIDE_R, BOTTOM);
 const FLAP_MASK = maskOf(575, 190, FLAP);
 
-export default function Envelope({ flap = 0, inside, face, flapFace, label = false }: { flap?: number; inside?: ReactNode; face?: ReactNode; flapFace?: ReactNode; label?: boolean }) {
+export default function Envelope({ flap = 0, inside, face, flapFace, label = false, front = false }: { flap?: number; inside?: ReactNode; face?: ReactNode; flapFace?: ReactNode; label?: boolean; front?: boolean }) {
+  // Turned over (Dvija, 22 Dec: it flips as it is put back, and lies front up on the desk): the plain side, no flap or pocket. One sheet
+  // of glassine over what is inside, so the letter and polaroid show through it, mirrored as they would be.
+  if (front)
+    return (
+      <div className="lt-env lt-env-front">
+        <div className="lt-back">
+          <svg viewBox="0 0 575 350" preserveAspectRatio="none" aria-hidden>
+            <rect className="lt-fill-back" x="0.5" y="0.5" width="574" height="349" rx="6" />
+          </svg>
+        </div>
+        <div className="lt-inside lt-inside-mirror">{inside}</div>
+        <div className="lt-cover">
+          <div className="lt-frost" />
+          <svg viewBox="0 0 575 350" preserveAspectRatio="none" aria-hidden>
+            <rect className="lt-fill-cover" x="0.5" y="0.5" width="574" height="349" rx="6" />
+          </svg>
+        </div>
+      </div>
+    );
   const behind = flap > 0.5;
   const flapEl = (
     <div className="lt-flap" style={{ transform: `rotateX(${flap * 178}deg)`, zIndex: behind ? 0 : 6 }}>

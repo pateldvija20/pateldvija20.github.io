@@ -13,7 +13,7 @@ import {
 } from "react"
 import { STAMP_ART, STAMP_SIZE } from "./art"
 import { playgroundStamps } from "../../../letter/handStamps"
-import { type Art, BUILT_IN, INK_MIN, INK_USE, MAX_PRINTS, PALETTE, type Print, SOAK_MS, colorOf, mask, maskFromFile, nameOf, printCss, useTheme, drawPrint } from "./ink"
+import { type Art, BUILT_IN, INK_MIN, inkUsed, MAX_PRINTS, PALETTE, type Print, SOAK_MS, colorOf, mask, maskFromFile, nameOf, printCss, useTheme, drawPrint } from "./ink"
 import { pat, thunk, tick, unlockStampAudio } from "./stampAudio"
 
 /**
@@ -547,7 +547,7 @@ export default function Stamp() {
     if (s.dry) return
     // Each print uses some ink, down to none: then it is dry and back to the pad.
     // Too little left to print is none at all, so the base never shows ink that will not stamp.
-    setLevel((l) => (l - INK_USE < DRY ? 0 : l - INK_USE))
+    setLevel((l) => (l - inkUsed(pr.p) < DRY ? 0 : l - inkUsed(pr.p)))
     prints.current.push(pr)
     if (prints.current.length > MAX_PRINTS) {
       prints.current.shift()

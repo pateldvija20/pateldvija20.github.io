@@ -6,6 +6,9 @@
  */
 export const letterHand: { from: DOMRect | null; rot: number; w: number; tucked: boolean } = { from: null, rot: 0, w: 0, tucked: false };
 
+/** Which way up the envelope lies on the desk (Dvija, 22 Dec): flap side at first; once put back it has flipped, and lies front up. */
+export const envSide = { front: false };
+
 /**
  * The stamp prints, kept for the visit so they are still there next time it is opened (Dvija: "your stamp prints stay"). One list per
  * surface that takes a stamp: the envelope's front and the inside of its flap (Dvija, 21 Dec).
