@@ -8,7 +8,7 @@ import { faceOf, handStamps } from "./handStamps.ts";
 import { LETTER, type LetterPanel } from "./letterCopy.ts";
 import { letterHand, surfacePrints, type PrintSurfaceId } from "./letterHand.ts";
 import { StickerFace, StickerStyles, aspectOf } from "./StickerFace.tsx";
-import { kindOf, newUid, pick, revealStickers, type Kind } from "./stickerStore.ts";
+import { newUid, pick, revealStickers, type Kind } from "./stickerStore.ts";
 import { COASTER_BOX, RESUME_BOX } from "../figmaLayout.ts";
 import { LETTER_BOX } from "./DeskEnvelope.tsx";
 import { handFromDesk } from "./DeskEnvelope.tsx";
@@ -106,42 +106,28 @@ function useWindow() {
 }
 
 /** One panel of the trifold: its words on the front, plain paper behind. */
-/** One line of the letter: words, stickers set in the line ({name}), and links ([words](href)). */
-function Line({ text }: { text: string }) {
+/**
+ * One line of the letter: words and links ([words](href)). Text only (Dvija, 22 Dec: "remove the sticker, just keep the text"): any
+ * {name} sticker left in the copy is dropped, with the space it stood in.
+ */
+function Line({ text: raw }: { text: string }) {
+  const text = raw
+    .replace(/\s*\{[a-z0-9-]+(?::\d[lr]?)?\}\s*/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
   const out: React.ReactNode[] = [];
-  const re = /\{([a-z0-9-]+)(?::(\d)([lr])?)?\}|\[([^\]]+)\]\(([^)]+)\)/g;
+  const re = /\[([^\]]+)\]\(([^)]+)\)/g;
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
-    if (m[1]) {
-      const k = kindOf(`d-${m[1]}`);
-      if (k && k.t === "img" && m[2]) {
-        // A big one (Dvija, 21 Dec): two to four lines tall, the words wrapping round it.
-        const n = Number(m[2]);
-        out.push(<img key={m.index} className="lt-float" data-side={m[3] === "l" ? "l" : "r"} src={k.src} alt="" draggable={false} style={{ height: `${n * 1.5 - 0.4}em`, ["--r" as string]: `${((m.index * 37) % 11) - 5}deg` } as CSSProperties} />);
-      } else if (k && k.t === "img") {
-        // About the same area whatever its shape, a touch tilted, sitting in the line like a word.
-        const h = 1.8 / Math.sqrt(1 / k.aspect);
-        const img = <img className="lt-inl" src={k.src} alt="" draggable={false} style={{ height: `${Math.min(2, h)}em`, ["--r" as string]: `${((m.index * 37) % 15) - 7}deg` } as CSSProperties} />;
-        // A comma or full stop right after a sticker stays on its line with it.
-        const punct = /^[,.;:!?]/.exec(text.slice(re.lastIndex))?.[0] ?? "";
-        re.lastIndex += punct.length;
-        out.push(
-          <span key={m.index} className="lt-inlwrap">
-            {img}
-            {punct}
-          </span>,
-        );
-      }
-    } else {
-      const href = m[5];
-      out.push(
-        <a key={m.index} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" data-chat={href === "/contact" || undefined}>
-          {m[4]}
-        </a>,
-      );
-    }
+    const href = m[2];
+    out.push(
+      <a key={m.index} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" data-chat={href === "/contact" || undefined}>
+        {m[1]}
+      </a>,
+    );
     last = re.lastIndex;
   }
   if (last < text.length) out.push(text.slice(last));
@@ -186,7 +172,7 @@ function StampBlock({ art, press = 0, ink, level }: { art: Art; press?: number; 
   return (
     <span className="lt-sb" style={{ ["--press" as string]: press } as CSSProperties}>
       <span className="lt-sb-base">
-        <i style={{ background: ink, opacity: level > 0 ? 0.3 + 0.7 * level : 0, height: level > 0 ? `${4 + 26 * level}%` : "0%" }} />
+        <i style={{ background: ink, opacity: level >= DRY ? 0.3 + 0.7 * level : 0, height: level >= DRY ? `${4 + 26 * level}%` : "0%" }} />
       </span>
       <span className="lt-sb-top">
         {faceOf(art.id) ? (
@@ -427,7 +413,8 @@ export default function LetterView({ dispatch, frame }: ViewProps) {
     handRef.current?.style.setProperty("--rot", "0deg");
     // Dry, it presses but leaves nothing.
     if (s.dry) return;
-    setLevel((l) => Math.max(0, l - INK_USE));
+    // Too little left to print is none at all, so the base never shows ink that will not stamp.
+    setLevel((l) => (l - INK_USE < DRY ? 0 : l - INK_USE));
     const list = surfacePrints[s.sid];
     list.push(pr);
     if (list.length > 40) list.shift();

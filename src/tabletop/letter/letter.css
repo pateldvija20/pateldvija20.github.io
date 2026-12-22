@@ -123,18 +123,21 @@ html[data-desk-theme="light"] .lt-scrim { background: rgb(14 15 15 / 0.44); }
 .lt-pback-mark span + span { font-size: calc(var(--pw) * 0.021); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
 /* The letter (Dvija, 21 Dec): Aleo italic, in ink, the stickers set in the lines like words. */
 /* One run of handwriting down the whole sheet (three panels tall), each panel showing its third. Smooth paper, set in Aleo
-   italic (Dvija, 21 Dec), small gaps between paragraphs. */
-.lt-flow { position: absolute; left: 0; width: 100%; height: 300%; box-sizing: border-box; padding: calc(var(--pw) * 0.06) calc(var(--pw) * 0.075) 0; font: italic 400 calc(var(--pw) * 0.037) / 1.5 "Aleo", Georgia, serif; color: var(--lt-ink); letter-spacing: 0; }
+   italic (Dvija, 21 Dec), small gaps between paragraphs. Smaller, and kept inside the box she drew: about 0.11 of the sheet's
+   width in from every edge (22 Dec). Then a narrower column, more air between lines, and smaller stickers (22 Dec). */
+.lt-flow { position: absolute; left: 0; width: 100%; height: 300%; box-sizing: border-box; padding: calc(var(--pw) * 0.12) calc(var(--pw) * 0.155) calc(var(--pw) * 0.125); font: italic 400 calc(var(--pw) * 0.031) / 1.7 "Aleo", Georgia, serif; color: var(--lt-ink); letter-spacing: 0;
+  /* Spread down the sheet (Dvija, 22 Dec: no empty bottom): the paragraphs from the top, the sign-off at the foot of the box. */
+  display: flex; flex-direction: column; }
 .lt-p { display: block; }
-.lt-p + .lt-p { margin-top: 0.35em; }
-.lt-p:first-child { margin-bottom: 0.5em; }
+.lt-p + .lt-p { margin-top: 0.9em; }
+.lt-p:first-child { margin-bottom: 0.4em; }
 .lt-p a, .lt-sign a { color: rgb(var(--lt-maroon)); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em; }
 .lt-p a:hover { text-decoration-thickness: 2.5px; }
 .lt-inlwrap { white-space: nowrap; }
-.lt-float { width: auto; margin: 0.25em 0 0.15em 0.7em; float: right; transform: rotate(var(--r, 0deg)); filter: drop-shadow(0 1px 1px rgb(40 28 18 / 0.18)); pointer-events: none; user-select: none; }
-.lt-float[data-side="l"] { float: left; margin: 0.25em 0.7em 0.15em 0; }
+.lt-float { width: auto; margin: 0.35em 0 0.2em 0.9em; float: right; transform: rotate(var(--r, 0deg)); filter: drop-shadow(0 1px 1px rgb(40 28 18 / 0.18)); pointer-events: none; user-select: none; }
+.lt-float[data-side="l"] { float: left; margin: 0.35em 0.9em 0.2em 0; }
 .lt-inl { display: inline-block; width: auto; vertical-align: middle; margin: -0.45em 0.15em -0.35em; transform: rotate(var(--r, 0deg)); filter: drop-shadow(0 1px 1px rgb(40 28 18 / 0.18)); pointer-events: none; user-select: none; }
-.lt-sign { display: flex; flex-direction: column; align-items: flex-start; margin: 1em 0 0; font: italic 600 1em / 1.4 "Aleo", Georgia, serif; color: rgb(var(--lt-maroon)); }
+.lt-sign { display: flex; flex-direction: column; align-items: flex-start; margin: auto 0 0; padding-top: 1.2em; font: italic 600 1em / 1.4 "Aleo", Georgia, serif; color: rgb(var(--lt-maroon)); }
 
 /* ---------- The polaroid ---------- */
 .lt-polaroid > img { display: block; width: 100%; height: 100%; }

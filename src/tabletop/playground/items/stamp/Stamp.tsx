@@ -70,7 +70,7 @@ function StampBody({ art, uid, press = 0, ink, level, color }: { art: Art; uid: 
   return (
     <span className="stp-body" style={{ ["--press" as string]: press, ["--top" as string]: color, ["--on" as string]: onColor(color) } as CSSProperties}>
       <span className="stp-base">
-        <i className="stp-rim" style={{ background: ink, opacity: level > 0 ? 0.3 + 0.7 * level : 0, height: level > 0 ? `${4 + 26 * level}%` : "0%" }} />
+        <i className="stp-rim" style={{ background: ink, opacity: level >= DRY ? 0.3 + 0.7 * level : 0, height: level >= DRY ? `${4 + 26 * level}%` : "0%" }} />
       </span>
       <span className="stp-top">
         <Face art={art} uid={uid} className="stp-face" />
@@ -546,7 +546,8 @@ export default function Stamp() {
     moveHand(s.x, s.y, 0)
     if (s.dry) return
     // Each print uses some ink, down to none: then it is dry and back to the pad.
-    setLevel((l) => Math.max(0, l - INK_USE))
+    // Too little left to print is none at all, so the base never shows ink that will not stamp.
+    setLevel((l) => (l - INK_USE < DRY ? 0 : l - INK_USE))
     prints.current.push(pr)
     if (prints.current.length > MAX_PRINTS) {
       prints.current.shift()

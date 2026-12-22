@@ -51,11 +51,11 @@ function Row({ entry }: { entry: WritingEntry }) {
   return (
     <li className="wr-row">
       {entry.href ? (
-        <a className="wr-link" href={entry.href} target="_blank" rel="noreferrer" aria-label={`${entry.title} (opens in a new tab)`}>
+        <a className="wr-link" data-cursor-keep href={entry.href} target="_blank" rel="noreferrer" aria-label={`${entry.title} (opens in a new tab)`}>
           {inner}
         </a>
       ) : (
-        <button type="button" className="wr-link wr-soon" aria-label={`${entry.title}: coming soon`} onClick={() => setSoon((n) => n + 1)}>
+        <button type="button" className="wr-link wr-soon" data-cursor-keep aria-label={`${entry.title}: coming soon`} onClick={() => setSoon((n) => n + 1)}>
           {inner}
           {soon ? (
             <span key={soon} className="wr-bubble" role="status">
