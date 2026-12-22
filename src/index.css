@@ -1,11 +1,70 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:ital,wght@0,500;1,500&family=Roboto+Slab:wght@400;500;700&family=Space+Mono:wght@400;700&family=Poppins:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=DM+Mono:ital,wght@0,500;1,500&family=Roboto+Slab:wght@400;500;700&family=Space+Mono:wght@400;700&family=Poppins:wght@500;600;700&family=Cabin+Sketch:wght@400;700&family=Caveat:wght@600;700&family=Funnel+Display:wght@300..800&family=Aleo:ital,wght@0,500;1,400;1,500;1,600;1,700;1,800&family=Archivo+Narrow:wght@700&family=Jersey+10&display=swap');
 @import 'tailwindcss';
+
+/* The section spreads' left-page titles (views/spreadTitle.ts): DM Sans 600 pinned at opsz 14, as the Figma frames set it. */
+@font-face {
+  font-family: "DM Sans Title";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/dm-sans-title-600.woff2") format("woff2");
+}
 
 /* DM Mono ships both faces on purpose: the import used to fetch only the
    italic (ital@1), so anything asking for 'DM Mono' came out slanted whether
    it wanted to or not — the case-study section nav was italic for that reason
    alone, not by choice. Roman (0,500) is the default; italic stays available
    for anything that actually asks for it. */
+
+/* ------------------------------------------------------------------ *
+ * Shade scale (Dvija, 18 Dec; Figma "Untitled" 335:6318)
+ * ------------------------------------------------------------------
+ * Four ramps; every white, grey and black on the site comes from them.
+ * Base is each ramp's own colour; 0-50 are its tints, 0 the farthest from
+ * Base. Black alone has one shade past Base, 90. All four sit on the hue of
+ * #0E0F0F (no blue undertone). Trimmed from the Figma frame's 10-100 steps,
+ * old uses moved to the nearest new colour (Dvija, 19 Dec).
+ *   White       the light theme's pages and paper.
+ *   Light grey  light-theme greys: chips, rules, secondary text.
+ *   Dark grey   dark-theme greys: nav, cards, raised surfaces.
+ *   Black       the dark theme's page (Base, 90) and its text (0-30);
+ *               black 40 is also the light theme's ink.
+ * Mirrored for script in src/tabletop/shades.ts.
+ * ------------------------------------------------------------------ */
+:root {
+  --white-0: #fefefe;
+  --white-10: #fdfefe;
+  --white-20: #fcfdfd;
+  --white-30: #fcfcfc;
+  --white-40: #fbfbfb;
+  --white-50: #fafbfb;
+  --white-base: #f9fafa;
+
+  --light-grey-0: #d7d8d8;
+  --light-grey-10: #bcbdbd;
+  --light-grey-20: #9b9c9c;
+  --light-grey-30: #797a7a;
+  --light-grey-40: #585959;
+  --light-grey-50: #474848;
+  --light-grey-base: #363737;
+
+  --dark-grey-0: #2d2e2e;
+  --dark-grey-10: #282929;
+  --dark-grey-20: #242525;
+  --dark-grey-30: #1f2020;
+  --dark-grey-40: #1b1c1c;
+  --dark-grey-50: #121313;
+  --dark-grey-base: #0b0c0c;
+
+  --black-0: #e3e4e4;
+  --black-10: #acadad;
+  --black-20: #838484;
+  --black-30: #5a5b5b;
+  --black-40: #313232;
+  --black-50: #1c1d1d;
+  --black-base: #0e0f0f;
+  --black-90: #060707;
+}
 
 /* ------------------------------------------------------------------ *
  * Design tokens
@@ -19,18 +78,18 @@
 @theme {
   /* Palette. `ink`, `paper`, `link` and `ember` are fixed; `muted` and
      `accent` flip with the theme (see the dark block below). */
-  --color-ink: #2f2f2f;
-  --color-paper: #fdfeff;
+  --color-ink: #313232; /* black-40 */
+  --color-paper: #fdfefe; /* white-10 */
   /* Secondary text. Light-mode value; the dark override is below. Figma uses
      #cdcfd1 for this throughout, but that is its placeholder grey for copy
      that had not been written yet — on white it measures 1.55:1, so as soon
      as it carries real body text it has to darken. */
-  --color-muted: #626262;
+  --color-muted: #585959; /* light-grey-40 */
   /* Active nav link. Same story: Figma's #ffc94f is 1.52:1 on white. */
   --color-accent: #a97c00;
   /* Placeholder fill — image wells and the empty Archive cards. A *surface*,
      not text, so it stays light in both themes and does not follow `muted`. */
-  --color-well: #cdcfd1;
+  --color-well: #d7d8d8; /* light-grey-0 */
   --color-link: #0059ff; /* Download PDF, and the blue stamp's ink */
   --color-ember: #ff5a3d; /* gradient-card ground */
 
@@ -85,12 +144,12 @@
    instead of threading a prop through every section. */
 :root,
 :root[data-theme="light"] {
-  --surface: #fdfeff;
-  --content: #2f2f2f;
-  --edge: #2f2f2f;
+  --surface: var(--white-10);
+  --content: var(--black-40);
+  --edge: var(--black-40);
   /* Kept as the old names too — existing rules below still use them. */
-  --paper: #fdfeff;
-  --ink: #2f2f2f;
+  --paper: var(--white-10);
+  --ink: var(--black-40);
 }
 
 :root[data-theme="dark"] {
@@ -98,14 +157,14 @@
      muted 8.57:1, accent 8.75:1. Overriding the token itself (rather than
      adding a second name) keeps every `text-muted` call site theme-correct
      with no change at the point of use. */
-  --color-muted: #cdcfd1;
+  --color-muted: var(--light-grey-0);
   --color-accent: #ffc94f;
 
-  --surface: #2f2f2f;
-  --content: #fdfeff;
-  --edge: #fdfeff;
-  --paper: #2f2f2f;
-  --ink: #fdfeff;
+  --surface: var(--black-base);
+  --content: var(--black-0);
+  --edge: var(--black-0);
+  --paper: var(--black-base);
+  --ink: var(--black-0);
 }
 
 /* Organised mode's palette (Figma Homepage 2232:4847 light / 2232:4729
@@ -122,56 +181,56 @@
    lamp's bulb: grey and off in light mode, lit in dark, where the lamp also
    casts the yellow cone (`.hero-cone`). */
 :root[data-layout="organized"] {
-  --surface: #fdfeff;
-  --content: #212121;
-  --edge: #212121;
-  --paper: #fdfeff;
-  --ink: #212121;
-  --quiet: #888888;
-  --rule: #888888;
-  --art-ink: #212121;
-  --art-paper: #fdfeff;
-  --art-grey: #888888;
-  --art-bulb: #888888;
+  --surface: var(--white-0);
+  --content: var(--dark-grey-20);
+  --edge: var(--dark-grey-20);
+  --paper: var(--white-0);
+  --ink: var(--dark-grey-20);
+  --quiet: var(--light-grey-30);
+  --rule: var(--light-grey-30);
+  --art-ink: var(--dark-grey-20);
+  --art-paper: var(--white-0);
+  --art-grey: var(--light-grey-30);
+  --art-bulb: var(--light-grey-30);
   --accent-yellow: #ffd104;
   --accent-blue: #87dbff;
   /* The contact form is shared with the desk and falls back to its #2f2f2f
      wherever this is unset. */
-  --footer-ink: #212121;
+  --footer-ink: var(--dark-grey-20);
   /* The cursor's hover fill (Cursor.tsx), drawn behind the item it is on. */
-  --tint: #eeeeef;
+  --tint: var(--black-0);
   /* Filled grey for the cursor's speech pill and the phone menu button,
      with paper type: the same in both themes. */
-  --pill: #525252;
+  --pill: var(--light-grey-40);
 }
 :root[data-layout="organized"][data-theme="dark"] {
-  --surface: #212121;
-  --content: #fdfeff;
-  --edge: #fdfeff;
-  --paper: #212121;
-  --ink: #fdfeff;
+  --surface: var(--dark-grey-20);
+  --content: var(--white-0);
+  --edge: var(--white-0);
+  --paper: var(--dark-grey-20);
+  --ink: var(--white-0);
   /* Secondary text is lighter than the frame's #525252, which reads at only
      2.3:1 on #212121; the drawing, rules and placeholders keep #525252. */
-  --quiet: #8a8a8a;
-  --rule: #525252;
-  --art-ink: #fdfeff;
-  --art-paper: #212121;
-  --art-grey: #525252;
+  --quiet: var(--light-grey-30);
+  --rule: var(--light-grey-40);
+  --art-ink: var(--white-0);
+  --art-paper: var(--dark-grey-20);
+  --art-grey: var(--light-grey-40);
   --art-bulb: #ffe884;
-  --tint: #333333;
+  --tint: var(--black-40);
   /* Case studies (CaseStudy.tsx and the project files) follow the theme in
      Organised mode: the homepage's dark page, white and grey type, and every
      panel, tile and image well a grey a step up from the page, so the
      mascots and screenshots sit on grey rather than sinking into the dark.
      Light mode keeps each file's own sheet colours (the fallbacks). */
-  --cs-face: #212121;
-  --cs-ink: #fdfeff;
-  --cs-muted: #8a8a8a;
-  --cs-divider: #3a3a3a;
-  --cs-well: #333333;
-  --cs-card: #2c2c2c;
-  --cs-tile: #3a3a3a;
-  --cs-chip: #333333;
+  --cs-face: var(--dark-grey-20);
+  --cs-ink: var(--white-0);
+  --cs-muted: var(--light-grey-30);
+  --cs-divider: var(--light-grey-base);
+  --cs-well: var(--black-40);
+  --cs-card: var(--dark-grey-0);
+  --cs-tile: var(--light-grey-base);
+  --cs-chip: var(--black-40);
 }
 
 /* The hero copy that the lamp's light falls on (HeroSection): only in dark
@@ -333,6 +392,20 @@ html[data-custom-cursor] * {
   cursor: none !important;
 }
 
+/* The googly-eyes cursor (src/tabletop/EyeCursor.tsx) takes over the pointer while it runs (a mouse, not a touch screen: it removes
+   the flag there). Text fields keep the native caret. Specificity beats the pointer/grab/default rules on the desk, the lab and
+   the 3D scene's body cursor; the inspector keeps its crosshair. */
+html[data-eyes]:not([data-inspect]),
+html[data-eyes]:not([data-inspect]) * {
+  cursor: none !important;
+}
+html[data-eyes]:not([data-inspect]) textarea,
+html[data-eyes]:not([data-inspect]) input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="image"]),
+html[data-eyes]:not([data-inspect]) [contenteditable=""],
+html[data-eyes]:not([data-inspect]) [contenteditable="true"] {
+  cursor: text !important;
+}
+
 html,
 body {
   height: 100%;
@@ -380,8 +453,8 @@ body {
 
 /* Halftone grey desk texture used by the light footer */
 .halftone {
-  background-color: #e9e9ea;
-  background-image: radial-gradient(rgba(47, 47, 47, 0.32) 1.1px, transparent 1.2px);
+  background-color: var(--black-0);
+  background-image: radial-gradient(color-mix(in srgb, var(--dark-grey-0) 32%, transparent) 1.1px, transparent 1.2px);
   background-size: 6px 6px;
 }
 
@@ -460,15 +533,15 @@ body[data-project-open] #root {
    ========================================================================== */
 :root {
   /* colour · surface */
-  --color-surface-page: #fdfeff;
-  --color-surface-raised: #f6f7f9; /* cards, full-bleed sections */
-  --color-surface-sunken: #e9ecf0; /* chart tracks, image wells */
-  --color-surface-media: #525252; /* behind hero and tile media, both modes */
+  --color-surface-page: var(--white-base);
+  --color-surface-raised: var(--black-0); /* cards, full-bleed sections */
+  --color-surface-sunken: var(--black-0); /* chart tracks, image wells */
+  --color-surface-media: var(--light-grey-40); /* behind hero and tile media, both modes */
   /* colour · border */
-  --color-border-subtle: #e3e5e8;
+  --color-border-subtle: var(--light-grey-0);
   /* colour · text */
-  --color-text-primary: #18191a;
-  --color-text-secondary: #626262;
+  --color-text-primary: var(--black-40);
+  --color-text-secondary: var(--light-grey-40);
   /* colour · status (included / not included) */
   --color-status-positive: #1e7a4c;
   --color-status-negative: #c0392b;
@@ -503,12 +576,12 @@ body[data-project-open] #root {
   --weight-semibold: 600;
 }
 :root[data-layout="organized"][data-theme="dark"] {
-  --color-surface-page: #212121;
-  --color-surface-raised: #2c2c2c;
-  --color-surface-sunken: #333333;
-  --color-border-subtle: #3a3a3a;
-  --color-text-primary: #fdfeff;
-  --color-text-secondary: #8a8a8a;
+  --color-surface-page: var(--dark-grey-20);
+  --color-surface-raised: var(--dark-grey-0);
+  --color-surface-sunken: var(--black-40);
+  --color-border-subtle: var(--light-grey-base);
+  --color-text-primary: var(--white-0);
+  --color-text-secondary: var(--light-grey-30);
   --color-status-positive: #5cc28c;
   --color-status-negative: #ff7b6b;
 }
@@ -572,6 +645,23 @@ html[data-inspect] [data-app-cursor] {
   }
 }
 
+.btn-filled-light {
+  background: var(--black-0);
+  border-color: transparent;
+  color: var(--dark-grey-20);
+  transition:
+    background-color 200ms ease-out,
+    transform 120ms ease-out;
+}
+@media (hover: hover) {
+  .btn-filled-light:not(:disabled):hover {
+    background: var(--black-0);
+  }
+}
+.btn-filled-light:not(:disabled):active {
+  transform: scale(0.98);
+}
+
 .btn-outlined {
   background: transparent;
   border-color: var(--color-text-secondary);
@@ -606,4 +696,41 @@ html[data-inspect] [data-app-cursor] {
   .btn-outlined:hover::before {
     transition: none;
   }
+}
+
+/* Phone tap areas (QA, 15 Dec; Dvija: 44 px on phones): small buttons keep their look but catch taps over at least 44 x 44 px,
+   through an invisible layer centred on them. Desktop is unchanged. */
+@media (max-width: 699px) {
+  .tap-44,
+  .dchat-pill,
+  .dchat-chip,
+  .dchat-acts button,
+  .dchat-acts a,
+  .dchat-send {
+    position: relative;
+  }
+  .tap-44::after,
+  .dchat-pill::after,
+  .dchat-chip::after,
+  .dchat-acts button::after,
+  .dchat-acts a::after,
+  .dchat-send::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
+}
+
+/* Where a click puts the book down (the Work index's left page, the bare desk round a waiting book, the book's outer pages),
+   the cursor is a cross in a circle (Dvija, 16 Dec). The hotspot is its centre; a browser without SVG cursors falls back to the hand. */
+:root {
+  --close-cursor: url("/assets/cursors/close.svg") 24 24, pointer;
+}
+html[data-close-cursor],
+html[data-close-cursor] * {
+  cursor: var(--close-cursor) !important;
 }

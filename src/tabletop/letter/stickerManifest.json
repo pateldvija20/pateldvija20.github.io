@@ -1,0 +1,338 @@
+[
+  {
+    "name": "cocktail-pink",
+    "src": "/assets/letter/stickers/cocktail-pink.webp",
+    "w": 271,
+    "h": 320
+  },
+  {
+    "name": "coupe-lime",
+    "src": "/assets/letter/stickers/coupe-lime.webp",
+    "w": 265,
+    "h": 320
+  },
+  {
+    "name": "desk-todo",
+    "src": "/assets/letter/stickers/desk-todo.webp",
+    "w": 320,
+    "h": 314
+  },
+  {
+    "name": "laptop-fire",
+    "src": "/assets/letter/stickers/laptop-fire.webp",
+    "w": 191,
+    "h": 320
+  },
+  {
+    "name": "margarita",
+    "src": "/assets/letter/stickers/margarita.webp",
+    "w": 186,
+    "h": 320
+  },
+  {
+    "name": "martini",
+    "src": "/assets/letter/stickers/martini.webp",
+    "w": 218,
+    "h": 320
+  },
+  {
+    "name": "hurricane",
+    "src": "/assets/letter/stickers/hurricane.webp",
+    "w": 163,
+    "h": 320
+  },
+  {
+    "name": "tile-1",
+    "src": "/assets/letter/stickers/tile-1.webp",
+    "w": 320,
+    "h": 320
+  },
+  {
+    "name": "tile-2",
+    "src": "/assets/letter/stickers/tile-2.webp",
+    "w": 319,
+    "h": 320
+  },
+  {
+    "name": "tile-3",
+    "src": "/assets/letter/stickers/tile-3.webp",
+    "w": 320,
+    "h": 320
+  },
+  {
+    "name": "tile-4",
+    "src": "/assets/letter/stickers/tile-4.webp",
+    "w": 320,
+    "h": 320
+  },
+  {
+    "name": "tile-5",
+    "src": "/assets/letter/stickers/tile-5.webp",
+    "w": 320,
+    "h": 319
+  },
+  {
+    "name": "tile-6",
+    "src": "/assets/letter/stickers/tile-6.webp",
+    "w": 318,
+    "h": 320
+  },
+  {
+    "name": "tile-7",
+    "src": "/assets/letter/stickers/tile-7.webp",
+    "w": 320,
+    "h": 320
+  },
+  {
+    "name": "tile-8",
+    "src": "/assets/letter/stickers/tile-8.webp",
+    "w": 320,
+    "h": 320
+  },
+  {
+    "name": "apple-worms",
+    "src": "/assets/letter/stickers/apple-worms.webp",
+    "w": 320,
+    "h": 278
+  },
+  {
+    "name": "landscape",
+    "src": "/assets/letter/stickers/landscape.webp",
+    "w": 200,
+    "h": 320
+  },
+  {
+    "name": "doodle-1",
+    "src": "/assets/letter/stickers/doodle-1-f.webp",
+    "w": 320,
+    "h": 228
+  },
+  {
+    "name": "doodle-2",
+    "src": "/assets/letter/stickers/doodle-2.webp",
+    "w": 320,
+    "h": 240
+  },
+  {
+    "name": "doodle-3",
+    "src": "/assets/letter/stickers/doodle-3.webp",
+    "w": 320,
+    "h": 159
+  },
+  {
+    "name": "doodle-4",
+    "src": "/assets/letter/stickers/doodle-4.webp",
+    "w": 315,
+    "h": 320
+  },
+  {
+    "name": "doodle-5",
+    "src": "/assets/letter/stickers/doodle-5-f.webp",
+    "w": 269,
+    "h": 320
+  },
+  {
+    "name": "doodle-6",
+    "src": "/assets/letter/stickers/doodle-6.webp",
+    "w": 320,
+    "h": 217
+  },
+  {
+    "name": "doodle-7",
+    "src": "/assets/letter/stickers/doodle-7.webp",
+    "w": 320,
+    "h": 315
+  },
+  {
+    "name": "doodle-8",
+    "src": "/assets/letter/stickers/doodle-8.webp",
+    "w": 320,
+    "h": 212
+  },
+  {
+    "name": "doodle-9",
+    "src": "/assets/letter/stickers/doodle-9.webp",
+    "w": 320,
+    "h": 289
+  },
+  {
+    "name": "doodle-10",
+    "src": "/assets/letter/stickers/doodle-10.webp",
+    "w": 320,
+    "h": 222
+  },
+  {
+    "name": "doodle-11",
+    "src": "/assets/letter/stickers/doodle-11.webp",
+    "w": 259,
+    "h": 320
+  },
+  {
+    "name": "doodle-12",
+    "src": "/assets/letter/stickers/doodle-12-f.webp",
+    "w": 223,
+    "h": 320
+  },
+  {
+    "name": "doodle-13",
+    "src": "/assets/letter/stickers/doodle-13.webp",
+    "w": 320,
+    "h": 123
+  },
+  {
+    "name": "doodle-14",
+    "src": "/assets/letter/stickers/doodle-14.webp",
+    "w": 320,
+    "h": 297
+  },
+  {
+    "name": "doodle-15",
+    "src": "/assets/letter/stickers/doodle-15.webp",
+    "w": 320,
+    "h": 305
+  },
+  {
+    "name": "doodle-16",
+    "src": "/assets/letter/stickers/doodle-16.webp",
+    "w": 320,
+    "h": 260
+  },
+  {
+    "name": "doodle-17",
+    "src": "/assets/letter/stickers/doodle-17.webp",
+    "w": 263,
+    "h": 320
+  },
+  {
+    "name": "doodle-18",
+    "src": "/assets/letter/stickers/doodle-18.webp",
+    "w": 320,
+    "h": 258
+  },
+  {
+    "name": "doodle-19",
+    "src": "/assets/letter/stickers/doodle-19-f.webp",
+    "w": 226,
+    "h": 320
+  },
+  {
+    "name": "doodle-20",
+    "src": "/assets/letter/stickers/doodle-20.webp",
+    "w": 320,
+    "h": 278
+  },
+  {
+    "name": "doodle-21",
+    "src": "/assets/letter/stickers/doodle-21.webp",
+    "w": 319,
+    "h": 320
+  },
+  {
+    "name": "doodle-22",
+    "src": "/assets/letter/stickers/doodle-22-f.webp",
+    "w": 320,
+    "h": 306
+  },
+  {
+    "name": "doodle-23",
+    "src": "/assets/letter/stickers/doodle-23.webp",
+    "w": 271,
+    "h": 320
+  },
+  {
+    "name": "doodle-24",
+    "src": "/assets/letter/stickers/doodle-24-f.webp",
+    "w": 320,
+    "h": 242
+  },
+  {
+    "name": "doodle-25",
+    "src": "/assets/letter/stickers/doodle-25.webp",
+    "w": 168,
+    "h": 320
+  },
+  {
+    "name": "doodle-26",
+    "src": "/assets/letter/stickers/doodle-26.webp",
+    "w": 219,
+    "h": 320
+  },
+  {
+    "name": "doodle-27",
+    "src": "/assets/letter/stickers/doodle-27.webp",
+    "w": 320,
+    "h": 311
+  },
+  {
+    "name": "doodle-28",
+    "src": "/assets/letter/stickers/doodle-28-f.webp",
+    "w": 208,
+    "h": 320
+  },
+  {
+    "name": "doodle-29",
+    "src": "/assets/letter/stickers/doodle-29.webp",
+    "w": 255,
+    "h": 320
+  },
+  {
+    "name": "toggle-starry",
+    "src": "/assets/letter/stickers/toggle-starry.webp",
+    "w": 320,
+    "h": 171
+  },
+  {
+    "name": "toggle-night",
+    "src": "/assets/letter/stickers/toggle-night.webp",
+    "w": 320,
+    "h": 171
+  },
+  {
+    "name": "toggle-day",
+    "src": "/assets/letter/stickers/toggle-day.webp",
+    "w": 320,
+    "h": 171
+  },
+  {
+    "name": "crystal-1",
+    "src": "/assets/letter/stickers/crystal-1.webp",
+    "w": 244,
+    "h": 320
+  },
+  {
+    "name": "crystal-2",
+    "src": "/assets/letter/stickers/crystal-2.webp",
+    "w": 243,
+    "h": 320
+  },
+  {
+    "name": "crystal-3",
+    "src": "/assets/letter/stickers/crystal-3.webp",
+    "w": 243,
+    "h": 320
+  },
+  {
+    "name": "crystal-4",
+    "src": "/assets/letter/stickers/crystal-4.webp",
+    "w": 243,
+    "h": 320
+  },
+  {
+    "name": "cosmopolitan",
+    "src": "/assets/letter/stickers/cosmopolitan.webp",
+    "w": 226,
+    "h": 320
+  },
+  {
+    "name": "tile-bloom",
+    "src": "/assets/letter/stickers/tile-bloom.webp",
+    "w": 320,
+    "h": 320
+  },
+  {
+    "name": "tile-hearts",
+    "src": "/assets/letter/stickers/tile-hearts.webp",
+    "w": 320,
+    "h": 320
+  }
+]

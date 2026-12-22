@@ -1,0 +1,288 @@
+/*
+ * The four project spreads (Figma, 10 Dec): two 1238.5 x 1601.16 pages laid out in frame px and scaled as one unit by SpreadView
+ * (a transform on .sp-stage). The right page is one shared layout (RightPage). Fonts: Funnel Display (titles) and DM Sans, both loaded in index.css.
+ */
+.sp,
+.sp-sheet {
+  --sp-ink: var(--dark-grey-base);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  color: var(--sp-ink);
+  /* DM Sans at its default optical size, as in the Figma (whose line breaks this reproduces); spreadArt.ts does the same on canvas. */
+  font-optical-sizing: none;
+}
+.sp {
+  position: absolute;
+  left: 0;
+  /* The pictures take no pointer: only the buttons do. */
+  pointer-events: none;
+}
+.sp-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+  isolation: isolate;
+}
+.sp-page {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+  width: 1238.5px;
+}
+.sp-art {
+  position: absolute;
+  left: 0;
+  width: 1238.5px;
+  height: 1601.16px;
+}
+.sp-crease {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* A left page: its own 1238.5 x 1601.16 box (also the Work index's, scaled). */
+.sp-left {
+  position: relative;
+  width: 1238.5px;
+  height: 1601.16px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sp-left > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1238.5px;
+  height: 1601.16px;
+}
+.sp-left .gr-colour {
+  opacity: 0;
+}
+.sp-left-bind-desk {
+  background: var(--light-grey-base);
+}
+.sp-bo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1238.5px;
+  height: 1601.16px;
+  overflow: hidden;
+  background: #002f9e;
+}
+/* The effects' own layer (Greenera's particle canvases go here); it takes no pointer. */
+.sp-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Bind Desk: the box in two layers with the video card between them (BoxArt's grey folder is not drawn: the card stands in for it, and
+   rises out of the box, see fx/card.ts). .bd-card carries the rise; .bd-card-face is the clipped picture and takes the hover lift. */
+.bd-card {
+  position: absolute;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.bd-card-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--white-base);
+  /* Resting: nothing. Lifted: a warm, narrow shadow (the refined-shadow recipe), kept low. */
+  transition:
+    transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+/* A live spread's card takes the pointer (the index and the phone sheet's copies do not). */
+.sp-left:not([data-still]) .bd-card {
+  pointer-events: auto;
+}
+.sp-left:not([data-still]) .bd-card[data-rise] {
+  pointer-events: none;
+}
+/* 8 frame px is about 4 px on screen at the book's usual size. */
+.sp-left:not([data-still]) .bd-card:hover .bd-card-face {
+  transform: translateY(-8px);
+  box-shadow:
+    0 22px 28px -18px rgba(64, 40, 18, 0.2),
+    0 4px 8px -2px rgba(64, 40, 18, 0.12);
+}
+.bd-card-grey {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--black-10), var(--light-grey-20));
+  pointer-events: none;
+}
+.bd-card-img,
+.bd-card-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.bd-card-video {
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+.bd-card-video[data-playing] {
+  opacity: 1;
+}
+.bd-box {
+  position: absolute;
+}
+.bd-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The right page: a column as wide as the page with 140 of padding, centred on its height. */
+.sp-column {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 0 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 64px;
+}
+.sp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  font-size: 32px;
+  line-height: 1.5;
+}
+.sp-eyebrow {
+  font-weight: 700;
+}
+.sp-date {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sp-title {
+  margin: 0;
+  width: 100%;
+  font: 700 72px/1.2 "Funnel Display", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.sp-side {
+  display: flex;
+  flex-direction: column;
+  gap: 45.87px;
+}
+.sp-desc {
+  margin: 0;
+  font: 500 32px/1.4 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  text-align: justify;
+}
+.sp-btns {
+  display: flex;
+  align-items: center;
+  gap: 46px;
+}
+.sp-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 14.334px;
+  padding: 16px 32px;
+  font: 600 32px/1.5 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 0.16s ease-out;
+}
+.sp-arrow {
+  display: block;
+  flex: none;
+  transition: transform 0.16s ease-out;
+}
+.sp-btn:hover {
+  filter: brightness(0.94);
+}
+.sp-btn:hover .sp-arrow {
+  transform: translateX(4px);
+}
+.sp-btn:focus-visible {
+  outline: 4px solid var(--sp-ink);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-btn,
+  .sp-arrow,
+  .bd-card-video,
+  .bd-card-face {
+    transition: none;
+  }
+  .sp-btn:hover .sp-arrow {
+    transform: none;
+  }
+}
+
+/* The phone sheet: the left page scaled to the width, then the words and buttons at phone sizes. */
+.sp-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.sp-fit {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+.sp-fit-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1238.5px;
+  height: 1601.16px;
+  transform-origin: 0 0;
+}
+.sp-sheet-text {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.sp-sheet-text .sp-row {
+  font-size: 15px;
+}
+.sp-sheet-text .sp-title {
+  font-size: 28px;
+}
+.sp-sheet-text .sp-side {
+  gap: 20px;
+}
+.sp-sheet-text .sp-desc {
+  font-size: 16px;
+  text-align: left;
+}
+.sp-sheet-text .sp-btns {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sp-sheet-text .sp-btn {
+  font-size: 15px;
+  padding: 10px 16px;
+  gap: 8px;
+}
+.sp-sheet-text .sp-arrow {
+  width: 10px;
+  height: auto;
+}
+
+/* The `font` shorthands above reset the optical size to auto; the page's DM Sans stays at its default (see the note at the top). */
+.sp *,
+.sp-sheet * {
+  font-optical-sizing: none;
+}

@@ -1,0 +1,114 @@
+/* HackSVIT thumbnail (HacksvitThumb.tsx; Figma 206:44545, 613 x 865, portrait since 16 Dec): every size is design px / 613 of the box's width. */
+.hs-thumb {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #141414;
+  color: #f4f4f2;
+  font-family: "Poppins", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.hs-in {
+  --t: calc(100cqw / 613);
+  position: absolute;
+  inset: 0;
+}
+/* The top and bottom rows (206:44640 / 206:44641): 613 wide, padding 24, the slogan and a column of two labels at opposite ends. */
+.hs-top,
+.hs-bottom {
+  position: absolute;
+  left: 0;
+  width: calc(613 * var(--t));
+  padding: calc(24 * var(--t));
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+}
+.hs-top {
+  top: 0;
+  align-items: flex-start;
+}
+.hs-bottom {
+  bottom: 0;
+  align-items: flex-end;
+}
+/* The slogans: 64, line-height 1, in grey #494949 (Dvija, 16 Dec). */
+.hs-big {
+  margin: 0;
+  font-size: calc(64 * var(--t));
+  line-height: 1;
+  font-weight: 100;
+  white-space: nowrap;
+  color: #494949;
+}
+.hs-big b {
+  font-weight: 600;
+}
+.hs-big i {
+  font-weight: 200;
+  font-style: italic;
+}
+.hs-big em {
+  font-family: "Space Mono", ui-monospace, monospace;
+  font-weight: 700;
+  font-style: italic;
+}
+.hs-right {
+  text-align: right;
+}
+/* The labels: Poppins 600, 12, +0.03em, stacked 12 apart. */
+.hs-labels {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--t));
+}
+.hs-small {
+  font-size: calc(12.023 * var(--t));
+  line-height: normal;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.hs-frame {
+  position: absolute;
+  left: calc(113 * var(--t));
+  top: calc(171 * var(--t));
+  width: calc(388 * var(--t));
+  height: calc(523 * var(--t));
+  overflow: hidden;
+  z-index: 1;
+  background: #e9e7e2;
+  transition: transform 1000ms cubic-bezier(0.45, 0, 0.25, 1); /* fits the still gap between slides (HacksvitThumb DRIFT_MS) */
+  will-change: transform;
+}
+.hs-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  /* The frame drifts on its own clock (HacksvitThumb DRIFT_MS), so the slide needs no delay to stay apart from it. */
+  transition: transform 850ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+.hs-slide {
+  flex: none;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.hs-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+.hs-in[data-snap] .hs-frame,
+.hs-in[data-snap] .hs-track,
+.hs-in[data-wrap] .hs-track {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-frame,
+  .hs-track {
+    transition: none;
+  }
+}

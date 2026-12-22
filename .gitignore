@@ -23,7 +23,17 @@ docs/
 exports/
 new_assets/
 scripts/
-src/pieces/diagrams/
-src/room/bench.html
-src/room/kit.js
+tests/
 src/dev/
+
+# Old versions and unused assets, waiting to be deleted by hand (cleanup, Dec 2026)
+_to-delete/
+
+# brainstorm mockups (local only)
+.superpowers/
+
+# Local tuning tools (holo lab for the book foil, Dec 2026)
+tools/holo-lab/
+tools/swirl-lab/
+
+tools/onboarding-review/

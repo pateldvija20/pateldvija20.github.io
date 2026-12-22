@@ -1,0 +1,535 @@
+/* The phone sheet: a full-screen page that slides up over the desk. Used below 700 px wide. */
+.ps-sheet {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  /* The right page's own colour, edge to edge (Dvija's phone screens, 18 Dec): the page white on the light desk, var(--dark-grey-20) on the dark. */
+  --page: var(--white-10);
+  --ink: var(--black-40);
+  --accent: #e2631b;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--type-body);
+  pointer-events: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  transform-origin: 0 0;
+}
+:root[data-desk-theme="dark"] .ps-sheet {
+  --page: var(--dark-grey-20);
+  --ink: var(--light-grey-0);
+}
+/* Opening: the whole book grows until its right page covers the screen (DeskBook, data-book-staging while it does); then the page fades
+   in over it (Dvija, 18 Dec). */
+.ps-sheet[data-enter="open"] {
+  animation: ps-fade 280ms ease-out both;
+}
+:root[data-book-staging] .ps-sheet[data-enter="open"] {
+  animation-play-state: paused;
+}
+/* Closing the book: back onto the right page, then the book closes (PhoneSheet waits for this before it goes). */
+.tt-views .ps-sheet[data-leave][data-enter] {
+  /* Closing: the page fades off the book's right page while the book goes back to its spread (DeskBook, data-sheet-leave). */
+  animation: ps-fade 220ms ease-in reverse both !important;
+  pointer-events: none;
+}
+/* Changing section: the next page slides in from the side it lies on, as a page turns. */
+.ps-sheet[data-enter="next"] {
+  animation: ps-from-right 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ps-sheet[data-enter="prev"] {
+  animation: ps-from-left 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* Held at its start until the page has been drawn (PhoneSheet data-go). */
+.ps-sheet:is([data-enter="next"], [data-enter="prev"]):not([data-go]) {
+  animation-play-state: paused;
+}
+.ps-sheet input,
+.ps-sheet textarea,
+.ps-sheet select {
+  font-size: 16px; /* anything smaller makes iOS zoom the page on focus */
+}
+/* The top bar (Dvija, 18 Dec): the cross, the page's own controls, the arrows. One family: 36 px tall, filled with a light wash of the
+   page's ink (--ctl), the ink for the marks; nothing outlined, nothing glass. */
+.ps-sheet {
+  --ctl: color-mix(in srgb, var(--ink) 7%, var(--page));
+  --ctl-press: color-mix(in srgb, var(--ink) 14%, var(--page));
+  --ctl-rule: color-mix(in srgb, var(--ink) 16%, var(--page));
+}
+:root[data-desk-theme="dark"] .ps-sheet {
+  --ctl: color-mix(in srgb, var(--ink) 10%, var(--page));
+  --ctl-press: color-mix(in srgb, var(--ink) 18%, var(--page));
+  --ctl-rule: color-mix(in srgb, var(--ink) 22%, var(--page));
+}
+.ps-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* The page's own 20 px margin at the sides, so the cross and the arrows line up with the page under them. */
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 8px max(20px, env(safe-area-inset-left, 0px));
+}
+/* The cross at the top right on tablet and phone (Dvija, 21 Dec), after the page's own controls, at 0.8 of the 36 px controls. It
+   floats over the page's first row (INDEX, Play's chips) rather than taking a row of its own; a page with nothing on that row (About,
+   a project) starts its body below it. */
+.ps-ctl.ps-close {
+  order: 2;
+  width: 29px;
+  height: 29px;
+}
+.ps-close svg {
+  width: 10px;
+  height: 10px;
+}
+.ps-sheet > .ps-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  padding-left: 0;
+}
+.ps-bar-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+.ps-ctl,
+.ps-steps {
+  flex: none;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--ctl);
+  color: var(--ink);
+}
+.ps-ctl {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+.ps-steps {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.ps-step {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease, opacity 160ms ease;
+}
+.ps-steps-rule {
+  width: 1px;
+  height: 16px;
+  background: var(--ctl-rule);
+}
+.ps-step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.ps-ctl:active,
+.ps-step:not(:disabled):active {
+  background: var(--ctl-press);
+}
+.ps-ctl:active {
+  transform: scale(0.94);
+}
+.ps-back {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--page);
+  font: 600 var(--type-body) "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ps-back:focus-visible,
+.ps-sheet button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.ps-body {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  /* The nav floats over the page's foot: the last of the page scrolls clear of it. */
+  padding: 10px max(20px, env(safe-area-inset-left, 0px)) calc(112px + env(safe-area-inset-bottom, 0px))
+    max(20px, env(safe-area-inset-left, 0px));
+  max-width: 100%;
+}
+.ps-body > * {
+  max-width: 560px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.ps-foot {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 2px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: var(--page);
+}
+.ps-foot button {
+  all: unset;
+  box-sizing: border-box;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font: 600 var(--type-body) "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ps-foot button[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Swipes: the body scrolls up and down itself, and hands sideways drags to PhoneSheet (a page turn). */
+.ps-body {
+  touch-action: pan-y;
+}
+.pgx-phone .pgx-chips {
+  touch-action: pan-x;
+}
+/* The swipe hint (Dvija, 18 Dec): once a visit, a small pill over the nav once the page is up; it fades in, holds, fades out, a dot
+   sliding side to side in it. It waits while the book comes in (data-book-staging). */
+/* The swipe hint (Dvija, 21 Dec): a small card in the middle of the page, in the menu bar's surface (opposite to the page: dark on the
+   light desk, light on the dark), with a little open book on it. A filled hand presses on the right page and swipes left, and the page
+   turns over with it, twice; one line under it. It fades in, holds, fades out, and takes no touch. */
+.ps-hint {
+  --hint-solid: rgb(45 46 46);
+  --hint-bg: rgb(45 46 46 / 0.94);
+  --hint-ink: var(--white-base);
+  --hint-edge: rgb(6 7 7 / 0.45);
+  --hint-page: color-mix(in srgb, var(--hint-ink) 14%, var(--hint-solid));
+  --hint-page-back: color-mix(in srgb, var(--hint-ink) 22%, var(--hint-solid));
+  --hint-line: color-mix(in srgb, var(--hint-ink) 34%, var(--hint-solid));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  box-sizing: border-box;
+  /* A square (Dvija, 21 Dec), sized so the line fits on one line; set outright, since an absolute box at left: 50% only gets half the width. */
+  width: 208px;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--hint-bg);
+  box-shadow: 0 0 0 1px var(--hint-edge), inset 0 1px 0 rgb(249 250 250 / 0.08), 0 2px 5px -2px rgb(14 15 15 / 0.2),
+    0 14px 32px -14px rgb(14 15 15 / 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--hint-ink);
+  font: 500 var(--type-body-s) / 1.2 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: ps-hint 4600ms ease 500ms both;
+}
+:root[data-desk-theme="dark"] .ps-hint {
+  --hint-solid: rgb(251 251 251);
+  --hint-bg: rgb(251 251 251 / 0.94);
+  --hint-ink: var(--dark-grey-40);
+  --hint-edge: rgb(14 15 15 / 0.05);
+  --hint-page: color-mix(in srgb, var(--hint-ink) 10%, var(--hint-solid));
+  --hint-page-back: color-mix(in srgb, var(--hint-ink) 17%, var(--hint-solid));
+  --hint-line: color-mix(in srgb, var(--hint-ink) 24%, var(--hint-solid));
+}
+:root[data-book-staging] :is(.ps-hint, .ps-hint-leaf, .ps-hint-hand) {
+  animation-play-state: paused;
+}
+/* The book: two 44 x 58 pages either side of the spine at x 56, the turning leaf over the right one. */
+.ps-hint-book {
+  position: relative;
+  width: 112px;
+  height: 66px;
+  perspective: 240px;
+  /* Drawn at 112 x 66 and shown a third larger, to fill the square. */
+  zoom: 1.3;
+}
+.ps-hint-page {
+  position: absolute;
+  top: 4px;
+  width: 44px;
+  height: 58px;
+  box-sizing: border-box;
+  padding: 10px 7px;
+  /* Lines of text in the page's margins, over the page colour. */
+  background: repeating-linear-gradient(to bottom, var(--hint-line) 0 2px, transparent 2px 8px) content-box, var(--hint-page);
+}
+/* The spine: a faint fold between the pages. */
+.ps-hint-book::before {
+  content: "";
+  position: absolute;
+  left: 55px;
+  top: 4px;
+  width: 2px;
+  height: 58px;
+  background: var(--hint-line);
+  opacity: 0.6;
+  z-index: 1;
+}
+.ps-hint-left {
+  left: 12px;
+  border-radius: 4px 1px 1px 4px;
+}
+.ps-hint-right {
+  left: 56px;
+  border-radius: 1px 4px 4px 1px;
+}
+.ps-hint-leaf {
+  position: absolute;
+  top: 0;
+  left: 56px;
+  width: 44px;
+  height: 66px;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  animation: ps-hint-leaf 1900ms linear 700ms 2 both;
+}
+/* The turning page: a hairline edge and a soft lift, so it reads apart from the page under it. */
+.ps-hint-leaf .ps-hint-page {
+  left: 0;
+  box-shadow: 0 0 0 0.5px var(--hint-line), 0 2px 6px -2px rgb(14 15 15 / 0.35);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.ps-hint-front {
+  border-radius: 1px 4px 4px 1px;
+}
+.ps-hint-back {
+  border-radius: 4px 1px 1px 4px;
+  background-color: var(--hint-page-back);
+  transform: rotateY(180deg);
+}
+/* The hand, filled, its fingertip (x 10.6, y 3 of 24, so 13 and 4 px at 30 px) on the leaf's outer edge, low on the page. */
+.ps-hint-hand {
+  position: absolute;
+  left: -13px;
+  top: 38px;
+  display: block;
+  fill: var(--hint-ink);
+  stroke: var(--hint-solid);
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  transform: translateX(100px);
+  animation: ps-hint-hand 1900ms linear 700ms 2 both;
+}
+@keyframes ps-hint {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  8%,
+  90% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.98);
+  }
+}
+/* The leaf turns about the spine; the hand rides its outer edge (56 + 44 cos a), so the keyframes follow the angle in 45 degree steps. At
+   the end the turned leaf fades off the left page, which looks the same, and starts again over the right page, which also does. */
+@keyframes ps-hint-leaf {
+  0%,
+  18% {
+    opacity: 1;
+    transform: rotateY(0deg);
+    animation-timing-function: ease-in;
+  }
+  32% {
+    transform: rotateY(-45deg);
+  }
+  46% {
+    transform: rotateY(-90deg);
+  }
+  60% {
+    transform: rotateY(-135deg);
+    animation-timing-function: ease-out;
+  }
+  74%,
+  88% {
+    opacity: 1;
+    transform: rotateY(-180deg);
+  }
+  100% {
+    opacity: 0;
+    transform: rotateY(-180deg);
+  }
+}
+@keyframes ps-hint-hand {
+  0% {
+    opacity: 0;
+    transform: translate(100px, 6px) rotate(10deg);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(100px, 6px) rotate(10deg);
+  }
+  18% {
+    transform: translate(100px, 0) rotate(10deg);
+    animation-timing-function: ease-in;
+  }
+  32% {
+    transform: translate(87px, 0) rotate(6deg);
+  }
+  46% {
+    transform: translate(56px, 0) rotate(0deg);
+  }
+  60% {
+    transform: translate(25px, 0) rotate(-5deg);
+    animation-timing-function: ease-out;
+  }
+  74% {
+    opacity: 1;
+    transform: translate(12px, 0) rotate(-8deg);
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: translate(8px, 6px) rotate(-8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-hint-leaf {
+    animation: none;
+  }
+  .ps-hint-hand {
+    animation: none;
+    transform: translateX(100px);
+  }
+}
+@keyframes ps-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ps-zoom {
+  from {
+    opacity: 0;
+    transform: translate(var(--rp-x, 0px), var(--rp-y, 0px)) scale(var(--rp-s, 1));
+    clip-path: inset(0 0 calc(100% - var(--rp-h, 100%)) 0);
+  }
+  18% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+@keyframes ps-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes ps-from-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-sheet[data-enter] {
+    animation: none;
+  }
+}
+
+/* The sheet carries its own cross at the top left: the open book's cross (DeskChrome) would sit on top of it. */
+body:has(.ps-sheet) .dc-x[aria-label="Close the book"] {
+  display: none;
+}
+
+/* Changing section, the old page is gone at once: the page colour stays behind the new one as it slides in, so the dark desk never flashes. */
+.tt-views:has(.ps-sheet[data-enter="next"], .ps-sheet[data-enter="prev"])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: var(--white-10);
+  pointer-events: none;
+}
+:root[data-desk-theme="dark"] .tt-views:has(.ps-sheet[data-enter="next"], .ps-sheet[data-enter="prev"])::before {
+  background: var(--dark-grey-20);
+}
+
+/* The theme switch over a phone's page: a plain cross-fade of the whole screen (DeskChrome useTheme). */
+:root[data-theme-fade]::view-transition-old(root),
+:root[data-theme-fade]::view-transition-new(root) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The page rides on the book (Dvija, 18 Dec; scene/phoneRide.ts): while the book opens and grows, and goes back and closes, this sheet is
+   laid over its right page, so the page the book carries is this one and nothing changes as it lands. Once it has ridden it never fades. */
+.ps-sheet[data-rode],
+.tt-views .ps-sheet[data-rode][data-leave][data-enter] {
+  animation: none !important;
+}
+/* The right page is wider than a phone's screen: the rest of it is this page's paper. */
+.ps-sheet[data-ride] {
+  overflow: visible;
+}
+.ps-sheet[data-ride]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  top: var(--ride-t, 0);
+  width: var(--ride-r, 100%);
+  height: calc(var(--ride-b, 100%) - var(--ride-t, 0px));
+  background: var(--page);
+  pointer-events: none;
+}
+
+/* Under the floating cross: the bar's top, the 29 px cross and its 8 px foot. */
+.ps-sheet > .ps-body {
+  padding-top: calc(max(12px, env(safe-area-inset-top, 0px)) + 37px);
+}

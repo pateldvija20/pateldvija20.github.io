@@ -1,0 +1,629 @@
+/* The desk's own UI: clocks and theme switch at the top, a plain menu bottom left (DeskChrome.tsx). */
+.dc {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  color: var(--desk-fg);
+  font: 500 13px/1.2 var(--font-sans, "DM Sans", system-ui, sans-serif);
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.dc[data-shown] {
+  opacity: 1;
+}
+/* Behind the open letter only the phone stays, dimmed with the desk under the letter's shade (Dvija, 21 Dec). */
+.dc[data-phone-only] {
+  opacity: 1;
+}
+.dc > :not(.sb-phone, .sb-backdrop) {
+  transition: opacity 320ms ease, visibility 0s;
+}
+.dc[data-phone-only] > :not(.sb-phone, .sb-backdrop) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 320ms ease, visibility 0s 320ms;
+}
+.dc[data-shown] :is(a, button) {
+  pointer-events: auto;
+}
+
+.dc-top {
+  position: absolute;
+  top: max(20px, env(safe-area-inset-top));
+  left: 28px;
+  right: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+}
+.dc-clock {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.dc-clock span {
+  opacity: 0.7;
+}
+.dc-clock[data-shown] {
+  opacity: 1;
+}
+.dc-theme {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  /* No ring round it (Dvija, 11 Dec); a keyboard focus still shows one. */
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+.dc-theme:focus-visible {
+  outline: 2px solid var(--desk-fg);
+  outline-offset: 2px;
+}
+.dc-theme:hover {
+  background: var(--desk-fg);
+  color: var(--desk-bg);
+}
+
+/* Stacked at the bottom left (Dvija's mockup, 11 Dec). */
+.dc-menu {
+  position: absolute;
+  left: 28px;
+  /* Clear of the corner, where the dev-only inspector pill sits. */
+  bottom: max(84px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 17px;
+}
+.dc-menu a {
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.7;
+  transition: opacity 150ms ease;
+}
+.dc-menu a[aria-current] {
+  opacity: 1;
+}
+.dc-menu a:hover,
+.dc-menu a:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 520px) {
+  .dc-top {
+    left: 16px;
+    right: 16px;
+    gap: 14px;
+    font-size: 12px;
+  }
+  .dc-menu {
+    left: 16px;
+    gap: 10px;
+    font-size: 15px;
+  }
+}
+
+/* The pill nav (Dvija, 14 Dec, after danieltriendl.com): a soft rounded bar, bottom centre (Dvija, 14 Dec), the current section on a lighter pill that
+   slides between items; the light/dark switch at its end. No pure black or white. */
+/* The nav pill and, beside it, the round light/dark button (Dvija, 14 Dec: "separate from the menu"). */
+/* The two menu bar looks, light and dark, shared by the desk nav and the résumé viewer's bar (.rv-dock) so they always match
+   (Dvija, 18 Dec). Current item: Figma 337:8094 (light, a Black Base pill with White Base label) and 337:8571 (dark, a White Base pill
+   with Black Base label). Glass: Figma 333:3338 / 334:4962, snapped to the shade scale (index.css). */
+.dc-bar,
+.rv-dock {
+  /* Adaptive glass (Dvija, 18 Dec, Apple's Liquid Glass): Clear over plain background, Tinted while busy content (the mat, paper, a
+     cover) is under the bar. DeskChrome and ResumeViewer set data-glass="tinted" on the bar when that is so. */
+  /* Minimal + Pressed (Dvija, 19 Dec, picked from five glass looks): a near-flat raised pill in soft white (its surface is set in
+     the Glass section below) and the current item pressed into it, an inset socket rather than a solid pill. */
+  --nav-bg: rgb(251 251 251 / 0.94);
+  --nav-hi: var(--black-0);
+  --nav-hi-fg: var(--dark-grey-40);
+  --nav-hi-shadow: inset 0 2px 5px rgb(14 15 15 / 0.13), inset 0 -1px 1px rgb(254 254 254 / 0.9), 0 0 0 1px rgb(14 15 15 / 0.05);
+  --nav-fg: var(--dark-grey-40);
+  --nav-dim: var(--light-grey-30); /* the items you are not on, grey, not near-black (Dvija, 19 Dec) */
+  /* Pop-up cards are solid, not glass (glass stays one layer), in the bar's Minimal surface (Dvija, 19 Dec): the same soft white,
+     edge, top highlight and lift. */
+  --card-bg: rgb(251 251 251 / 0.97);
+  --card-rim: inset 0 1px 0 rgb(254 254 254 / 0.9);
+  /* The hover pill: the same pressed socket as the current item. */
+  --nav-soft: var(--nav-hi);
+  --nav-soft-fg: var(--nav-hi-fg);
+  --nav-shadow:
+    inset 0 0 0 1px rgb(249 250 250 / 0.14),
+    inset 1px 1px 1px rgb(249 250 250 / 0.22),
+    inset -1px -1px 1px rgb(249 250 250 / 0.1),
+    0 1px 1px rgb(40 28 18 / 0.05),
+    0 4px 12px rgb(40 28 18 / 0.07);
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px; /* more space between the bar and the theme circle (Minimal, 19 Dec) */
+  /* The bar's padding, which is also how far the pressed socket sits inside every control (nav items, résumé buttons, the circles);
+     the circles are always the bar's height, so they line up at every size (Dvija, 19 Dec). */
+  --bar-pad: 6px;
+}
+/* A bit higher on upright phones (Dvija, 18 Dec). */
+@media (max-width: 556px) and (orientation: portrait) {
+  .dc-bar,
+  .rv-dock {
+    bottom: max(36px, calc(env(safe-area-inset-bottom) + 16px));
+  }
+}
+/* Swapped (Dvija, 21 Dec): the light desk gets the dark bar and the dark desk the light one; the base look above is the light bar. */
+:root[data-desk-theme="light"] :is(.dc-bar, .rv-dock) {
+  /* The dark bar, now on the light desk; the current item is the light pill here, with light labels round it. */
+  /* Clear glass, frosted (Dvija, 18 Dec): a little brighter at the top, as light falls on real glass, so the bar reads as a
+     surface even over the plain dark desk. */
+  --nav-bg: rgb(45 46 46 / 0.94);
+  --nav-hi: var(--dark-grey-40);
+  --nav-hi-fg: var(--white-base);
+  --nav-hi-shadow: inset 0 2px 6px rgb(6 7 7 / 0.6), inset 0 -1px 0 rgb(249 250 250 / 0.06), 0 0 0 1px rgb(6 7 7 / 0.3);
+  --nav-fg: var(--white-base);
+  --nav-dim: var(--black-20);
+  --card-bg: rgb(45 46 46 / 0.97);
+  --card-rim: inset 0 1px 0 rgb(249 250 250 / 0.07);
+  --nav-soft: var(--nav-hi);
+  --nav-soft-fg: var(--nav-hi-fg);
+  --nav-shadow:
+    inset 0 0 0 1px rgb(249 250 250 / 0.14),
+    inset 1px 1px 1px rgb(249 250 250 / 0.22),
+    inset -1px -1px 1px rgb(249 250 250 / 0.1),
+    0 1px 1px rgb(40 28 18 / 0.05),
+    0 4px 12px rgb(40 28 18 / 0.07);
+}
+.dc-theme-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 53px; /* the bar's height, with its 6px padding (Minimal, 19 Dec) */
+  height: 53px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--nav-bg);
+  box-shadow: var(--nav-shadow);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  color: var(--nav-dim);
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+.dc-theme-btn:hover {
+  color: var(--nav-fg);
+}
+.dc-theme-btn:active {
+  transform: scale(0.94);
+}
+.dc-theme-btn:focus-visible {
+  outline: 2px solid #2f7cf6;
+  outline-offset: 2px;
+}
+.dc-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--bar-pad); /* room round the pressed socket (Minimal, 19 Dec) */
+  border-radius: 999px;
+  background: var(--nav-bg);
+  box-shadow: var(--nav-shadow);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  font: 500 15px/1 var(--font-sans, "DM Sans", system-ui, sans-serif);
+  white-space: nowrap;
+}
+.dc-nav-list {
+  position: relative;
+  display: flex;
+}
+.dc-nav-list a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px; /* icon beside its label (Dvija, 18 Dec) */
+  padding: 13px 22px;
+  border-radius: 999px;
+  color: var(--nav-dim);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.dc-nav-list a[aria-current],
+.dc-nav-list a:hover,
+.dc-nav-list a:focus-visible {
+  color: var(--nav-fg);
+}
+/* The label the solid pill sits under takes the pill's own label colour. */
+.dc-nav-list a[data-solid] {
+  color: var(--nav-hi-fg);
+}
+.dc-nav-list a:focus-visible {
+  outline: 2px solid #2f7cf6;
+  outline-offset: 1px;
+}
+.dc-nav-hi {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--nav-hi);
+  box-shadow: var(--nav-hi-shadow);
+  opacity: 0;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.2, 0.5, 1),
+    width 0.35s cubic-bezier(0.3, 1.2, 0.5, 1),
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+}
+.dc-nav-hi[data-on] {
+  opacity: 1;
+}
+/* One pill that morphs (Dvija, 18 Dec): hovering another item, the same solid pill slides there, still the dark (light, on the dark
+   desk) solid, never a grey (Dvija, 19 Dec), and springs back when the pointer leaves. */
+@media (max-width: 640px) {
+  .dc-bar {
+    --bar-pad: 4px;
+    gap: 10px;
+  }
+  .dc-nav {
+    font-size: 13px;
+  }
+  .dc-nav-list a {
+    min-height: 38px; /* the same with words (wider phones) as with icons */
+    padding: 11px 12px;
+  }
+  /* The bar's height: a 38px item and the padding. */
+  .dc-theme-btn {
+    width: 46px;
+    height: 46px;
+  }
+}
+/* The iPad, upright: a smaller bar, so it sits clear of the book's bottom edge (Dvija, 18 Dec). */
+@media (min-width: 641px) and (max-width: 1100px) and (orientation: portrait) {
+  .dc-bar {
+    --bar-pad: 4px;
+  }
+  .dc-nav {
+    font-size: 14px;
+  }
+  .dc-nav-list a {
+    gap: 6px;
+    padding: 9px 16px;
+  }
+  .dc-nav-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .dc-theme-btn {
+    width: 40px;
+    height: 40px;
+  }
+}
+/* The item icons (NavIcons.tsx): alone on phones, in place of the words (Dvija, 19 Dec). */
+.dc-nav-icon {
+  display: block;
+  flex: none;
+  margin: -2px 0; /* keeps the bar's height what it was with text alone */
+}
+/* The icons only on phones, where they stand in for the words (Dvija, 19 Dec: beside the words they distracted), one plain colour,
+   the label's: the selected item's accent part (NavIcons.tsx) takes it too. */
+.dc-nav-icon {
+  display: none;
+}
+.dc-nav-list a[aria-current][data-solid] {
+  --nav-accent: currentColor;
+}
+@media (max-width: 556px) {
+  .dc-nav-list a {
+    padding: 11px 12px;
+  }
+  /* The word stays for screen readers. */
+  .dc-nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .dc-nav-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+}
+/* The smallest phones: six icons and the theme circle in 320 px. */
+@media (max-width: 360px) {
+  .dc-nav-list a {
+    padding: 11px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-nav-hi {
+    transition: opacity 0.2s ease;
+  }
+}
+
+/* Contact's cards (Dvija, 14 Dec, after danieltriendl.com): stacked above the nav's right end, a small sans label over big serif
+   links; they rise and fade in one after the other. */
+.dc-contact {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 210px;
+  pointer-events: none;
+}
+.dc-contact[data-open] {
+  pointer-events: auto;
+}
+/* A bridge over the 10px gap down to the nav, so the hover holds while the pointer crosses it. */
+.dc-contact[data-open]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 12px;
+}
+.dc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px 15px;
+  border-radius: 18px;
+  background: var(--card-bg);
+  box-shadow: 0 0 0 1px var(--glass-edge, transparent), var(--card-rim), var(--glass-shadow);
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  transform-origin: bottom right;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+.dc-contact[data-open] .dc-card {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.24s ease,
+    transform 0.36s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+/* The upper card arrives a beat after the lower one, as if stacking up from the nav. */
+.dc-contact[data-open] .dc-card:first-child {
+  transition-delay: 60ms;
+}
+.dc-card-label {
+  font: 400 var(--type-caption) / 1.2 var(--font-sans, "DM Sans", system-ui, sans-serif);
+  color: var(--nav-dim);
+}
+.dc-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.dc-card-links :is(a, button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 var(--type-body-l) / 1.2 "Aleo", Georgia, serif; /* Body L (type/type.css): 17 phone, 18 tablet and desk */
+  color: var(--nav-fg);
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: inherit;
+  /* The underline reveal (Dvija, 18 Dec): a line under the word draws in from the left on hover and back out on leave. */
+  padding-bottom: 3px;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% 1.5px no-repeat;
+  transition: background-size 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dc-card-links :is(a, button):hover,
+.dc-card-links :is(a, button):focus-visible {
+  background-size: 100% 1.5px;
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-card-links :is(a, button) {
+    transition: none;
+  }
+}
+@media (max-width: 640px) {
+  .dc-contact {
+    width: min(210px, calc(100vw - 32px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dc-card,
+  .dc-contact[data-open] .dc-card {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+}
+
+/* Closed Contact cards are invisible: their links must not catch clicks (they opened LinkedIn and Twitter from the empty
+   space above the nav, Dvija 15 Dec). `.dc[data-shown] :is(a, button)` turns pointer events on for every link, so this
+   switches them off again while the cards are closed. */
+.dc-contact:not([data-open]) :is(a, button) {
+  pointer-events: none;
+}
+
+/* ---------- Glass (Figma 337:8094 / 337:8571 "Glass" effect; Dvija, 18 Dec) ----------
+   Figma: light frost 60, refraction 0.5, depth 12, light 202°; dark frost 40, refraction 0.6, depth 100, light -45°.
+   CSS has no refraction, so: a strong backdrop blur with saturation, an inner glow sized by depth, and a dual rim: a faint dark
+   hairline outside (so the edge shows on pale backgrounds) and a 1px highlight lit from the light's side. The drop shadow adapts:
+   deeper while busy content is under the bar. Glass is on the bars and their circles only; pop-up cards are solid, and the case
+   study's menus are plain (Dvija, 18 Dec). */
+.dc-bar,
+.rv-dock,
+.dc-x {
+  --glass-blur: blur(30px) saturate(1.8) brightness(1.04);
+  --glass-rim: linear-gradient(202deg, rgb(249 250 250 / 0.85), rgb(249 250 250 / 0.08) 38%, rgb(249 250 250 / 0.08) 62%, rgb(249 250 250 / 0.5));
+  --glass-edge: rgb(155 156 156 / 0.28); /* light grey 20 */
+  --glass-depth: inset 0 0 6px rgb(249 250 250 / 0.35);
+  /* Subtle, warm and narrow (Dvija, 19 Dec: the old 28 px at 18% read as stark): a soft contact line and a short, faint lift. */
+  --glass-shadow: 0 1px 1px rgb(40 28 18 / 0.05), 0 4px 12px rgb(40 28 18 / 0.07);
+}
+.dc-bar[data-glass="tinted"],
+.rv-dock[data-glass="tinted"],
+.dc-x[data-glass="tinted"] {
+  --nav-bg: rgb(227 228 228 / 0.72); /* tinted: black 0 */
+  --glass-shadow: 0 1px 1px rgb(40 28 18 / 0.07), 0 4px 14px rgb(40 28 18 / 0.1);
+}
+:root[data-desk-theme="light"] .dc-x {
+  /* Neutral glass (Dvija, 18 Dec): the dark desk was a blue-black then, and boosting what is behind the bar (saturate 1.8)
+     turned it blue. Draining most of the colour behind it keeps the glass grey; content passing under still shows through. */
+  --glass-blur: blur(22px) saturate(0.45) brightness(1.18);
+  --glass-rim: linear-gradient(135deg, rgb(249 250 250 / 0.45), rgb(249 250 250 / 0.06) 35%, rgb(249 250 250 / 0.04) 65%, rgb(249 250 250 / 0.25));
+  --glass-edge: rgb(6 7 7 / 0.22);
+  --glass-depth: inset 0 1px 0 rgb(249 250 250 / 0.22), inset 0 0 22px rgb(249 250 250 / 0.08), inset 0 -8px 16px rgb(11 12 12 / 0.12);
+  --glass-shadow: 0 1px 1px rgb(6 7 7 / 0.18), 0 4px 14px rgb(6 7 7 / 0.2);
+}
+:root[data-desk-theme="light"] .dc-x[data-glass="tinted"] {
+  --nav-bg: rgb(27 28 28 / 0.62); /* tinted: dark grey 40 */
+}
+/* The menu bars' surface (Dvija, 19 Dec, "Minimal + Pressed"): a near-flat raised pill, almost opaque, so it reads the same over the
+   mat, paper or a cover and the bars no longer switch to tinted; a faint top highlight and one soft, eased lift. The close cross keeps
+   the adaptive glass above. */
+:is(.dc-bar, .rv-dock),
+:is(.dc-bar, .rv-dock)[data-glass] {
+  --nav-bg: rgb(251 251 251 / 0.94);
+  --glass-blur: blur(12px);
+  --glass-rim: linear-gradient(180deg, rgb(254 254 254), rgb(254 254 254 / 0.4));
+  --glass-edge: rgb(14 15 15 / 0.05);
+  --glass-depth: 0 0 0 transparent;
+  --glass-shadow: 0 2px 5px -2px rgb(14 15 15 / 0.07), 0 14px 32px -14px rgb(14 15 15 / 0.2);
+}
+:root[data-desk-theme="light"] :is(.dc-bar, .rv-dock),
+:root[data-desk-theme="light"] :is(.dc-bar, .rv-dock)[data-glass] {
+  --nav-bg: rgb(45 46 46 / 0.94);
+  --glass-blur: blur(22px) saturate(0.45) brightness(1.18);
+  --glass-depth: inset 0 1px 0 rgb(249 250 250 / 0.22), inset 0 0 22px rgb(249 250 250 / 0.08), inset 0 -8px 16px rgb(11 12 12 / 0.12);
+  --glass-rim: linear-gradient(180deg, rgb(249 250 250 / 0.1), rgb(249 250 250 / 0));
+  --glass-edge: rgb(6 7 7 / 0.45);
+  --glass-shadow: 0 2px 5px -2px rgb(6 7 7 / 0.4), 0 14px 32px -14px rgb(6 7 7 / 0.65);
+}
+:is(.dc-nav, .dc-theme-btn, .dc-steps, .rv-bar, .rv-round, .dc-x:not([data-plain])) {
+  position: relative;
+  isolation: isolate;
+  background: var(--nav-bg) !important;
+  box-shadow: 0 0 0 1px var(--glass-edge), var(--glass-depth), var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  transition: background-color 0.35s ease, box-shadow 0.35s ease, color 0.2s ease, transform 0.2s ease;
+}
+:is(.dc-nav, .dc-theme-btn, .dc-steps, .rv-bar, .rv-round, .dc-x:not([data-plain]))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--glass-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+/* One interaction for every control on the bars (Dvija, 19 Dec): the round buttons sink into the same pressed socket as the nav
+   items when hovered (or, for the résumé's menu, while it is open), inset by the bar's padding; the icon takes the socket's label
+   colour. A click still gives the small squeeze. */
+:is(.dc-theme-btn, .rv-round)::after {
+  content: "";
+  position: absolute;
+  inset: var(--bar-pad);
+  z-index: 0;
+  border-radius: 50%;
+  background: var(--nav-hi);
+  box-shadow: var(--nav-hi-shadow);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+:is(.dc-theme-btn, .rv-round) > svg {
+  position: relative;
+  z-index: 1;
+}
+:is(.dc-theme-btn, .rv-round):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--nav-hi-fg);
+}
+:is(.dc-theme-btn, .rv-round):is(:hover, :focus-visible, [aria-expanded="true"])::after {
+  opacity: 1;
+}
+
+/* The desk leans toward the pointer, the UI does not (Dvija, 18 Dec): the nav, the theme switch and the crosses are moved back by the
+   lean (TabletopApp useLean sets --lean-x / --lean-y on .desk-lean). `translate` composes with their own transforms. */
+.dc-bar,
+.dc > .dc-x,
+.desk-lean > .dc-x {
+  translate: calc(-1 * var(--lean-x, 0px)) calc(-1 * var(--lean-y, 0px));
+}
+
+/* The page arrows (Dvija, 18 Dec): on a phone with a page open they take the theme switch's place beside the nav, in its glass and at
+   its height, the two arrows in one pill with a hairline between. */
+.dc-steps {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 46px; /* the phone bar's height (Dvija, 19 Dec) */
+  border-radius: 999px;
+  overflow: hidden;
+  color: var(--nav-fg);
+}
+.dc-step {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 160ms ease, background-color 120ms ease;
+}
+.dc-step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.dc-step:not(:disabled):active {
+  background: var(--nav-soft);
+}
+.dc-steps-rule {
+  position: relative;
+  z-index: 3;
+  width: 1px;
+  height: 16px;
+  background: currentColor;
+  opacity: 0.25;
+}
+/* With the arrows in, the phone's nav items close up a little so the bar keeps its margins. */
+@media (max-width: 556px) {
+  .dc-bar:has(.dc-steps) .dc-nav-list a {
+    padding-inline: 10px;
+  }
+  .dc-step {
+    width: 38px;
+  }
+}

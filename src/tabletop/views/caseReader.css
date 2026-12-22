@@ -1,0 +1,131 @@
+/*
+ * The case-study reader: the live case-study page, full window over the desk, with nothing restyled. The page paints its own
+ * colours (CaseStudy's inline face, ink and divider), so this file only places it and hides the hero's own art.
+ */
+.tt-case {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  animation: tt-case-in 220ms ease-out backwards;
+  /* The desk's theme (tabletop.css; Dvija, 18 Dec), every neutral a step of the shade scale (index.css): the black ramp in dark,
+     the white ramp in light. caseTheme.ts reads these roles and sets the project's accent; this picks which accent shade the text uses. */
+  --case-bg: var(--black-base);
+  --case-ink: var(--black-0);
+  --case-muted: var(--black-10);
+  --case-raised: var(--dark-grey-50);
+  --case-sunken: var(--dark-grey-20);
+  --case-divider: var(--black-40);
+  --case-accent-text: var(--case-accent-dark);
+  --case-on-accent: var(--black-base);
+  color-scheme: dark;
+}
+:root[data-desk-theme="light"] .tt-case {
+  --case-bg: var(--white-base);
+  --case-ink: var(--black-40);
+  --case-muted: var(--light-grey-40);
+  --case-raised: var(--black-0);
+  --case-sunken: var(--black-0);
+  --case-divider: var(--light-grey-0);
+  --case-accent-text: var(--case-accent-light);
+  --case-on-accent: var(--black-40);
+  color-scheme: light;
+}
+@keyframes tt-case-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Leaving: the entrance run backwards, same length and easing family. */
+.tt-case.tt-case-out {
+  animation: none;
+  opacity: 0;
+  transition: opacity 220ms ease-in;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-case {
+    animation: none;
+  }
+  .tt-case.tt-case-out {
+    transition: none;
+  }
+}
+/* The hero is the book's place: its own art is hidden and so is the project's coloured band behind it (the book sits straight
+   on the page's own background, as on the shelf). Its box and size stay as the live page has them; the band is an inline style. */
+.tt-case [data-ui="Hero"] {
+  cursor: pointer;
+  background: transparent !important;
+}
+.tt-case [data-ui="Hero"] > * {
+  visibility: hidden;
+}
+/* Back: plain text over the page's top-left corner, as on the shelf. */
+.tt-case-back {
+  position: absolute;
+  z-index: 6;
+  top: 18px;
+  left: 22px;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  color: var(--cs-ink, var(--dark-grey-40));
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.tt-case-back:hover,
+.tt-case-back:active,
+.tt-case-back:focus-visible {
+  color: var(--cs-muted, var(--black-30));
+  text-decoration: none;
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-case {
+    animation: none !important;
+  }
+}
+
+/* Between phone and desktop the section bar (48 px) runs along the top edge, above the book: Back sits centred in it, left of the
+   section name, rather than hanging below it. */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .tt-case-back {
+    top: 6px;
+  }
+}
+
+/* Phone (below 700 px): a comfortable tap target for Back, over the section bar's reserved inset. */
+@media (max-width: 699px) {
+  .tt-case-back {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+    top: env(safe-area-inset-top, 0px);
+    left: max(0px, env(safe-area-inset-left, 0px));
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Section rail: Dvija asked (6 Dec) for the list to start at the top, under Back, not pinned to the foot of the
+   column where the old site left room for its lamp. Inline style sets justify-content, hence !important. */
+.tt-case nav[data-ui="Side navigation"] {
+  justify-content: flex-start !important;
+  padding-top: 92px !important;
+}
+/* The project's accent (caseTheme.ts, Dvija 10 Dec): bold highlights in the text, and links in running text. Inline colours win. */
+.tt-case :is(strong, b) {
+  color: var(--cs-accent);
+}
+.tt-case :is(p, li) a:not(.btn) {
+  color: var(--cs-accent);
+}
+.tt-case .btn-outlined {
+  border-color: var(--cs-accent);
+  color: var(--cs-accent);
+}

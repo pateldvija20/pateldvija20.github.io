@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Greenera prototype</title>
+<title>Solace prototype</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
 </head>
 <body>
 <!--
-  Greenera, a clickable prototype of the v3 screens (Figma page "Greenera · Screens v3 (M3)").
+  Solace, a clickable prototype of the v3 screens (Figma page "Solace · Screens v3 (M3)").
 
   Every screen is built live, in the layout of the Figma frames, so every control
   works: the scan card rises, fills and expands for whichever product is scanned;
@@ -30,7 +30,15 @@
 
       <!-- Scan -->
       <section class="screen is-current" id="scan" aria-label="Scan">
-        <img class="screen-bg" id="scanBg" src="assets/camera.jpg" alt="Camera view of a Calma cleanser bottle inside the scan frame" width="393" height="852">
+        <img class="screen-bg" id="scanBg" src="assets/camera.jpg" alt="Camera view of a Calma cleanser bottle on a stone display, inside the scan frame" width="393" height="852">
+        <!-- The camera's own controls, drawn over the scene (they used to be baked into camera.jpg) -->
+        <div class="cam-chrome" aria-hidden="true">
+          <span class="status-bar cam-sb"><b>9:41</b><i class="island"></i><span class="sb-icons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5l2.6-3a3.6 3.6 0 0 0-5.2 0zM3.6 6.6a6.2 6.2 0 0 1 8.8 0l1.5-1.7a8.6 8.6 0 0 0-11.8 0zM.6 3.2a10.6 10.6 0 0 1 14.8 0L16 2.5a11.6 11.6 0 0 0-16 0z"/></svg><span class="sb-batt">80</span></span></span>
+          <span class="cam-x"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <span class="cam-frame"><i></i><i></i><i></i><i></i></span>
+          <span class="cam-fade"></span>
+          <span class="cam-shutter"></span>
+        </div>
         <div class="photo-bg" id="photoBg" hidden></div>
         <div class="flash" id="flash"></div>
         <!-- Dims the camera under the card so the glass reads against it -->
@@ -54,7 +62,7 @@
                 <span class="ring-num"><span id="ringNum">60</span>%</span>
                 <div class="score-copy">
                   <div class="score-title">
-                    <span class="t-title">Verified Score</span>
+                    <span class="t-title">Solace Score</span>
                     <span class="t-tag">(AI-Generated)</span>
                     <button class="toggle" id="toggle" aria-expanded="false"><span id="toggleLabel">Expand</span><svg width="5" height="8" viewBox="0 0 5 8" aria-hidden="true"><path d="M1 1l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                   </div>

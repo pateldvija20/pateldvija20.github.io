@@ -1,0 +1,1311 @@
+/*
+ * Cohort onboarding (Dvija, 20 Dec). Layout and colours from Figma 195:39239 (plus the stacked deck, 399:8282) at 375 × 812,
+ * the original blue palette with Figma's near-white #FCFCFC and near-black #1E1E1E (no pure black or white).
+ * Entrances run under `.is-on` with `both` fill, so a screen without it rests on its last frame.
+ */
+
+.ob-fit {
+  width: 100%;
+  aspect-ratio: 375 / 812;
+  position: relative;
+  overflow: hidden;
+}
+
+.ob {
+  --ob-bg: #5169f6;
+  --ob-blue: #5169f6;
+  --ob-blue-soft: #e1e5fe;
+  --ob-blue-tint: #f0f2ff;
+  --ob-ink: #1e1e1e;
+  --ob-ink-2: #121212;
+  --ob-paper: #fcfcfc;
+  --ob-text: #3d3d3d;
+  --ob-muted: #5b5b5b;
+  --ob-faint: #868686;
+  --ob-pill: #fddf8e;
+  --ob-when: #fee7aa;
+  --ob-purple: #6c24f1;
+  --ob-cream: #feefc6;
+  --ob-mint: #d2f5d2;
+  --ob-shadow: 18, 18, 18;
+  --ob-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ob-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 375px;
+  height: 812px;
+  transform-origin: 0 0;
+  background: var(--ob-bg);
+  color: var(--ob-ink);
+  font-family: "Inter", system-ui, sans-serif;
+  overflow: hidden;
+  outline: none;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+/* The Playground grid card (Thumb.tsx): the pictures alone on the brand blue. */
+.ob-thumb {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #5169f6;
+  pointer-events: none;
+}
+
+.ob p {
+  margin: 0;
+}
+.ob img {
+  -webkit-user-drag: none;
+}
+.ob button {
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+/* ---------- Shell: picture layers, headline, dots, sign-in ---------- */
+
+.ob-swipe {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 580px;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.ob-swipe:active {
+  cursor: grabbing;
+}
+.ob-track {
+  position: absolute;
+  inset: 0;
+  transition: transform 620ms var(--ob-out);
+}
+.ob-track.dragging {
+  transition: none;
+}
+.ob-art-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 375px;
+  height: 480px;
+}
+
+.ob-heads {
+  position: absolute;
+  left: 20px;
+  top: 484px;
+  width: 335px;
+  height: 70px;
+}
+.ob-head {
+  position: absolute;
+  inset: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ob-paper);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 260ms ease,
+    transform 260ms ease;
+}
+.ob-head.on {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 420ms 160ms ease,
+    transform 520ms 160ms var(--ob-out);
+}
+
+.ob-dots {
+  position: absolute;
+  left: 20px;
+  top: 586px;
+  width: 335px;
+  height: 5px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.ob-dot {
+  position: relative;
+  width: 5px;
+  height: 5px;
+  padding: 0;
+  border-radius: 32px;
+  overflow: hidden;
+  background: rgba(252, 252, 252, 0.7) !important;
+  transition:
+    width 360ms var(--ob-out),
+    height 360ms var(--ob-out),
+    background 200ms;
+}
+.ob-dot.on {
+  width: 21px;
+  height: 4px;
+  background: rgba(252, 252, 252, 0.35) !important;
+}
+/* The progress bar inside the active dot: fills over the screen's dwell. */
+.ob-dot-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 32px;
+  background: var(--ob-paper);
+  transform-origin: 0 50%;
+  animation: ob-fill linear both;
+}
+@keyframes ob-fill {
+  from {
+    transform: scaleX(0.1);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.ob-signin {
+  position: absolute;
+  left: 20.5px;
+  top: 623px;
+  width: 334px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+.ob-sso {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.ob-btn {
+  flex: 1 0 0;
+  height: 56px;
+  border-radius: 999px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px !important;
+  font-weight: 500;
+  line-height: 1.45;
+  filter: drop-shadow(0 1px 1px rgba(var(--ob-shadow), 0.25));
+  transition: transform 160ms ease;
+}
+.ob-btn:active {
+  transform: scale(0.97);
+}
+.ob-btn-apple {
+  background: var(--ob-ink);
+  color: var(--ob-paper);
+}
+.ob-btn-google {
+  background: var(--ob-paper);
+  color: var(--ob-ink);
+}
+.ob-or {
+  width: 100%;
+  padding: 0 16px;
+  box-sizing: border-box;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ob-paper);
+}
+.ob-or span {
+  flex: 1;
+  height: 1px;
+  background: rgba(252, 252, 252, 0.3);
+}
+.ob-email {
+  width: 100%;
+  padding: 12px 24px;
+  border-radius: 76px;
+  background: transparent;
+  color: var(--ob-paper);
+  font-size: 16px !important;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+/* Shared entrances */
+@keyframes ob-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes ob-pop2 {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes ob-rise {
+  from {
+    opacity: 0;
+    transform: translateY(46px) scale(0.92);
+  }
+}
+@keyframes ob-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-56px);
+  }
+}
+@keyframes ob-deal {
+  from {
+    opacity: 0;
+    transform: translateY(60px) rotate(-4deg) scale(0.94);
+  }
+}
+
+/* ---------- 1 · Chat ---------- */
+
+.ob-chat {
+  position: absolute;
+  inset: 0;
+}
+.ob-rows {
+  position: absolute;
+  left: 37.5px;
+  top: 0;
+  width: 300px;
+}
+/* Every row is drawn at the spotlight size; the rows above and below sit at 250/300 and half opacity, as in Figma. */
+.ob-row-slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 300px;
+  transform-origin: 50% 50%;
+  transition:
+    transform 760ms var(--ob-out),
+    opacity 760ms var(--ob-out);
+}
+.ob-row-slot.s0 {
+  transform: translateY(133.5px) scale(0.8333);
+  opacity: 0.5;
+  z-index: 1;
+}
+.ob-row-slot.s1 {
+  transform: translateY(224px);
+  opacity: 1;
+  z-index: 3;
+}
+.ob-row-slot.s2 {
+  transform: translateY(314.5px) scale(0.8333);
+  opacity: 0.5;
+  z-index: 2;
+}
+/* The bottom row goes round to the top: it mounts fresh there and fades in from above instead of crossing the spotlight.
+   Backwards fill only, so once it has landed its next move is an ordinary transition. */
+.ob-row-slot.wrapin {
+  animation: ob-wrap 760ms var(--ob-out) backwards;
+}
+@keyframes ob-wrap {
+  from {
+    opacity: 0;
+    transform: translateY(72px) scale(0.76);
+  }
+}
+.is-on .ob-chat.intro .ob-row-in {
+  animation: ob-slide 720ms var(--ob-spring) both;
+}
+.ob-row {
+  box-sizing: border-box;
+  height: 82px;
+  display: flex;
+  gap: 16.23px;
+  align-items: center;
+  padding: 20px 12px;
+  background: rgba(252, 252, 252, 0.8);
+  border: 1.1px solid var(--ob-blue-tint);
+  border-radius: 10.87px;
+  box-shadow:
+    3px 3px 6px rgba(var(--ob-shadow), 0.15),
+    6px 6px 24px rgba(var(--ob-shadow), 0.29);
+  transition: background 500ms ease;
+}
+.s1 .ob-row {
+  background: rgba(252, 252, 252, 0.92);
+}
+.ob-av {
+  flex: none;
+  width: 41.98px;
+  height: 41.98px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.ob-av-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #3d5aff;
+  color: var(--ob-paper);
+  font-size: 18px;
+  font-weight: 700;
+}
+.ob-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5px;
+}
+.ob-row-top,
+.ob-row-bottom {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.45;
+}
+.ob-row-name {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 3.5px;
+  font-size: 12.25px;
+  font-weight: 500;
+  color: var(--ob-ink);
+}
+.ob-row-time {
+  font-size: 8.75px;
+  color: var(--ob-text);
+}
+.ob-blue {
+  color: var(--ob-blue);
+  font-weight: 500;
+}
+.ob-row-msg {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ob-ink-2);
+}
+.ob-muted {
+  font-weight: 400;
+  color: var(--ob-muted);
+}
+.ob-count {
+  flex: none;
+  width: 17.5px;
+  height: 17.5px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ob-blue);
+  color: #f3f3f3;
+  font-size: 8.75px;
+}
+.is-on .ob-chat.intro .ob-count {
+  animation: ob-pop 440ms var(--ob-spring) 900ms both;
+}
+
+.ob-me {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--ob-paper);
+}
+.ob-me img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Reply pills: one pops in at a new place each turn and floats; the last one drifts up and fades. */
+.ob-pill-at {
+  position: absolute;
+  z-index: 5;
+}
+/* Leaving is the pop played backwards: each pill shrinks into its avatar and fades. */
+.ob-pill-at.gone .ob-pill {
+  animation: ob-pop-out 320ms cubic-bezier(0.55, 0, 0.75, 0.3) both;
+}
+@keyframes ob-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.ob-pill-l {
+  transform-origin: 0 50%;
+}
+.ob-pill-r {
+  transform-origin: 100% 50%;
+}
+.is-on .ob-pill-at.now {
+  animation: ob-float 2400ms ease-in-out calc(var(--at) + 520ms) infinite;
+}
+@keyframes ob-float {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.ob-pill {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.ob-pill-r {
+  flex-direction: row-reverse;
+}
+.is-on .ob-pill-at.now .ob-pill-l {
+  transform-origin: 0 50%;
+  animation: ob-pop 520ms var(--ob-spring) var(--at) both;
+}
+.is-on .ob-pill-at.now .ob-pill-r {
+  transform-origin: 100% 50%;
+  animation: ob-pop 520ms var(--ob-spring) var(--at) both;
+}
+.ob-pill-text {
+  height: 24px;
+  padding: 4px 12px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  border-radius: 40px;
+  background: var(--ob-pill);
+  color: var(--ob-ink);
+  font-size: 9.11px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+/* ---------- 2 · Events ---------- */
+
+.ob-live {
+  position: absolute;
+  inset: 0;
+}
+.ob-ev-at {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.ob-ev-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 10px;
+  background: var(--ob-paper);
+  border-radius: 16px;
+  transform: translate(-50%, -50%) rotate(var(--rot));
+  box-shadow: 0 6px 18px rgba(var(--ob-shadow), 0.16);
+}
+.is-on .ob-ev-frame {
+  animation: ob-toss 820ms var(--ob-spring) calc(120ms + var(--i) * 170ms) both;
+}
+@keyframes ob-toss {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% - 120px)) rotate(calc(var(--rot) * -2.2)) scale(1.12);
+  }
+  55% {
+    opacity: 1;
+  }
+}
+.ob-ev {
+  width: 129.5px;
+  border-radius: 6.04px;
+  overflow: hidden;
+  filter: drop-shadow(0 0.76px 0.76px rgba(var(--ob-shadow), 0.05)) drop-shadow(0 1.51px 3.02px rgba(var(--ob-shadow), 0.1));
+}
+.ob-ev-poster {
+  position: relative;
+  height: 74.14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 10.97px;
+  box-sizing: border-box;
+}
+.ob-ev-light .ob-ev-poster {
+  color: var(--ob-paper);
+}
+.ob-ev-dark .ob-ev-poster {
+  color: #353535;
+}
+.ob-ev-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 64px;
+  line-height: 1.27;
+}
+.ob-ev-name {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 9.2px;
+}
+.ob-ev-sub {
+  font-size: 3.4px;
+}
+.ob-ev-art {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+.ob-ev-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The laptop picture is cropped in Figma (129% × 167%, shifted). */
+.ob-ev-art img.ob-crop {
+  left: -15.73%;
+  top: -37.11%;
+  width: 129.45%;
+  height: 166.81%;
+}
+.is-on .ob-ev-art img {
+  animation: ob-wobble 900ms var(--ob-spring) calc(520ms + var(--i) * 170ms) both;
+}
+@keyframes ob-wobble {
+  from {
+    transform: rotate(-14deg) scale(0.7);
+    opacity: 0;
+  }
+}
+.ob-ev-foot {
+  padding: 4.53px;
+}
+.ob-ev-panel {
+  background: var(--ob-paper);
+  border-radius: 4.53px;
+  padding: 6.04px;
+  display: flex;
+  flex-direction: column;
+  gap: 3.02px;
+}
+.ob-ev-tags {
+  display: flex;
+  justify-content: space-between;
+}
+.ob-ev-tag {
+  display: flex;
+  align-items: center;
+  gap: 1.51px;
+  padding: 1.51px 4.53px;
+  border-radius: 38px;
+  background: var(--ob-blue-tint);
+  color: var(--ob-text);
+  font-size: 4.53px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.ob-ev-when {
+  background: var(--ob-when) !important;
+}
+.ob-ev-line {
+  width: 108.36px;
+  font-size: 6.8px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ob-ink-2);
+}
+
+/* ---------- 3 · Deck ---------- */
+
+.ob-deck3 {
+  position: absolute;
+  inset: 0;
+}
+.is-on .ob-deck3 {
+  animation: ob-deal 760ms var(--ob-spring) 80ms both;
+}
+/* Each card sits at its centre and tilt (set inline): closed, all three share the front card's; open, they fan out. */
+.ob-dk-at {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transition: transform 560ms var(--ob-out);
+}
+.ob-dk-at.open {
+  transition: transform 820ms var(--ob-spring);
+}
+.ob-dk-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  padding: 10px;
+  background: var(--ob-paper);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(var(--ob-shadow), 0.18);
+}
+.ob-dk {
+  position: relative;
+  width: 223.19px;
+  filter: drop-shadow(0 1.3px 1.3px rgba(var(--ob-shadow), 0.05)) drop-shadow(0 2.6px 5.2px rgba(var(--ob-shadow), 0.1));
+}
+.ob-dk-poster {
+  position: relative;
+  height: 127.29px;
+  overflow: hidden;
+  border-radius: 10.41px 10.41px 0 0;
+}
+.ob-dp {
+  position: absolute;
+}
+.ob-dp-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.27;
+}
+.ob-dp-astro {
+  left: 18.83px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 7.15px;
+  align-items: center;
+  color: var(--ob-paper);
+}
+.ob-dp-astro .ob-dp-copy {
+  gap: 3.49px;
+}
+.ob-dp-astro .ob-dp-name {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 16.74px;
+  white-space: nowrap;
+}
+.ob-dp-astro .ob-dp-sub {
+  width: 106.7px;
+  font-size: 5.58px;
+}
+.ob-dp-mic {
+  left: 13.28px;
+  top: 30.76px;
+  display: flex;
+  gap: 1.92px;
+  align-items: center;
+  color: #353535;
+}
+.ob-dp-mic .ob-dp-copy {
+  gap: 2.19px;
+  white-space: nowrap;
+}
+.ob-dp-mic .ob-dp-name {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 21.03px;
+}
+.ob-dp-mic .ob-dp-sub {
+  font-family: "Poppins", sans-serif;
+  font-size: 7.01px;
+}
+.ob-dp-vinyl {
+  width: 89.16px;
+  height: 66.09px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ob-dp-vinyl img {
+  transform: rotate(-6.92deg);
+}
+.ob-dp-pitch {
+  left: 77.42px;
+  top: 26.85px;
+  width: 60.68px;
+  display: flex;
+  flex-direction: column;
+  gap: 6.98px;
+  align-items: center;
+}
+.ob-dp-cap {
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  font-size: 4.19px;
+  line-height: 1.27;
+  text-align: center;
+  color: var(--ob-paper);
+}
+.ob-dp-qna {
+  position: absolute;
+  left: -14.5px;
+  top: -9.9px;
+  padding: 1.74px 5.23px;
+  border-radius: 3.49px;
+  background: #f7ce5e;
+  color: var(--ob-ink);
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 8.37px;
+  line-height: 1.27;
+  transform: rotate(-16.75deg);
+}
+.ob-dk-foot {
+  padding: 7.81px;
+  border-radius: 0 0 10.41px 10.41px;
+}
+.ob-dk-panel {
+  background: var(--ob-paper);
+  border-radius: 7.81px;
+  padding: 10.41px;
+  display: flex;
+  flex-direction: column;
+  gap: 5.21px;
+}
+.ob-dk-tags {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.ob-dk-tag {
+  display: flex;
+  align-items: center;
+  gap: 2.6px;
+  padding: 2.6px 7.81px;
+  border-radius: 65px;
+  background: var(--ob-blue-tint);
+  color: var(--ob-text);
+  font-size: 7.81px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.ob-dk-title {
+  font-size: 11.71px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ob-ink-2);
+}
+.ob-dk-btns {
+  margin-top: 5.2px;
+  display: flex;
+  gap: 5.21px;
+  align-items: center;
+}
+.ob-dk-talk {
+  flex: none;
+  box-sizing: border-box;
+  width: 26.03px;
+  height: 26.03px;
+  border: 0.65px solid #e3e3e3;
+  border-radius: 15.6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ob-dk-cta {
+  flex: 1;
+  height: 26.03px;
+  box-sizing: border-box;
+  display: flex;
+  gap: 5.21px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: var(--ob-blue);
+  color: var(--ob-paper);
+  font-size: 7.81px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.ob-dk-cta-soft {
+  background: var(--ob-blue-soft);
+  border: 0.65px solid #e3e3e3;
+  border-radius: 65px;
+  color: var(--ob-ink);
+  font-size: 9.11px;
+}
+.ob-dk-ribbon {
+  position: absolute;
+  right: -4px;
+  top: 7.81px;
+  padding: 1.3px 5.21px;
+  background: var(--ob-blue-soft);
+  color: #1c28a0;
+  font-size: 9.11px;
+  font-weight: 500;
+  line-height: 1.45;
+  box-shadow: 0 0 1.6px rgba(var(--ob-shadow), 0.2);
+}
+
+/* ---------- 4 · Challenges ---------- */
+
+.ob-ch {
+  position: absolute;
+  left: 44px;
+  top: 102px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.ob-deck {
+  position: relative;
+  width: 290px;
+  height: 233.4px;
+}
+/* All three cards share the front card's place; the ones behind are shifted up and to the right, as in Figma. */
+.ob-deck-card {
+  position: absolute;
+  left: 0;
+  top: 24.65px;
+  width: 264.47px;
+}
+.ob-deck-card.back {
+  transform: translate(25.53px, -24.65px);
+  z-index: 1;
+}
+.ob-deck-card.mid {
+  transform: translate(12.97px, -12.08px);
+  z-index: 2;
+}
+.ob-deck-card.front {
+  transform: none;
+  z-index: 3;
+}
+/* Entrance: the deck lands as one card (all three together, so nothing shows through), then the two behind fan out. */
+.is-on .ob-ch.intro .ob-deck {
+  animation: ob-deck-in 720ms var(--ob-spring) 80ms both;
+}
+/* Rises in straight: no tilt, so the three covers never sit at an angle. */
+@keyframes ob-deck-in {
+  from {
+    opacity: 0;
+    transform: translateY(50px) scale(0.95);
+  }
+}
+.is-on .ob-ch.intro .ob-deck-card.mid {
+  animation: ob-fan 620ms var(--ob-spring) 520ms both;
+}
+.is-on .ob-ch.intro .ob-deck-card.back {
+  animation: ob-fan 620ms var(--ob-spring) 600ms both;
+}
+@keyframes ob-fan {
+  from {
+    transform: none;
+  }
+}
+/* Swap (three cards on a loop): the back card is pulled out up and to the right, comes over the top and lands in front; the old
+   front card tucks to the middle and the middle one slides to the back. Two copies of each keyframe so a new turn restarts it. */
+.ob-deck-card.front.sw-a {
+  animation: ob-come-a 900ms var(--ob-out) both;
+}
+.ob-deck-card.front.sw-b {
+  animation: ob-come-b 900ms var(--ob-out) both;
+}
+.ob-deck-card.mid.sw-a {
+  animation: ob-go-a 600ms var(--ob-out) 300ms both;
+}
+.ob-deck-card.mid.sw-b {
+  animation: ob-go-b 600ms var(--ob-out) 300ms both;
+}
+.ob-deck-card.back.sw-a {
+  animation: ob-back-a 600ms var(--ob-out) 300ms both;
+}
+.ob-deck-card.back.sw-b {
+  animation: ob-back-b 600ms var(--ob-out) 300ms both;
+}
+@keyframes ob-come-a {
+  0% {
+    transform: translate(25.53px, -24.65px);
+    z-index: 1;
+  }
+  45% {
+    transform: translate(40px, -92px);
+    z-index: 1;
+  }
+  50%,
+  100% {
+    z-index: 4;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ob-go-a {
+  from {
+    transform: none;
+    z-index: 3;
+  }
+  to {
+    transform: translate(12.97px, -12.08px);
+    z-index: 3;
+  }
+}
+@keyframes ob-back-a {
+  from {
+    transform: translate(12.97px, -12.08px);
+    z-index: 2;
+  }
+  to {
+    transform: translate(25.53px, -24.65px);
+    z-index: 2;
+  }
+}
+@keyframes ob-come-b {
+  0% {
+    transform: translate(25.53px, -24.65px);
+    z-index: 1;
+  }
+  45% {
+    transform: translate(40px, -92px);
+    z-index: 1;
+  }
+  50%,
+  100% {
+    z-index: 4;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ob-go-b {
+  from {
+    transform: none;
+    z-index: 3;
+  }
+  to {
+    transform: translate(12.97px, -12.08px);
+    z-index: 3;
+  }
+}
+@keyframes ob-back-b {
+  from {
+    transform: translate(12.97px, -12.08px);
+    z-index: 2;
+  }
+  to {
+    transform: translate(25.53px, -24.65px);
+    z-index: 2;
+  }
+}
+.ob-pow {
+  width: 264.47px;
+  border-radius: 10.61px;
+  overflow: hidden;
+}
+/* Covers after the bl-figma event thumbnails: soft gradient in a Figma colour, yellow tag, bold title, a line, art right. */
+.ob-pow-cover {
+  position: relative;
+  height: 149.48px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.ob-pow-light {
+  color: var(--ob-paper);
+}
+.ob-pow-dark {
+  color: var(--ob-ink);
+}
+.ob-featured {
+  position: absolute;
+  right: 10.62px;
+  top: 10.61px;
+  display: flex;
+  gap: 3.54px;
+  align-items: center;
+  padding: 3.54px 7.08px;
+  border-radius: 88px;
+  background: var(--ob-ink-2);
+  color: var(--ob-paper);
+  font-size: 8.85px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.ob-pow-copy {
+  position: relative;
+  padding-left: 16px;
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.ob-pow-tag {
+  padding: 2.5px 8px;
+  border-radius: 40px;
+  background: var(--ob-pill);
+  color: var(--ob-ink);
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  line-height: 1.4;
+}
+.ob-pow-dark .ob-pow-tag {
+  background: var(--ob-paper);
+}
+.ob-pow-big {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+.ob-pow-line {
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  font-size: 8.5px;
+  line-height: 1.35;
+}
+.ob-pow-art {
+  position: absolute;
+  right: 18px;
+  bottom: 22px;
+  overflow: hidden;
+}
+.ob-pow-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ob-pow-art img.ob-crop {
+  left: -15.73%;
+  top: -37.11%;
+  width: 129.45%;
+  height: 166.81%;
+}
+.is-on .ob-ch.intro .ob-pow-copy {
+  animation: ob-title 600ms var(--ob-out) 520ms both;
+}
+@keyframes ob-title {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+.ob-pow-bar {
+  display: flex;
+  gap: 7.08px;
+  align-items: flex-start;
+  padding: 10.61px;
+  background: var(--ob-ink);
+}
+.ob-pow-bar > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7.08px;
+  line-height: 1.45;
+}
+.ob-pow-name {
+  font-size: 12.38px;
+  font-weight: 600;
+  color: #f3f3f3;
+}
+.ob-pow-sub {
+  font-size: 8.85px;
+  color: #b8b8b8;
+}
+
+.ob-match {
+  position: relative;
+  width: 290px;
+  height: 81.2px;
+}
+.ob-applicant {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: 290px;
+  padding: 16px 18.18px;
+  display: flex;
+  gap: 6.36px;
+  align-items: center;
+  background: var(--ob-paper);
+  border-radius: 12px;
+  transition:
+    opacity 380ms ease,
+    transform 480ms var(--ob-out);
+}
+.ob-applicant.off {
+  opacity: 0;
+  transform: translateX(-32px);
+  pointer-events: none;
+}
+.ob-applicant .ob-me {
+  width: 38.17px;
+  height: 38.17px;
+  box-shadow: none;
+}
+.ob-me-img {
+  object-fit: cover;
+}
+.ob-applicant-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3.18px;
+  line-height: 1.45;
+}
+.ob-applicant-top {
+  display: flex;
+  gap: 7.95px;
+  align-items: center;
+}
+.ob-applicant-name {
+  font-size: 12.72px;
+  font-weight: 600;
+  color: var(--ob-ink);
+}
+.ob-goodfit {
+  padding: 3.18px 6.36px;
+  border-radius: 79.5px;
+  background: var(--ob-mint);
+  color: var(--ob-text);
+  font-size: 7.95px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.ob-applicant-line {
+  font-size: 9.54px;
+  color: var(--ob-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.is-on .ob-ch.intro .ob-applicant.on {
+  animation: ob-rise 720ms var(--ob-spring) 820ms both;
+}
+.is-on .ob-ch.intro .ob-applicant.on .ob-me {
+  animation: ob-pop 460ms var(--ob-spring) 1100ms both;
+}
+.is-on .ob-ch.intro .ob-applicant.on .ob-goodfit {
+  animation: ob-pop 460ms var(--ob-spring) 1250ms both;
+}
+/* A new applicant slides in from the right once the new challenge has landed. */
+.ob-applicant.on.sw-a {
+  animation: ob-app-a 620ms var(--ob-spring) 420ms both;
+}
+.ob-applicant.on.sw-b {
+  animation: ob-app-b 620ms var(--ob-spring) 420ms both;
+}
+.ob-applicant.on.sw-a .ob-goodfit {
+  animation: ob-pop 460ms var(--ob-spring) 820ms both;
+}
+.ob-applicant.on.sw-b .ob-goodfit {
+  animation: ob-pop2 460ms var(--ob-spring) 820ms both;
+}
+@keyframes ob-app-a {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+@keyframes ob-app-b {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+.ob-view {
+  position: absolute;
+  left: 189px;
+  top: 58px;
+  z-index: 2;
+  height: 23.2px;
+  box-sizing: border-box;
+  padding: 3.87px 11.6px;
+  display: flex;
+  gap: 9.67px;
+  align-items: center;
+  border-radius: 38.67px;
+  background: var(--ob-pill);
+  color: var(--ob-ink);
+  font-size: 8.81px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.is-on .ob-ch.intro .ob-view {
+  animation: ob-pop 520ms var(--ob-spring) 1500ms both;
+}
+.ob-view img {
+  animation: ob-nudge 1400ms ease-in-out 2200ms infinite;
+}
+/* On each swap: once the new card and applicant have landed, View profile pops in again and its arrow starts nudging. */
+.ob-match.sw-a .ob-view {
+  animation: ob-view-a 520ms var(--ob-spring) 1000ms both;
+}
+.ob-match.sw-b .ob-view {
+  animation: ob-view-b 520ms var(--ob-spring) 1000ms both;
+}
+.ob-match.sw-a .ob-view img {
+  animation: ob-nudge 1100ms ease-in-out 1450ms infinite;
+}
+.ob-match.sw-b .ob-view img {
+  animation: ob-nudge2 1100ms ease-in-out 1450ms infinite;
+}
+/* Own names, so the pop restarts even straight after the entrance's ob-pop. */
+@keyframes ob-view-a {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes ob-view-b {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes ob-nudge2 {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(3px);
+  }
+}
+@keyframes ob-nudge {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob *,
+  .ob *::before,
+  .ob *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

@@ -1,0 +1,1327 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,600;1,200&family=Space+Mono:ital,wght@1,700&display=swap");
+/* The spread's colours follow the site theme (`<html data-theme>`, three/pageTheme.ts; Dvija, 16 Dec): the light theme has the dark
+   plum #130421 spread with pale type; the dark theme the light lilac spread with plum type. playground/playTheme.ts holds the same
+   values for the page-turn copy (caseHeroArt drawPlayground), so change them together. Never pure black or white. */
+:root,
+html[data-theme="light"] {
+  --pg-bg: #130421;
+  --pg-word: var(--white-base);
+  --pg-count: var(--white-base); /* the current number in the wordmark's colour, the total fainter (Dvija, 14 Dec) */
+  --pg-total: #4a3a66;
+  --pg-cap: var(--white-10);
+  --pg-key: #aa7dff;
+}
+html[data-theme="dark"] {
+  --pg-bg: #e6dcfa;
+  --pg-word: #130421;
+  --pg-count: #130421;
+  --pg-total: #c2b2ec;
+  --pg-cap: var(--white-base);
+  --pg-key: #6b45c9;
+}
+/* Playground (PlaygroundView.tsx): Dvija's Figma spread, 2478 frame px wide, sizes in --u. The looping project view
+   (181:32569) on the book, and the project (138:28757) on its own sheet slid up over the whole window. */
+.pg-box {
+  position: absolute;
+  z-index: 10;
+  pointer-events: auto;
+  touch-action: manipulation;
+  --ink: var(--black-40);
+  color: var(--ink);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  animation: pg-in 240ms ease-out 800ms both;
+}
+.pg-crease {
+  animation: pg-in 240ms ease-out 800ms both;
+}
+.pg-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  container-type: inline-size;
+  background: var(--pg-bg);
+}
+
+.pg-spread {
+  --u: calc(100cqw / 2478);
+  --paper: var(--white-base);
+  --well: var(--black-0);
+  --muted: var(--pg-total);
+  --lilac: var(--pg-count);
+  --plum: #130421;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--pg-bg);
+  font-optical-sizing: auto;
+  color: var(--paper);
+}
+.pg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- The spread (Figma 204:44445): PLAYGROUND across the top; below it the vertical carousel between the index and the count. ---- */
+.pg-head-big {
+  flex: none;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(349 * var(--u));
+  overflow: hidden;
+  background: var(--pg-bg);
+}
+.pg-big {
+  font-size: calc(349.1 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--pg-word);
+}
+.pg-mid {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.pg-num {
+  position: absolute;
+  top: 50%;
+  margin: 0;
+  font-size: calc(72 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+}
+.pg-num-now {
+  left: calc(38.7 * var(--u));
+  color: var(--lilac);
+  animation: pg-in 300ms ease-out both;
+}
+.pg-num-all {
+  right: calc(24 * var(--u));
+  color: var(--muted);
+}
+.pg-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: calc(225.67 * var(--u));
+}
+.pg-right .pg-num {
+  right: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.pg-keys {
+  position: absolute;
+  left: calc(79.34 * var(--u));
+  bottom: calc(40 * var(--u));
+  width: calc(67 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+}
+/* A keyboard key: a lilac base, with the pale keycap on top of it; pressed, the cap drops onto the base. */
+.pg-key {
+  all: unset;
+  position: relative;
+  display: block;
+  height: calc(70 * var(--u));
+  cursor: pointer;
+  color: var(--pg-key);
+}
+.pg-key-base,
+.pg-key-face {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(65 * var(--u));
+  box-sizing: border-box;
+  border: calc(1 * var(--u)) solid var(--pg-key);
+  border-radius: calc(5 * var(--u));
+}
+.pg-key-base {
+  top: calc(5 * var(--u));
+  background: var(--pg-key);
+}
+.pg-key-face {
+  top: 0;
+  display: grid;
+  place-items: center;
+  background: var(--pg-cap);
+  transition: transform 80ms ease-out;
+}
+.pg-key-face svg {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+}
+.pg-key[data-down] .pg-key-face {
+  transform: translateY(calc(5 * var(--u)));
+}
+.pg-key:focus-visible {
+  outline: calc(3 * var(--u)) solid var(--pg-word);
+  outline-offset: calc(6 * var(--u));
+}
+
+/* The carousel: every picture is drawn at full size in the middle, then moved and shrunk to the peek at the top or bottom. */
+.pg-car {
+  position: absolute;
+  inset: 0;
+}
+.pg-slide {
+  --dy: 0;
+  --s: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1491 * var(--u));
+  height: calc(864 * var(--u));
+  margin: calc(-432 * var(--u)) 0 0 calc(-745.5 * var(--u));
+  transform: translate3d(0, calc(var(--dy) * var(--u)), 0) scale(var(--s));
+  transition:
+    transform 700ms cubic-bezier(0.45, 0, 0.25, 1),
+    opacity 700ms cubic-bezier(0.45, 0, 0.25, 1);
+  will-change: transform;
+}
+.pg-slide[data-k="-1"] {
+  --dy: -651.5;
+  --s: 0.2931;
+}
+.pg-slide[data-k="1"] {
+  --dy: 651.5;
+  --s: 0.2931;
+}
+.pg-slide[data-k="-2"] {
+  --dy: -1000;
+  --s: 0.2;
+  opacity: 0;
+}
+.pg-slide[data-k="2"] {
+  --dy: 1000;
+  --s: 0.2;
+  opacity: 0;
+}
+.pg-slide[data-k="far"] {
+  display: none;
+}
+/* The picture: a button; over it the cursor is replaced by an "Open" label that follows the pointer. */
+.pg-shot {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* Every card has rounded corners (Dvija, 16 Dec); caseHeroArt drawPlayPic clips the drawn copy to the same 16. */
+  border-radius: calc(16 * var(--u));
+  background: #2a1640;
+  cursor: none;
+}
+.pg-shot-peek {
+  cursor: default;
+}
+/* A peek with nothing to show (a "coming soon" neighbour, or one still out of sight) leaves no box behind. */
+.pg-shot-peek[data-empty] {
+  background: none;
+  pointer-events: none;
+}
+.pg-shot > img {
+  /* Only the shot's own cover picture: a composed thumbnail (HacksvitThumb) lays out its own pictures, which this used to stack. */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+.pg-shot > video,
+.pg-shot-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+/* A picture with a margin of its own (the Footer's poster): shown whole on that margin's colour, never cropped. */
+.pg-shot[data-contain] {
+  background: var(--white-0);
+}
+.pg-shot[data-contain] > :is(img, video) {
+  object-fit: contain;
+}
+/* The sheet's Code and Prompt rows, under the story. */
+.pg-copies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(10 * var(--u)) calc(24 * var(--u));
+}
+.pg-copy-row {
+  display: flex;
+}
+/* Figma 246:45391: the copy icon, then the word, 24 bold. */
+.pg-copy-btn {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: max(6px, calc(10 * var(--u)));
+  font-size: max(16px, calc(30 * var(--u)));
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.pg-copy-btn svg {
+  width: max(16px, calc(30 * var(--u)));
+  height: max(16px, calc(30 * var(--u)));
+  flex: none;
+}
+@media (hover: hover) {
+  .pg-copy-btn:hover {
+    opacity: 0.55;
+  }
+}
+.pg-copy-btn:focus-visible {
+  outline: calc(3 * var(--u)) solid #8a63e0;
+  outline-offset: calc(4 * var(--u));
+}
+.pg-copy-manual {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  padding-top: calc(14 * var(--u));
+  border-top: 1px solid color-mix(in srgb, var(--dark-grey-20) 16%, transparent);
+}
+.pg-copy-text {
+  display: block;
+  width: 100%;
+  height: calc(300 * var(--u));
+  min-height: 120px;
+  box-sizing: border-box;
+  resize: none;
+  padding: calc(12 * var(--u));
+  border: 1px solid color-mix(in srgb, var(--dark-grey-20) 30%, transparent);
+  border-radius: calc(10 * var(--u));
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 calc(18 * var(--u)) / 1.4 "DM Mono", ui-monospace, monospace;
+}
+.pg-copy-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: calc(20 * var(--u));
+  font-weight: 500;
+}
+.pg-copy-close {
+  all: unset;
+  padding: calc(8 * var(--u)) calc(18 * var(--u));
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pg-copy-close:focus-visible {
+  outline: calc(3 * var(--u)) solid #8a63e0;
+  outline-offset: calc(2 * var(--u));
+}
+.pg-shot-soon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #e9e1f7;
+  font: 500 calc(40 * var(--u)) / 1.2 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--plum);
+}
+.pg-open {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: calc(14 * var(--u)) calc(26 * var(--u));
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--plum);
+  font-size: calc(26 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 0.15s ease,
+    scale 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pg-shot:hover .pg-open {
+  opacity: 1;
+  scale: 1;
+}
+.pg-shot:focus-visible {
+  outline: calc(4 * var(--u)) solid var(--lilac);
+  outline-offset: calc(6 * var(--u));
+}
+
+/* Figma 335:6399's pill, without colour (Dvija, 19 Dec): a quiet neutral fill, a wash of the ink, in either theme. */
+.pg-tag-sheet {
+  flex: none;
+  align-self: flex-start;
+  margin: 0;
+  padding: calc(16 * var(--u)) calc(24 * var(--u));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+  font-size: calc(24 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pg-caption {
+  margin: 0;
+  font-size: calc(24 * var(--u));
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--light-grey-30);
+}
+
+/* ---- The project, on its own sheet over the whole window (a portal on body), slid up over the book. ---- */
+.pg-sheet-up {
+  --u: calc(100vw / 2478);
+  /* Figma 334:5635 (Dvija, 18 Dec): the page (well) and its cards (paper). Dark: #101114 and #1b1d1e, snapped to Grey 90 and 80;
+     the text #e9e4d8 is the retired cream, so Grey 10. Light mirrors it on the White ramp. */
+  --paper: var(--white-base); /* lighter grey cards (Dvija, 19 Dec) */
+  --well: var(--white-10);
+  --ink: var(--black-40);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  color: var(--ink);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+  animation: pg-up 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+/* The sheet follows the site's theme at every size, as the grid page does (Dvija, 18 Dec). */
+:root[data-desk-theme="dark"] .pg-sheet-up {
+  --paper: var(--dark-grey-40);
+  --well: var(--dark-grey-50);
+  --ink: var(--light-grey-0);
+}
+:root[data-desk-theme="dark"] .pg-sheet-up .pg-card-tool {
+  background: var(--paper);
+}
+.pg-sheet-up[data-leaving] {
+  animation: pg-down 520ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+@keyframes pg-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes pg-down {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+/* One page that scrolls as a whole (Figma 334:5635). */
+.pg-detail {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--well);
+  outline: none;
+}
+.pg-detail::-webkit-scrollbar {
+  display: none;
+}
+/* Back on the left, Previous and Next on the right, 32 in from the edges. */
+.pg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  padding: calc(32 * var(--u));
+}
+.pg-top > .dc-x {
+  margin: 0;
+}
+/* The title and its tag on the left half, the story on the right; 64 in from the sides, 48 above and below. */
+.pg-head {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(40 * var(--u));
+  flex: none;
+  padding: calc(48 * var(--u)) calc(64 * var(--u));
+  animation: pg-in 200ms ease-out both;
+}
+.pg-head-title {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(40 * var(--u));
+}
+
+/* The gallery: full width under the header, 12 in from the edges, rows 12 apart (Figma 334:5656). */
+.pg-gallery {
+  /* Fills the page below the header, so no empty well shows under the last card (Dvija, 19 Dec). */
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  padding: calc(12 * var(--u));
+  animation: pg-in 200ms ease-out both;
+}
+.pg-card {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(100 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: var(--paper);
+}
+/* A live piece: the clip at the top right, the piece itself full width below. */
+/* The live piece centred in its card; the clip pinned to the card's top right corner (Dvija, 15 Dec). */
+.pg-card-tool {
+  position: relative;
+  /* The piece's own colour in light; the dark theme's card grey in dark (Dvija, 19 Dec). */
+  background: var(--card-bg, var(--paper));
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+}
+.pg-tool-live {
+  width: 100%;
+}
+/* The clip's frame, the size of Dvija's box (15 Dec): a light blue panel with the desk strip centred in it. */
+/* In the flow above the live piece, at the card's right (Dvija, 19 Dec): it never covers the prototype. */
+.pg-pip {
+  align-self: flex-end;
+  margin-bottom: calc(40 * var(--u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40%;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(16 * var(--u));
+  background: #dcebfb;
+}
+.pg-pip-clip {
+  width: 88%;
+  aspect-ratio: 1729 / 552;
+  overflow: hidden;
+  border-radius: calc(10 * var(--u));
+  box-shadow:
+    0 calc(2 * var(--u)) calc(4 * var(--u)) rgb(40 28 18 / 0.12),
+    0 calc(12 * var(--u)) calc(26 * var(--u)) rgb(40 28 18 / 0.14);
+}
+.pg-pip-clip > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The clip has a white margin round the desk; cover plus a little scale trims it away. */
+  object-fit: cover;
+  scale: 1.08;
+}
+/* A project with a single card (a video, a placeholder): the card fills the gallery, its content centred in it. */
+.pg-gallery > .pg-card:only-child {
+  flex: 1 0 auto;
+}
+/* Not inside a live tool card: a tool sizes its own pictures (the footer's bin circles were stretched to full width, off the strip). */
+.pg-card:not(.pg-card-tool) img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.pg-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--black-0);
+  cursor: pointer;
+}
+/* Half cards, two to a row, the gallery's gap between them. */
+.pg-grid2 {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(12 * var(--u));
+}
+.pg-grid2 > .pg-card {
+  padding: calc(24 * var(--u));
+}
+/* The live piece fills its half card, so the two in a row match in height. */
+.pg-grid2 > .pg-card-tool > .pg-tool-live {
+  flex: 1 1 auto;
+  display: flex;
+}
+.pg-grid2 > .pg-card-tool > .pg-tool-live > * {
+  flex: 1 1 auto;
+}
+/* A tall card two rows high on the left, two half cards stacked beside it (the Icons' phone, Dvija 21 Dec). */
+.pg-grid-tall > .pg-card:first-child {
+  grid-row: span 2;
+}
+.pg-pair {
+  flex: none;
+  display: flex;
+  gap: calc(4 * var(--u));
+}
+.pg-card-half {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.pg-zoom {
+  overflow: hidden;
+}
+.pg-card-half img {
+  width: calc(600 * var(--u));
+  max-width: 100%;
+}
+/* The bottle sharing a row: its stage is as wide as the image beside it. */
+.pg-card-bottle .pg-stage {
+  width: calc(600 * var(--u));
+  max-width: 100%;
+}
+/* The bottle's stage: the Figma's pale blue, 1548 by 809. */
+.pg-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1548 / 809;
+  overflow: hidden;
+  border-radius: calc(12 * var(--u));
+  background: #d3eaff;
+}
+.pg-bottle {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.pg-bottle:active {
+  cursor: grabbing;
+}
+.pg-soon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1548 / 809;
+  border-radius: calc(12 * var(--u));
+  background: var(--black-0);
+  font: 500 calc(32 * var(--u)) / 1.2 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--light-grey-30);
+}
+
+.pg-name {
+  margin: 0;
+  font-size: calc(96 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+.pg-story {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(40 * var(--u));
+}
+/* Back, as a cross (Dvija, 15 Dec). */
+.pg-close {
+  all: unset;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  min-width: 28px;
+  min-height: 28px;
+  margin: calc(-8 * var(--u));
+  border-radius: 999px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.pg-close svg {
+  width: 62%;
+  height: 62%;
+}
+@media (hover: hover) {
+  .pg-close:hover {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+}
+.pg-close:focus-visible {
+  outline: calc(3 * var(--u)) solid #8a63e0;
+  outline-offset: calc(2 * var(--u));
+}
+.pg-body {
+  margin: 0;
+  font-size: max(16px, calc(32 * var(--u)));
+  font-weight: 500;
+  line-height: 1.4;
+}
+.pg-steps {
+  display: flex;
+  gap: calc(48 * var(--u));
+}
+.pg-link {
+  all: unset;
+  position: relative;
+  font-size: calc(24 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+/* A bigger target than the words. */
+.pg-link::before {
+  content: "";
+  position: absolute;
+  inset: calc(-12 * var(--u)) calc(-10 * var(--u));
+}
+@media (hover: hover) {
+  .pg-link:hover {
+    opacity: 0.55;
+  }
+}
+.pg-link:focus-visible {
+  outline: calc(3 * var(--u)) solid #8a63e0;
+  outline-offset: calc(6 * var(--u));
+}
+
+@keyframes pg-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-box,
+  .pg-crease,
+  .pg-gallery,
+  .pg-head,
+  .pg-sheet-up,
+  .pg-num-now,
+  .pg-open {
+    animation: none;
+    transition: none;
+  }
+  /* Cross-fade in place of the slide. */
+  .pg-slide {
+    transition: opacity 300ms ease;
+  }
+  .pg-slide[data-k="-1"],
+  .pg-slide[data-k="1"] {
+    opacity: 0.6;
+  }
+  .pg-key-face {
+    transition: none;
+  }
+}
+
+/* Phone (below 700 px): the whole spread, scaled to the sheet's width; the project's sheet stacks its panel above its gallery. */
+.pg-phone .ps-body {
+  container-type: inline-size;
+}
+.pg-phone .pg-spread {
+  --u: calc(100cqw / 2478);
+  height: auto;
+  aspect-ratio: 2478 / 1601;
+  border-radius: 12px;
+}
+/* The stacked page below 800 px, not just on phones (Dvija, 19 Dec): the side column was cramped at 700-799. */
+@media (max-width: 799px) {
+  /* Dvija's phone screen (18 Dec): under the nav, which stays; the site's theme; the cross and the Previous / Next arrows across
+     the top; the tag beside the title; then the story and the gallery, one column. */
+  .pg-sheet-up {
+    --u: calc(100vw / 640);
+    z-index: 11;
+  }
+  .pg-sheet-up .pg-detail {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+  }
+  .pg-sheet-up .pg-top {
+    padding: max(16px, env(safe-area-inset-top, 0px)) 20px 8px;
+  }
+  .pg-sheet-up .pg-step-word {
+    display: none;
+  }
+  .pg-sheet-up .pg-steps {
+    gap: 24px;
+  }
+  .pg-sheet-up .pg-link {
+    font-size: 22px;
+    font-weight: 500;
+  }
+  .pg-sheet-up .pg-head {
+    flex-direction: column;
+    gap: 24px;
+    padding: 20px;
+  }
+  .pg-sheet-up .pg-head-title {
+    align-self: stretch;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .pg-sheet-up .pg-name {
+    font-size: calc(64 * var(--u));
+  }
+  .pg-sheet-up .pg-tag-sheet {
+    margin-top: 6px;
+    padding: calc(8 * var(--u)) calc(16 * var(--u));
+  }
+  .pg-sheet-up .pg-gallery {
+    gap: 8px;
+    padding: 8px;
+  }
+  .pg-sheet-up .pg-card {
+    padding: calc(40 * var(--u));
+  }
+}
+.pg-sheet-up {
+  touch-action: pan-y;
+}
+
+/* Desktop, Figma 334:5635 again (Dvija, 19 Dec): a column on the left, 643 wide, with the cross, the tag over the title, the story
+   with Code and Prompt, and Previous / Next at its foot; the gallery fills the rest and scrolls on its own. The phone keeps the
+   stacked page above. The markup is the phone's: .pg-top dissolves so the cross and the steps can take their own rows. */
+@media (min-width: 800px) {
+  .pg-sheet-up .pg-detail {
+    display: grid;
+    grid-template-columns: max(calc(643 * var(--u)), 320px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: calc(25 * var(--u));
+    overflow: hidden;
+  }
+  .pg-sheet-up .pg-top {
+    display: contents;
+  }
+  .pg-sheet-up .pg-top > .dc-x {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    margin: calc(32 * var(--u)) 0 0 calc(64 * var(--u));
+  }
+  .pg-sheet-up .pg-head {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: column;
+    gap: calc(40 * var(--u));
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  /* The title, then its category under it (Dvija, 19 Dec). */
+  .pg-sheet-up .pg-head-title {
+    flex: none;
+    flex-direction: column;
+    gap: calc(24 * var(--u));
+    align-self: stretch;
+  }
+  .pg-sheet-up .pg-name {
+    font-weight: 700;
+  }
+  .pg-sheet-up .pg-tag-sheet {
+    font-size: max(11px, calc(22 * var(--u)));
+    padding: max(6px, calc(12 * var(--u))) max(10px, calc(20 * var(--u)));
+  }
+  /* Code and Prompt, the body's size in the column (Dvija, 19 Dec). */
+  .pg-sheet-up .pg-copy-btn {
+    gap: max(5px, calc(8 * var(--u)));
+    font-size: max(14px, calc(24 * var(--u)));
+  }
+  .pg-sheet-up .pg-copy-btn svg {
+    width: max(14px, calc(24 * var(--u)));
+    height: max(14px, calc(24 * var(--u)));
+  }
+  /* Smaller in the column than on the phone (Dvija, 19 Dec). */
+  .pg-sheet-up .pg-body {
+    font-size: max(14px, calc(24 * var(--u)));
+    line-height: 1.5;
+  }
+  .pg-sheet-up .pg-story {
+    flex: none;
+    align-self: stretch;
+  }
+  /* Previous and Next at the column's foot, in line with the text above, with room between them (Dvija, 19 Dec). */
+  .pg-sheet-up .pg-steps {
+    grid-column: 1;
+    grid-row: 3;
+    gap: max(32px, calc(64 * var(--u)));
+    /* Previous at the column's left edge, Next at its right (Dvija, 19 Dec). */
+    justify-content: space-between;
+    padding: max(20px, calc(40 * var(--u))) calc(64 * var(--u));
+  }
+  .pg-sheet-up .pg-link {
+    font-size: max(14px, calc(24 * var(--u)));
+  }
+  .pg-sheet-up .pg-gallery {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .pg-sheet-up .pg-gallery::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------- The project sheet's text on the site scale (type/type.css; Dvija, 19 Dec) ----------
+   It was sized from the window (--u): 21.6 px story and a 43 px title on a phone, but a 14 px story on the iPad and the desk. Now each
+   role is one of the scale's: Display title, Body story, Body for Code / Prompt and Previous / Next, Label tag. The pictures and the
+   pieces in the gallery keep their own sizes. */
+.pg-sheet-up .pg-name {
+  font-size: var(--type-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--track-caps);
+}
+.pg-sheet-up .pg-tag-sheet {
+  padding: 6px 12px;
+  font-size: var(--type-label);
+  letter-spacing: var(--track-label);
+}
+.pg-sheet-up .pg-body {
+  font-size: var(--type-body);
+  line-height: var(--lh-body);
+  max-width: 68ch; /* a comfortable line, never wider */
+}
+.pg-sheet-up .pg-copy-btn {
+  gap: 6px;
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+.pg-sheet-up .pg-copy-btn svg {
+  width: 1em;
+  height: 1em;
+}
+@media (min-width: 800px) {
+  .pg-sheet-up .pg-link {
+    font-size: var(--type-body);
+  }
+}
+
+/* ---------- The open book (Dvija, 16 Dec; Figma 291:47997 and 292:48145; PlaygroundView.tsx, playPage.ts) ----------
+   Two pages, each the Figma frame (1239 x 1601) in Figma px, scaled to cover the page. Left: Figma's render. Right: the header and the
+   grid, against the desk's theme (the light page on the dark desk), as Writing. The values match playPage.ts PLAY_COLORS. */
+.pgx-box {
+  position: absolute;
+  z-index: 10;
+  pointer-events: auto;
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+  animation: pg-in 240ms ease-out 800ms both;
+  /* The page on the light desk: the Figma page white. */
+  --x-page: var(--white-10);
+  --x-track: var(--black-0);
+  --x-on: var(--black-0);
+  --x-cat: var(--light-grey-30);
+  --x-dim: var(--light-grey-30);
+  --x-ink: var(--black-40);
+  --x-chip: var(--black-0);
+  --x-chip-on: var(--black-40);
+  --x-chip-on-ink: var(--white-10);
+  --x-title: var(--black-40);
+  --x-soon: var(--black-0);
+  --x-soon-ink: #7a7486;
+  --x-chip-line: var(--light-grey-0);
+  --x-chip-on-line: #9d6ce8; /* the outlined chips (Dvija, 18 Dec): playPage.ts chipLine / chipOnLine */
+}
+:root[data-desk-theme="dark"] .pgx-box,
+:root[data-desk-theme="dark"] .pgx-phone {
+  /* The dark page (Dvija, 16 Dec): var(--dark-grey-20), light text, the Figma dark frame's pills. */
+  --x-page: var(--dark-grey-20);
+  --x-track: var(--light-grey-base);
+  --x-on: var(--light-grey-30);
+  --x-cat: var(--light-grey-20);
+  --x-dim: var(--light-grey-20);
+  --x-ink: var(--light-grey-0);
+  --x-chip: var(--light-grey-base);
+  --x-chip-on: var(--light-grey-0);
+  --x-chip-on-ink: var(--dark-grey-20);
+  --x-title: var(--light-grey-0);
+  --x-soon: var(--black-40);
+  --x-soon-ink: var(--light-grey-20);
+  --x-chip-line: var(--light-grey-40);
+  --x-chip-on-line: #ccaceb; /* the outlined chips (Dvija, 18 Dec): playPage.ts chipLine / chipOnLine */
+}
+.pgx-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.pgx-page {
+  position: absolute;
+  width: 50%;
+  overflow: hidden;
+}
+.pgx-left {
+  background: #23006d;
+}
+.pgx-right {
+  left: 50%;
+  background: var(--x-page);
+}
+.pgx-fig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.pgx-art {
+  display: block;
+  width: 1239px;
+  height: 1601px;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The header, all from the left: one row of chips, All, the types and Tools (Dvija, 18 Dec: the page's turned corner covered
+   the right end, so Tools could not be clicked). */
+.pgx-head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1239px;
+  box-sizing: border-box;
+  /* One row of chips: All, the types, then Tools (Dvija, 19 Dec: no toggle). */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  z-index: 1;
+}
+/* The chips: outlined, never filled; the chosen one in the accent. A row that scrolls sideways when they do not fit. */
+.pgx-chips {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.pgx-chips::-webkit-scrollbar {
+  display: none;
+}
+.pgx-chip {
+  flex: none;
+  box-sizing: border-box;
+  height: 54px;
+  padding: 0 26px;
+  /* Filled grey, no outline (Dvija, 19 Dec): playPage.ts paints the same. */
+  border: 0;
+  border-radius: 999px;
+  background: var(--x-track);
+  color: var(--x-ink);
+  font: 400 24px/1 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+@media (hover: hover) {
+  .pgx-chip:not([aria-pressed="true"]):hover {
+    background: color-mix(in srgb, var(--x-track) 88%, var(--x-ink));
+  }
+}
+/* The chosen chip, filled in the ink (Dvija, 19 Dec): playPage.ts chipOn / chipOnInk. */
+.pgx-chip[aria-pressed="true"] {
+  border-color: var(--x-chip-on);
+  background: var(--x-chip-on);
+  color: var(--x-chip-on-ink);
+}
+.pgx-chip:focus-visible,
+.pgx-item:focus-visible {
+  outline: 3px solid #aa7dff;
+  outline-offset: 4px;
+}
+
+/* The grid, scrolling under the header. Places come from playPage.ts layoutPlayGrid. */
+.pgx-scroll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.pgx-scroll::-webkit-scrollbar {
+  display: none;
+}
+.pgx-grid {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pgx-cell {
+  position: absolute;
+}
+.pgx-item {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--x-title);
+  cursor: pointer;
+}
+.pgx-pic {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--x-soon);
+}
+.pgx-pic > img,
+.pgx-pic > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pgx-pic > .hs-thumb {
+  width: 100%;
+  height: 100%;
+}
+.pgx-item:hover .pgx-pic > img,
+.pgx-item:hover .pgx-pic > video {
+  transform: scale(1.02);
+}
+.pgx-pic > img,
+.pgx-pic > video {
+  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pgx-soon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 500 24px "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--x-soon-ink);
+}
+.pgx-title {
+  display: block;
+  /* Medium 24 on 30 (Dvija, 21 Dec, after danieltriendl.com; was semibold 32); playPage.ts PLAY_GRID.titleFont / titleLH say the same
+     for the grid's layout and the drawn page. */
+  font: 500 24px/30px "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
+}
+.pgx-line {
+  position: relative;
+  display: block;
+  min-height: 30px;
+  white-space: pre;
+}
+/* The category, smaller and grey, at the far right of the title's row (Dvija, 19 Dec): placed where playPage.ts titleBlock measured it,
+   so the drawn page matches. */
+.pgx-cat,
+.pgx-cat-inline {
+  font-weight: 400;
+  color: var(--x-cat);
+}
+/* The phone's list: the title and its category at the two ends of one row. */
+.pgx-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.pgx-cat-inline {
+  flex: none;
+  font-size: 0.8em;
+}
+.pgx-cat {
+  position: absolute;
+  top: 0;
+  font-size: 24px;
+  line-height: 30px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgx-pic > img,
+  .pgx-pic > video {
+    transition: none;
+  }
+  .pgx-item:hover .pgx-pic > img,
+  .pgx-item:hover .pgx-pic > video {
+    transform: none;
+  }
+}
+
+/* The phone: the picture as a banner, then the header and the cards in two columns. */
+.pgx-phone {
+  --x-page: var(--white-10);
+  --x-track: var(--black-0);
+  --x-on: var(--black-0);
+  --x-cat: var(--light-grey-30);
+  --x-dim: var(--light-grey-30);
+  --x-ink: var(--black-40);
+  --x-chip: var(--black-0);
+  --x-chip-on: var(--black-40);
+  --x-chip-on-ink: var(--white-10);
+  --x-title: var(--black-40);
+  --x-soon: var(--black-0);
+  --x-soon-ink: #7a7486;
+  --x-chip-line: var(--light-grey-0);
+  --x-chip-on-line: #9d6ce8; /* the outlined chips (Dvija, 18 Dec): playPage.ts chipLine / chipOnLine */
+  background: var(--x-page);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+/* The phone banner: the left page's bottom 800 frame px, its title included (SpreadTitle, scaled by --sp-u). */
+.pgx-banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1239 / 800;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #23006d;
+}
+.pgx-banner-fig {
+  --sp-u: calc(100cqw / 1239);
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(1239 * var(--sp-u));
+  height: calc(1601 * var(--sp-u));
+}
+.pgx-banner-fig img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pgx-phone .pgx-head {
+  position: static;
+  width: auto;
+  gap: 0;
+  padding: 0 0 16px !important;
+}
+.pgx-phone .pgx-chips {
+  /* Edge to edge as it scrolls: the row runs out under the page's margin. */
+  margin: 0 -20px;
+  padding: 0 20px;
+  max-width: none;
+  align-self: stretch;
+}
+/* The phone grid as the desk's (Dvija, 19 Dec; was even cropped cards, 18 Dec): two columns of cards at their own shapes, each into the
+   shorter column, a wide card across both (PhoneList / phoneGrid). Columns 12 apart, cards 24 apart. */
+.pgx-plist,
+.pgx-pcol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pgx-plist {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 4px 0 16px;
+}
+.pgx-pcols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+}
+.pgx-pcol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.pgx-phone .pgx-pic {
+  border-radius: 12px;
+}
+.pgx-phone .pgx-soon {
+  font-size: var(--type-label);
+}
+/* Title and category both Body S (type/type.css: 14 phone, 15 tablet), the title medium, the category regular, 1.2 leading
+   (Dvija, 21 Dec, after danieltriendl.com's grid; was Body semibold). */
+.pgx-phone .pgx-title {
+  margin-top: 8px;
+  font-size: var(--type-body-s);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.pgx-phone .pgx-cat-inline {
+  font-size: var(--type-body-s);
+}
+/* The category on its own row under the title, as Triendl's tags under his titles: beside it, it pushed short titles onto two lines. */
+.pgx-phone .pgx-title-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/* While a piece's sheet is up, its own cross (back to the Playground) is the only one: the open book's cross under it hides. */
+body:has(.pg-sheet-up) .dc-x[aria-label="Close the book"] {
+  display: none;
+}
+
+
+/* ---------- The phone (Dvija, 18 Dec): the chips outlined, 32 px with 13 px words. ---------- */
+.pgx-phone .pgx-chip {
+  /* Triendl's: 32 tall, 16 either side, the words Body S regular, as the card titles under them (Dvija, 21 Dec). */
+  height: 32px;
+  padding: 0 16px;
+  border-width: 1px;
+  font-size: var(--type-body-s);
+  font-weight: 400;
+}
+.pgx-phone .pgx-chips {
+  gap: 8px;
+}
+
+.pgx-plist > li[data-wide] .pgx-pic {
+  aspect-ratio: auto !important;
+}
+
+/* Play's cross on the chips' row (Dvija, 21 Dec): the chips line up with the floating cross (phoneSheet.css; the bar's 12 px top, less
+   1.5 px to centre a 32 px chip on the 29 px cross) and stop short of it as they scroll. */
+.ps-sheet.pg-phone > .ps-body {
+  padding-top: calc(max(12px, env(safe-area-inset-top, 0px)) - 1.5px);
+}
+.ps-sheet.pg-phone .pgx-phone .pgx-chips {
+  margin-right: 37px;
+  padding-right: 0;
+}

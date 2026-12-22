@@ -1,0 +1,243 @@
+/*
+ * The Boeing spread (Figma, two 864 x 1117 pages). Everything is laid out in the frame's px and scaled as one unit by BoeingSpread
+ * (a transform on .bo-stage), so the composition keeps the design's proportions at any book size. Static: nothing here moves or reflows.
+ */
+.bo,
+.bo-sheet {
+  --bo-blue: #002f9e;
+  --bo-paper: var(--white-base);
+  --bo-ink: var(--dark-grey-base);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.bo {
+  position: absolute;
+  left: 0;
+  /* The pictures take no pointer: only the button does. */
+  pointer-events: none;
+}
+.bo-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+  isolation: isolate;
+  background: var(--bo-blue);
+}
+.bo-page {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+  width: 864px;
+}
+.bo-left {
+  background: var(--dark-grey-base);
+}
+.bo-right {
+  background: var(--bo-paper);
+}
+/* The 864 x 1117 artboard, centred on the page's visible height (the book's page is a little shorter than the Figma's). */
+.bo-art {
+  position: absolute;
+  left: 0;
+  width: 864px;
+  height: 1117px;
+}
+.bo-left .bo-art {
+  background-color: var(--bo-blue);
+  background-image:
+    repeating-linear-gradient(to right, rgba(237, 238, 253, 0.25) 0 0.785px, transparent 0.785px 36.1152px),
+    repeating-linear-gradient(to bottom, rgba(237, 238, 253, 0.25) 0 0.785px, transparent 0.785px 36.0791px);
+}
+.bo-art > img,
+.bo-box,
+.bo-lens {
+  position: absolute;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bo-art > img {
+  max-width: none;
+}
+.bo-box {
+  overflow: hidden;
+}
+.bo-box > img,
+.bo-lens > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The hairline border is laid over the picture, inside the box. */
+.bo-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 var(--bw, 0px) var(--bc, transparent);
+  pointer-events: none;
+}
+.bo-lens {
+  overflow: hidden;
+  border-radius: 999px;
+}
+.bo-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px #bcc8d4;
+}
+.bo-crease {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* The right page's text block. */
+.bo-text {
+  position: absolute;
+  left: 114px;
+  top: 558.5px;
+  width: 636px;
+  transform: translateY(calc(-50% - 0.5px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 48px;
+  color: var(--bo-ink);
+}
+.bo-eyebrow {
+  align-self: stretch;
+  margin: 0;
+  text-align: left;
+  font: 700 20px/1.5 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.bo-title {
+  align-self: stretch;
+  margin: 0;
+  font: 700 48px/1.2 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.bo-title span {
+  display: block;
+  white-space: nowrap;
+}
+.bo-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  width: 390px;
+}
+.bo-desc {
+  margin: 0;
+  width: 100%;
+  text-align: justify;
+  font: 500 20px/1.4 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.bo-desc strong {
+  font-weight: 700;
+}
+.bo-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: #0d3493;
+  color: var(--black-0);
+  font: 500 16px/1.5 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 0.16s ease-out;
+}
+.bo-btn svg {
+  display: block;
+  flex: none;
+  width: 13px;
+  height: 14.73px;
+  transition: transform 0.16s ease-out;
+}
+.bo-btn:hover {
+  filter: brightness(1.22);
+}
+.bo-btn:hover svg {
+  transform: translateX(2px);
+}
+.bo-btn:focus-visible {
+  outline: 3px solid #0d3493;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bo-btn,
+  .bo-btn svg {
+    transition: none;
+  }
+  .bo-btn:hover svg {
+    transform: none;
+  }
+}
+
+/* The phone sheet: the left collage scaled to the width, then the right page's words and the button. */
+.ps-sheet.pj-sheet.pj-boeing .ps-body {
+  gap: 20px;
+}
+.bo-fit {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bo-blue);
+  margin: 0 0 4px;
+}
+.bo-fit .bo-art {
+  transform-origin: 0 0;
+}
+.bo-sheet-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  color: var(--bo-ink);
+}
+.bo-sheet-text .bo-eyebrow {
+  font-size: 16px;
+}
+.bo-sheet-text .bo-title {
+  font-size: 30px;
+}
+.bo-sheet-text .bo-title span {
+  display: inline;
+  white-space: normal;
+}
+.bo-sheet-text .bo-side {
+  width: 100%;
+  gap: 20px;
+}
+.bo-sheet-text .bo-desc {
+  font-size: 17px;
+  text-align: left;
+}
+.bo-sheet-text .bo-btn {
+  font-size: 16px;
+  padding: 12px 14px;
+}
+.bo-grid {
+  left: 0;
+  top: 0;
+  background-image:
+    repeating-linear-gradient(to right, rgba(237, 238, 253, 0.25) 0 0.785px, transparent 0.785px 36.1152px),
+    repeating-linear-gradient(to bottom, rgba(237, 238, 253, 0.25) 0 0.785px, transparent 0.785px 36.0791px);
+}
+.bo-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.bo-sheet .bo-fit {
+  margin: 0;
+}
