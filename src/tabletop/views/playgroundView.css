@@ -1044,14 +1044,14 @@ html[data-theme="dark"] {
 .pgx-chip {
   flex: none;
   box-sizing: border-box;
-  height: 44px;
-  padding: 0 20px;
+  height: 54px;
+  padding: 0 26px;
   /* Filled grey, no outline (Dvija, 19 Dec): playPage.ts paints the same. */
   border: 0;
   border-radius: 999px;
   background: var(--x-track);
   color: var(--x-ink);
-  font: 500 22px/1 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font: 400 24px/1 "DM Sans", ui-sans-serif, system-ui, sans-serif;
   font-optical-sizing: auto;
   cursor: pointer;
   transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
@@ -1143,21 +1143,22 @@ html[data-theme="dark"] {
 }
 .pgx-title {
   display: block;
-  /* Semibold 32 (Dvija, 16 Dec); playPage.ts PLAY_GRID.titleFont / titleLH say the same for the grid's layout and the drawn page. */
-  font: 600 32px/42px "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Medium 24 on 30 (Dvija, 21 Dec, after danieltriendl.com; was semibold 32); playPage.ts PLAY_GRID.titleFont / titleLH say the same
+     for the grid's layout and the drawn page. */
+  font: 500 24px/30px "DM Sans", ui-sans-serif, system-ui, sans-serif;
   font-optical-sizing: auto;
 }
 .pgx-line {
   position: relative;
   display: block;
-  min-height: 42px;
+  min-height: 30px;
   white-space: pre;
 }
 /* The category, smaller and grey, at the far right of the title's row (Dvija, 19 Dec): placed where playPage.ts titleBlock measured it,
    so the drawn page matches. */
 .pgx-cat,
 .pgx-cat-inline {
-  font-weight: 500;
+  font-weight: 400;
   color: var(--x-cat);
 }
 /* The phone's list: the title and its category at the two ends of one row. */
@@ -1175,7 +1176,7 @@ html[data-theme="dark"] {
   position: absolute;
   top: 0;
   font-size: 24px;
-  line-height: 42px;
+  line-height: 30px;
 }
 @media (prefers-reduced-motion: reduce) {
   .pgx-pic > img,
@@ -1274,14 +1275,22 @@ html[data-theme="dark"] {
 .pgx-phone .pgx-soon {
   font-size: var(--type-label);
 }
-/* Body (type/type.css), semibold, its category Body S beside it (Dvija, 21 Dec: H3 read too big on tablet and phone). */
+/* Title and category both Body S (type/type.css: 14 phone, 15 tablet), the title medium, the category regular, 1.2 leading
+   (Dvija, 21 Dec, after danieltriendl.com's grid; was Body semibold). */
 .pgx-phone .pgx-title {
   margin-top: 8px;
-  font-size: var(--type-body);
-  line-height: var(--lh-h3);
+  font-size: var(--type-body-s);
+  font-weight: 500;
+  line-height: 1.2;
 }
 .pgx-phone .pgx-cat-inline {
   font-size: var(--type-body-s);
+}
+/* The category on its own row under the title, as Triendl's tags under his titles: beside it, it pushed short titles onto two lines. */
+.pgx-phone .pgx-title-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 
 /* While a piece's sheet is up, its own cross (back to the Playground) is the only one: the open book's cross under it hides. */
@@ -1292,11 +1301,12 @@ body:has(.pg-sheet-up) .dc-x[aria-label="Close the book"] {
 
 /* ---------- The phone (Dvija, 18 Dec): the chips outlined, 32 px with 13 px words. ---------- */
 .pgx-phone .pgx-chip {
+  /* Triendl's: 32 tall, 16 either side, the words Body S regular, as the card titles under them (Dvija, 21 Dec). */
   height: 32px;
-  padding: 0 14px;
+  padding: 0 16px;
   border-width: 1px;
   font-size: var(--type-body-s);
-  font-weight: 500;
+  font-weight: 400;
 }
 .pgx-phone .pgx-chips {
   gap: 8px;

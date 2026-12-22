@@ -47,11 +47,13 @@ export const TAG_COLORS: Record<PlayTag, { bg: string; ink: string }> = {
  * The chips over the Playground's grid (Dvija, 16 Dec; Figma 291:47997): All, then these. A project can sit under more than one.
  * Tools (the toggle's other side) shows the Tool-tagged projects with no chips.
  */
-export type PlayChip = "UI" | "Brand" | "3D" | "Icon" | "Motion" | "Visual";
-export const PLAY_CHIPS: PlayChip[] = ["UI", "Brand", "3D", "Icon", "Motion", "Visual"];
+export type PlayChip = "Interaction" | "Motion" | "3D" | "Brand" | "Illustration" | "App concepts";
+/** By craft, as recruiters scan for a skill (Dvija, 21 Dec; was UI, Brand, 3D, Icon, Motion, Visual): Interaction is a piece to play with,
+ *  App concepts a whole product's screens. Two at most per project, the first is its grey label. */
+export const PLAY_CHIPS: PlayChip[] = ["Interaction", "Motion", "3D", "Brand", "Illustration", "App concepts"];
 
 /** Which side of the grid's toggle a project is on: Tools for the Tool tag, Exploration for everything else (Dvija, 16 Dec). */
-/** The grey label beside a title on the grid: its chips (Dvija, 19 Dec: HackSVIT is Brand, the footer UI, the card 3D and UI), else its tag. */
+/** The grey label beside a title on the grid: its chips (Dvija, 21 Dec: HackSVIT Brand, the footer Interaction, the card 3D and Interaction), else its tag. */
 export const playCat = (p: { chips: PlayChip[]; tag: PlayTag }): string => (p.chips.length ? p.chips.join(", ") : p.tag);
 
 export const playSide = (p: { tag: PlayTag }): "Exploration" | "Tools" => (p.tag === "Tool" ? "Tools" : "Exploration");
@@ -112,7 +114,7 @@ export const JOB_DESK: PlayProject = {
   slug: "job-desk",
   title: "Job Desk",
   tag: "Projects",
-  chips: ["UI"],
+  chips: ["App concepts"],
   date: "Nov ‘26—Dec ‘26",
   cover: { src: `${JD}/poster.jpg` },
   body: "Job Desk automates the job hunt end to end. It searches postings across portals like Workday, Greenhouse, LinkedIn and Handshake with AND/OR filters for level, role, location, salary and date, applies with tailored materials, and drafts outreach for email, LinkedIn and Handshake. An Auto mode runs the search and applications on a set count; a Manual mode leaves the search to me, with a log of every application.",
@@ -125,7 +127,7 @@ const FOOTER: PlayProject = {
   slug: "footer",
   title: "Contact footer",
   tag: "Exploration",
-  chips: ["UI"],
+  chips: ["Interaction"],
   date: "Dec ‘26",
   cover: { src: `${FT}/loop.mp4`, fit: "contain" },
   body: "A footer seen from above the desk: a live clock, a swivelling chair and a notepad that folds out to send a note.",
@@ -153,7 +155,7 @@ const METAL_CARD: PlayProject = {
   slug: "metal-card",
   title: "Metal card",
   tag: "Exploration",
-  chips: ["3D", "UI"],
+  chips: ["3D", "Interaction"],
   date: "Dec ‘26",
   // A loop of the card tilting and rippling, recorded from the live piece (Dvija, 19 Dec).
   cover: { src: "/assets/playground/metal-card/loop.mp4" },
@@ -183,7 +185,7 @@ const FOLDER: PlayProject = {
   title: "Folder",
   tag: "Exploration",
   label: "UI component",
-  chips: ["UI"],
+  chips: ["Interaction"],
   date: "Dec ‘26",
   // A loop of the folder opening on hover, a sheet pulled out to full size and put back, recorded from the live piece (Dvija, 19 Dec).
   cover: { src: "/assets/playground/folder/loop.mp4" },
@@ -213,7 +215,7 @@ const STICKERS: PlayProject = {
   title: "Stickers",
   tag: "Exploration",
   label: "Sticker exploration",
-  chips: ["Motion", "Visual"],
+  chips: ["Illustration", "Motion"],
   date: "Dec ‘26",
   body: "Six stickers in three styles, for a light and a dark page. Each one acts out its idea. On its own card, drag the two lines to compare the styles; on the mat, pick a sticker up to peel it off and move it.",
   cards: [
@@ -255,7 +257,7 @@ const ICONS_PROJECT: PlayProject = {
   title: "Icons",
   tag: "Exploration",
   label: "Icon exploration",
-  chips: ["Motion", "Icon"],
+  chips: ["Illustration", "Motion"],
   date: "Dec ‘26",
   thumb: "icons",
   body: "Ten topic icons in one family: soft 2.5D shapes, black bodies and bright accents, each on a pale tile of its own colour. Every icon acts out its topic on a gentle loop; watch them at work too in a social post, a dashboard, community cards and a phone screen.",
@@ -297,7 +299,7 @@ const ONBOARDING: PlayProject = {
   title: "Onboarding",
   tag: "Exploration",
   label: "Onboarding animation",
-  chips: ["UI", "Motion"],
+  chips: ["Motion", "App concepts"],
   date: "Dec ‘26",
   // One lap of the full flow, recorded from the live piece (tools/onboarding-review/record.mjs).
   // The grid card shows the pictures live (Dvija, 21 Dec: the zoomed clip looked blurred).
@@ -339,16 +341,16 @@ export const PLAY_PROJECTS: PlayProject[] = [
   // Chips from Dvija's list (16 Dec); the Puzzle tool was dropped.
   FOLDER,
   STICKERS,
-  soon("letter", "Letter", "Exploration", ["UI"]),
+  soon("letter", "Letter", "Exploration", ["Interaction"]),
   STAMP,
   ICONS_PROJECT,
   ONBOARDING,
-  soon("nouri", "Nouri + meal planner", "Projects", ["UI"]),
-  soon("aletheia", "Aletheia", "Projects", ["UI"]),
-  soon("knora", "Knora", "Projects", ["UI"]),
+  soon("nouri", "Nouri + meal planner", "Projects", ["App concepts"]),
+  soon("aletheia", "Aletheia", "Projects", ["App concepts"]),
+  soon("knora", "Knora", "Projects", ["App concepts"]),
   // Moved from the Work index (Dvija, 16 Dec).
-  soon("errands", "Errands", "Projects", ["UI"]),
-  soon("flow", "Flow", "Projects", ["UI"]),
+  soon("errands", "Errands", "Projects", ["App concepts"]),
+  soon("flow", "Flow", "Projects", ["App concepts"]),
 ];
 
 /** The stickers on HackSVIT's bottle, spread evenly round it. */

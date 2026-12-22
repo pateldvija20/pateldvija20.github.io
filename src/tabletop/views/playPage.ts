@@ -24,7 +24,9 @@ export const PLAY_LEFT_BG = "#23006d"
  */
 // Dvija, 19 Dec: the toggle a filled track 64 tall (size + 2 * tPadY), the thumb 8 in (segPad); the chips beside it outlined, 44 tall
 // (size + 2 * cPadY), with a 1.5 line; 22 medium throughout.
-export const PLAY_HEAD = { pad: 32, h: 120, size: 22, font: '500 22px "DM Sans"', tPadY: 21, segPad: 0, segPadX: 26, cPadX: 20, cPadY: 11, cGap: 12, split: 16, line: 1.5 }
+// Dvija, 21 Dec: the pills as danieltriendl.com's, their words the card titles' size (24) and regular, the pill about 2.25 times as tall
+// (54) and 26 either side.
+export const PLAY_HEAD = { pad: 32, h: 120, size: 24, font: '400 24px "DM Sans"', tPadY: 20, segPad: 0, segPadX: 26, cPadX: 26, cPadY: 15, cGap: 12, split: 16, line: 1.5 }
 
 /** The grid: cards rounded 24, the title 20 under its card. Its edges line up with the header's (32 in, 32 below the pills), 16 Dec. */
 export const PLAY_GRID = {
@@ -35,9 +37,11 @@ export const PLAY_GRID = {
   cols: 2,
   colW: (1239 - 2 * PLAY_HEAD.pad - 32) / 2,
   radius: 24,
-  titleGap: 20,
-  titleFont: '600 32px "DM Sans"',
-  titleLH: 42,
+  // Dvija, 21 Dec: smaller, after danieltriendl.com's grid (title and category one size, the title medium, the category regular,
+  // about 1.2 leading): 24 frame px is about 10 on a 1440 screen, in step with his 14 px under cards half the width.
+  titleGap: 16,
+  titleFont: '500 24px "DM Sans"',
+  titleLH: 30,
   rowGap: 56,
   bottom: 96,
 }
@@ -59,7 +63,8 @@ export const playDeskDark = () => typeof document !== "undefined" && document.do
 /** One row of chips, no toggle (Dvija, 19 Dec): All, the types, then Tools. */
 export type PlayPick = PlayChip | "Tools"
 export type PlayFilter = { chip: PlayPick | null }
-export const PLAY_PICKS: PlayPick[] = [...PLAY_CHIPS, "Tools"]
+// A pill with no cards under it is left out (Dvija, 21 Dec), so the row only offers filters that show something.
+export const PLAY_PICKS: PlayPick[] = ([...PLAY_CHIPS, "Tools"] as PlayPick[]).filter((chip) => playFiltered({ chip }).length > 0)
 
 /** The projects a filter shows, in the list's order: All shows everything, Tools the tools, a type the projects under it. */
 export function playFiltered(f: PlayFilter): PlayProject[] {
@@ -100,7 +105,7 @@ function wrap(g: CanvasRenderingContext2D, text: string, w: number): string[] {
 }
 
 /** The category, smaller and grey, at the far right of the title's first line (Dvija, 19 Dec); the title wraps short of it. */
-export const PLAY_CAT = { font: '500 24px "DM Sans"', gap: 16 }
+export const PLAY_CAT = { font: '400 24px "DM Sans"', gap: 16 }
 
 /** A title's lines and where its category goes: `cat.line` (an index into the lines) and `cat.x` along it. */
 function titleBlock(g: CanvasRenderingContext2D, p: PlayProject, w: number): { lines: string[]; cat: { line: number; x: number }; n: number } {

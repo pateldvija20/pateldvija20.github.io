@@ -170,13 +170,16 @@ export default function PhoneSheet({
       {footer ? <div className="ps-foot">{footer}</div> : null}
       {hint ? (
         <div className="ps-hint" aria-hidden>
-          {/* A hand swiping right to left, its path drawn behind it (Dvija, 21 Dec). */}
-          <span className="ps-hint-stage">
-            <span className="ps-hint-trail" />
-            <svg className="ps-hint-hand" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 13V4.6a1.6 1.6 0 0 1 3.2 0V11" />
-              <path d="M12.2 10.2a1.6 1.6 0 0 1 3.2 0V11.5" />
-              <path d="M15.4 11a1.6 1.6 0 0 1 3.2 0v3.6a6.4 6.4 0 0 1-6.4 6.4h-1.4a5 5 0 0 1-3.9-1.9l-2.6-3.3a1.6 1.6 0 0 1 2.5-2L9 16" />
+          {/* A small open book: a filled hand swipes across the right page and the page turns over with it (Dvija, 21 Dec). */}
+          <span className="ps-hint-book">
+            <span className="ps-hint-page ps-hint-left" />
+            <span className="ps-hint-page ps-hint-right" />
+            <span className="ps-hint-leaf">
+              <span className="ps-hint-page ps-hint-front" />
+              <span className="ps-hint-page ps-hint-back" />
+            </span>
+            <svg className="ps-hint-hand" width="30" height="30" viewBox="0 0 24 24">
+              <path d="M10.6 3c.9 0 1.6.7 1.6 1.6v4.8c.2-.6.8-1 1.5-1 .9 0 1.6.7 1.6 1.6v.4c.2-.6.8-1 1.5-1 .9 0 1.6.7 1.6 1.6v.5c.3-.4.7-.6 1.2-.6.9 0 1.6.7 1.6 1.6V15c0 3.6-2.9 6.4-6.4 6.4h-1.3c-1.6 0-3-.7-4-1.9l-4.1-5.2c-.5-.7-.4-1.7.3-2.2.7-.5 1.6-.4 2.2.3L9 14.4V4.6c0-.9.7-1.6 1.6-1.6Z" />
             </svg>
           </span>
           Swipe to turn the page
