@@ -4,7 +4,7 @@
  * plain text, so a piece can be listed before it is published.
  */
 export type WritingEntry = {
-  /** The small label before the title, e.g. "Project · 2026". */
+  /** The small label before the title, e.g. "Essay" (no year: Dvija, 21 Dec). */
   kind: string;
   title: string;
   /** Where the piece lives. Left out, the row is not a link. */
@@ -13,9 +13,9 @@ export type WritingEntry = {
 
 export const WRITING: WritingEntry[] = [
   // Potential topics (Dvija, 16 Dec): listed before they are written, so no links yet. Job Desk gets an essay of its own.
-  { kind: "Essay · 2026", title: "Job Desk: automating my own job hunt." },
-  { kind: "Essay · 2026", title: "Building my portfolio as a desk." },
-  { kind: "Essay · 2026", title: "Designing for clinical trial teams." },
-  { kind: "Essay · 2026", title: "Prototyping in code, not frames." },
-  { kind: "Essay · 2026", title: "What untangling systems taught me." },
+  { kind: "Essay", title: "Job Desk: automating my own job hunt." },
+  { kind: "Essay", title: "Building my portfolio as a desk." },
+  { kind: "Essay", title: "Designing for clinical trial teams." },
+  { kind: "Essay", title: "Prototyping in code, not frames." },
+  { kind: "Essay", title: "What untangling systems taught me." },
 ];

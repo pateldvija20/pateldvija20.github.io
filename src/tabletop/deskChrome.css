@@ -12,6 +12,18 @@
 .dc[data-shown] {
   opacity: 1;
 }
+/* Behind the open letter only the phone stays, dimmed with the desk under the letter's shade (Dvija, 21 Dec). */
+.dc[data-phone-only] {
+  opacity: 1;
+}
+.dc > :not(.sb-phone, .sb-backdrop) {
+  transition: opacity 320ms ease, visibility 0s;
+}
+.dc[data-phone-only] > :not(.sb-phone, .sb-backdrop) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 320ms ease, visibility 0s 320ms;
+}
 .dc[data-shown] :is(a, button) {
   pointer-events: auto;
 }

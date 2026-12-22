@@ -1,0 +1,293 @@
+/* The open letter (Dvija, 21 Dec): the maroon glassine envelope, the white trifold, the stamper tray, and the stickers. */
+
+/* Paper grain and glassine fibre, as tiny SVG noise tiles (Dvija, 21 Dec: "add noise and texture"). */
+:root {
+  --lt-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .22 0 0 0 0 .18 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --lt-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .17 0 0 0 0 .13 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --lt-maroon: 118 30 42;
+  --lt-paper: #fdfeff;
+  --lt-ink: var(--black-40, #313232);
+  --lt-chalk: var(--white-base, #f9fafa);
+}
+
+/* ---------- The view ---------- */
+.lt-root { position: fixed; inset: 0; z-index: 40; user-select: none; -webkit-tap-highlight-color: transparent; }
+.lt-root[data-holding] { cursor: none; }
+.lt-scrim { position: absolute; inset: 0; background: rgb(14 15 15 / 0.62); }
+html[data-desk-theme="light"] .lt-scrim { background: rgb(14 15 15 / 0.44); }
+.lt-stage { position: absolute; inset: 0; pointer-events: none; perspective: 1600px; }
+.lt-stage > * { pointer-events: auto; }
+.lt-hint {
+  position: absolute;
+  margin: 0;
+  transform: translateX(-50%);
+  font: 500 12px/1 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  color: var(--lt-chalk);
+  opacity: 0.85;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: lt-hint-in 400ms ease both;
+  text-shadow: 0 1px 6px rgb(14 15 15 / 0.45);
+}
+@keyframes lt-hint-in { from { opacity: 0; transform: translate(-50%, 6px); } }
+
+/* ---------- The envelope ---------- */
+.lt-tuck { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.lt-envwrap { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; will-change: transform; pointer-events: auto; }
+.lt-env { position: relative; width: 100%; height: 100%; perspective: 1400px; }
+.lt-env > div { position: absolute; left: 0; width: 100%; }
+.lt-back, .lt-pocket, .lt-face, .lt-inside { top: 0; height: 100%; }
+.lt-back { z-index: 1; }
+.lt-inside { z-index: 2; }
+.lt-pocket { z-index: 4; pointer-events: none; }
+.lt-face { z-index: 5; pointer-events: none; }
+.lt-env svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+/* Frosted like glassine: whatever is behind each layer blurs a little through it. */
+.lt-frost { position: absolute; inset: 0; backdrop-filter: blur(3px) saturate(1.1); -webkit-backdrop-filter: blur(3px) saturate(1.1); border-radius: 6px; }
+.lt-pocket-frost { -webkit-mask: var(--pocket-mask) 0 0 / 100% 100% no-repeat; mask: var(--pocket-mask) 0 0 / 100% 100% no-repeat; border-radius: 0 0 6px 6px; backdrop-filter: blur(5px) saturate(1.1); -webkit-backdrop-filter: blur(5px) saturate(1.1); }
+.lt-flap-frost { -webkit-mask: var(--flap-mask) 0 0 / 100% 100% no-repeat; mask: var(--flap-mask) 0 0 / 100% 100% no-repeat; border-radius: 0; }
+.lt-fill-back { fill: rgb(var(--lt-maroon) / 0.62); stroke: rgb(249 250 250 / 0.16); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.lt-fill-pocket { fill: rgb(var(--lt-maroon) / 0.74); }
+.lt-fill-side { fill: rgb(var(--lt-maroon) / 0.5); }
+.lt-fill-bottom { fill: rgb(var(--lt-maroon) / 0.55); }
+.lt-fill-flap { fill: rgb(var(--lt-maroon) / 0.8); }
+.lt-edge { fill: none; stroke: rgb(249 250 250 / 0.22); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.lt-edge-soft { stroke: rgb(249 250 250 / 0.1); }
+.lt-flap { top: 0; height: 52%; transform-origin: 50% 0; transform-style: preserve-3d; }
+.lt-label {
+  position: absolute;
+  left: 7%;
+  bottom: 10%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ew, 560px) * 0.012);
+  color: var(--lt-chalk);
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-weight: 500;
+}
+.lt-label-to { font-size: max(9px, calc(var(--ew, 560px) * 0.046)); letter-spacing: 0.02em; }
+.lt-label-sub { font-size: max(7px, calc(var(--ew, 560px) * 0.026)); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.72; }
+
+/* The stamp prints, on the pocket only (the outside), clipped to its shape. */
+.lt-printface { position: absolute; inset: 0; -webkit-mask: var(--pocket-mask) 0 0 / 100% 100% no-repeat; mask: var(--pocket-mask) 0 0 / 100% 100% no-repeat; pointer-events: none; }
+.lt-printface[data-stamping] { pointer-events: auto; cursor: none; touch-action: none; }
+/* The flap's inside: turned over within the flap so it reads upright when the flap is open, and hidden while shut. Its own top is the
+   flap's tip, seen open. */
+.lt-flapinner { position: absolute; inset: 0; transform: rotateX(180deg); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.lt-printface.lt-pf-flap { -webkit-mask: none; mask: none; clip-path: polygon(0% 100%, 100% 100%, 54% 7%, 50% 0%, 46% 7%); }
+
+.lt-printface.lt-pf-paper { -webkit-mask: none; mask: none; z-index: 2; }
+.lt-printface canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- The trifold letter ---------- */
+.lt-letter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  will-change: transform;
+}
+.lt-letter[data-phase="read"], .lt-letter[data-phase="closing"] { cursor: default; }
+.lt-letter:active { cursor: grabbing; }
+.lt-letter:focus-visible .lt-pb { box-shadow: 0 0 0 3px #2f7cf6; }
+.lt-panel { position: absolute; left: 0; width: 100%; height: 100%; transform-style: preserve-3d; }
+.lt-pa { top: -100%; transform-origin: 50% 100%; }
+.lt-pb { top: 0; }
+.lt-pc { top: 100%; transform-origin: 50% 0; }
+.lt-pface {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--lt-paper);
+  box-sizing: border-box;
+  color: var(--lt-ink);
+  overflow: hidden;
+}
+.lt-pa .lt-pface { border-radius: 3px 3px 0 0; }
+.lt-pc .lt-pface { border-radius: 0 0 3px 3px; }
+.lt-pb .lt-pface { box-shadow: 0 1px 0 rgb(14 15 15 / 0.05) inset, 0 -1px 0 rgb(14 15 15 / 0.05) inset; }
+/* The folds: a faint crease where each panel meets the middle one. */
+.lt-pa .lt-pfront { box-shadow: inset 0 -10px 14px -12px rgb(14 15 15 / 0.18); }
+.lt-pc .lt-pfront { box-shadow: inset 0 10px 14px -12px rgb(14 15 15 / 0.18); }
+.lt-pback { transform: rotateX(180deg); display: grid; place-items: center; }
+/* Folded, the outside reads as a folded sheet: a soft crease along the top fold and the bottom fold. */
+.lt-pa .lt-pback { box-shadow: inset 0 9px 12px -11px rgb(14 15 15 / 0.2), inset 0 -9px 12px -11px rgb(14 15 15 / 0.2); }
+.lt-letter { filter: drop-shadow(0 2px 3px rgb(40 28 18 / 0.12)) drop-shadow(0 14px 26px rgb(40 28 18 / 0.16)); }
+.lt-pback-mark { display: flex; flex-direction: column; align-items: center; gap: calc(var(--pw) * 0.012); font: 500 calc(var(--pw) * 0.03) / 1 "DM Mono", ui-monospace, monospace; color: rgb(var(--lt-maroon)); letter-spacing: 0.04em; }
+.lt-pback-mark span + span { font-size: calc(var(--pw) * 0.021); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
+/* The letter (Dvija, 21 Dec): Aleo italic, in ink, the stickers set in the lines like words. */
+/* One run of handwriting down the whole sheet (three panels tall), each panel showing its third. Smooth paper, set in Aleo
+   italic (Dvija, 21 Dec), small gaps between paragraphs. */
+.lt-flow { position: absolute; left: 0; width: 100%; height: 300%; box-sizing: border-box; padding: calc(var(--pw) * 0.06) calc(var(--pw) * 0.075) 0; font: italic 400 calc(var(--pw) * 0.037) / 1.5 "Aleo", Georgia, serif; color: var(--lt-ink); letter-spacing: 0; }
+.lt-p { display: block; }
+.lt-p + .lt-p { margin-top: 0.35em; }
+.lt-p:first-child { margin-bottom: 0.5em; }
+.lt-p a, .lt-sign a { color: rgb(var(--lt-maroon)); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em; }
+.lt-p a:hover { text-decoration-thickness: 2.5px; }
+.lt-inlwrap { white-space: nowrap; }
+.lt-float { width: auto; margin: 0.25em 0 0.15em 0.7em; float: right; transform: rotate(var(--r, 0deg)); filter: drop-shadow(0 1px 1px rgb(40 28 18 / 0.18)); pointer-events: none; user-select: none; }
+.lt-float[data-side="l"] { float: left; margin: 0.25em 0.7em 0.15em 0; }
+.lt-inl { display: inline-block; width: auto; vertical-align: middle; margin: -0.45em 0.15em -0.35em; transform: rotate(var(--r, 0deg)); filter: drop-shadow(0 1px 1px rgb(40 28 18 / 0.18)); pointer-events: none; user-select: none; }
+.lt-sign { display: flex; flex-direction: column; align-items: flex-start; margin: 1em 0 0; font: italic 600 1em / 1.4 "Aleo", Georgia, serif; color: rgb(var(--lt-maroon)); }
+
+/* ---------- The polaroid ---------- */
+.lt-polaroid > img { display: block; width: 100%; height: 100%; }
+.lt-printface.lt-pf-pol { -webkit-mask: none; mask: none; }
+.lt-polaroid { position: absolute; left: 0; top: 0; z-index: 1; transform-origin: 50% 50%; filter: drop-shadow(0 2px 3px rgb(40 28 18 / 0.14)) drop-shadow(0 10px 20px rgb(40 28 18 / 0.16)); pointer-events: none; }
+.lt-root > .lt-polaroid { z-index: 5; }
+
+/* ---------- The stamper tray ---------- */
+.lt-tray { position: absolute; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+/* The ink pad: a brushed-steel tin (Dvija, 21 Dec), bigger than the stamp, the inked felt inside. */
+.lt-pad {
+  position: relative;
+  width: var(--padw, 225px);
+  aspect-ratio: 225 / 318;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, rgb(0 0 0 / 0.04) 1px 2px, transparent 2px 4px),
+    linear-gradient(135deg, #e7eaec 0%, #b9bec2 22%, #f1f3f4 45%, #a7adb2 68%, #d9dcde 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), inset 0 -2px 3px rgb(40 44 48 / 0.35), 0 2px 3px rgb(40 28 18 / 0.18), 0 12px 24px rgb(40 28 18 / 0.2);
+  transform: rotate(5deg);
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+}
+.lt-root[data-holding] .lt-pad { cursor: none; }
+.lt-pad::before { content: ""; position: absolute; inset: 9px; border-radius: 9px; background: linear-gradient(135deg, #8d9399, #c9cdd0); box-shadow: inset 0 1px 2px rgb(30 32 34 / 0.45); }
+.lt-pad::after { content: ""; position: absolute; inset: 13px; border-radius: 7px; background: var(--ink); background-image: var(--lt-grain); background-blend-mode: multiply; }
+/* The ink colours, each a little stamp-body block (white, dark outline, rounded), its colour inside. */
+.lt-stamps { display: flex; gap: 12px; margin-top: 12px; }
+/* The stamp's holder (Dvija, 21 Dec): a small steel tray it sits in. Holding the stamp, click the holder to put it back, or press Esc. */
+.lt-stamps {
+  position: relative;
+  padding: 10px 12px 12px;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, rgb(0 0 0 / 0.04) 1px 2px, transparent 2px 4px),
+    linear-gradient(135deg, #e7eaec 0%, #b9bec2 22%, #f1f3f4 45%, #a7adb2 68%, #d9dcde 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), inset 0 -2px 3px rgb(40 44 48 / 0.35), 0 2px 3px rgb(40 28 18 / 0.18), 0 10px 20px rgb(40 28 18 / 0.2);
+}
+.lt-stamps::before { content: ""; position: absolute; inset: 6px; border-radius: 10px; background: linear-gradient(135deg, #8d9399, #c9cdd0); box-shadow: inset 0 1px 3px rgb(30 32 34 / 0.5); pointer-events: none; }
+.lt-stamps > * { position: relative; }
+.lt-stamps[data-empty]::after { content: ""; position: absolute; inset: 12px 14px 14px; border: 1.5px dashed rgb(249 250 250 / 0.85); border-radius: 8px; pointer-events: none; }
+.lt-root[data-holding] .lt-stamps .lt-stampslot { cursor: none; }
+.lt-stampslot { width: 52px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 160ms ease; }
+.lt-root ::selection { background: rgb(var(--lt-maroon) / 0.6); }
+.lt-stampslot:hover { transform: translateY(-3px); }
+.lt-stampslot:focus-visible { outline: 2px solid var(--lt-chalk); outline-offset: 4px; border-radius: 8px; }
+
+/* A stamp block, as the Stamp tool's (181.7 : 210): the top block over its base. */
+.lt-sb { position: relative; display: block; width: 100%; aspect-ratio: 181.7 / 210; container-type: inline-size; }
+.lt-sb-base, .lt-sb-top { position: absolute; left: 0; width: 100%; aspect-ratio: 1; box-sizing: border-box; border: max(1.2px, 1.3cqw) solid #2f2f2f; border-radius: 11%; background: #fdfeff; }
+/* The stamp's handle block is maroon (Dvija, 21 Dec), the hand on it in chalk. */
+.lt-sb-top { background: rgb(var(--lt-maroon)); border-color: rgb(78 18 27); }
+/* The rubber underneath is black (Dvija, 21 Dec), so the white ink it soaks up from the pad shows rising in it, as in the Ink tool. */
+.lt-sb-base { background: var(--black-40, #313232); border-color: #2f2f2f; }
+.lt-sb-fill { width: 86%; height: 86%; object-fit: contain; pointer-events: none; user-select: none; }
+.lt-sb-base { bottom: 0; overflow: hidden; }
+.lt-sb-base i { position: absolute; left: 0; right: 0; bottom: 0; transition: opacity 200ms ease, background-color 200ms ease, height 200ms ease; }
+.lt-sb-top { top: 0; display: grid; place-items: center; transform: translateY(calc(var(--press, 0) * 11cqw)); transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.lt-sb-face { width: 84%; height: 84%; background: var(--lt-chalk); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.lt-hand { position: fixed; left: 0; top: 0; z-index: 50; width: var(--hand); pointer-events: none; will-change: transform; }
+.lt-hand .lt-sb { filter: drop-shadow(0 6px 10px rgb(40 28 18 / 0.25)); transform: rotate(var(--rot, 0deg)); transition: filter 160ms ease, transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.lt-hand[data-down] .lt-sb { filter: drop-shadow(0 1px 2px rgb(40 28 18 / 0.25)); transition: filter 160ms ease, transform 70ms ease-out; }
+.lt-hand[data-down] .lt-sb-top { transition: transform 90ms ease-out; }
+
+/* ---------- Stickers ---------- */
+/* The burst flies out of the front of the letter, so it is drawn over it; the stickers land clear of the open letter. */
+.lt-flyers { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+/* The handful waiting in the envelope, in front of the folded letter, behind the glassine. */
+.lt-waiting { position: absolute; left: 0; top: 0; pointer-events: none; }
+.lt-polstage { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.lt-fly { position: absolute; left: 0; top: 0; will-change: transform; filter: drop-shadow(0 1px 1px rgb(40 28 18 / 0.2)) drop-shadow(0 4px 6px rgb(40 28 18 / 0.16)); }
+.lsk-img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.lsk-tile {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 8%;
+  border-radius: 18%;
+  border: max(2px, 5px) solid var(--lt-paper);
+  box-shadow: 0 0 0 0.5px rgb(14 15 15 / 0.08);
+}
+.lsk-tile .ix-art { width: 100%; height: 100%; }
+.lsk-layer { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 360ms ease; }
+.lsk-layer[data-shown] { opacity: 1; }
+.lsk-layer[data-shown] .lsk-stuck { pointer-events: auto; }
+.lsk-stuck { position: absolute; left: 0; top: 0; cursor: grab; touch-action: none; animation: lsk-in 450ms ease both; }
+@keyframes lsk-in { from { opacity: 0; } }
+.lsk-stuck:active { cursor: grabbing; }
+.lsk-lift {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 1px rgb(40 28 18 / 0.22)) drop-shadow(0 3px 5px rgb(40 28 18 / 0.14));
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 220ms ease;
+}
+.lsk-stuck:hover .lsk-lift { transform: scale(1.04); }
+/* Peeled up: tilted off the desk, as on the Stickers piece's mat, with a bigger, further shadow and a glint across it. */
+.lsk-stuck[data-held] .lsk-lift {
+  transform: perspective(700px) rotate3d(1, -1, 0, 18deg) scale(1.1);
+  filter: drop-shadow(0 2px 2px rgb(40 28 18 / 0.18)) drop-shadow(8px 16px 14px rgb(40 28 18 / 0.22));
+}
+/* The sheen (Dvija, 21 Dec): always on, a broad faint highlight drifting back and forth, cut to the sticker (a picture by its own
+   alpha, an icon by its tile), as on the Stickers piece's mat. */
+.lsk-sheen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.lsk-sheen-tile { -webkit-mask: none; mask: none; border-radius: inherit; }
+.lsk-tile { position: relative; overflow: hidden; }
+.lsk-sheen::before { content: ""; position: absolute; inset: -40%; background: linear-gradient(110deg, transparent 32%, rgb(255 255 255 / 0.2) 50%, transparent 68%); animation: lsk-sheen 11s ease-in-out infinite alternate; animation-delay: var(--d, 0ms); }
+@keyframes lsk-sheen { from { transform: translate(-28%, -6%); } to { transform: translate(28%, 6%); } }
+@media (prefers-reduced-motion: reduce) { .lsk-sheen::before { animation: none; } }
+
+/* ---------- The envelope on the desk, and on the About page ---------- */
+.ltd-env { position: absolute; left: 0; top: 0; cursor: pointer; outline: none; transform-origin: 50% 50%; }
+.ltd-env .ltd-lift { width: 100%; height: 100%; transition: transform 160ms ease; filter: drop-shadow(0 1px 2px rgb(11 12 12 / 0.18)) drop-shadow(0 6px 12px rgb(11 12 12 / 0.14)); }
+.ltd-env:hover .ltd-lift, .ltd-env:focus-visible .ltd-lift { transform: translateY(-6px); }
+.ltd-env:focus-visible .ltd-lift { outline: 2px dashed #e3e4e4; outline-offset: 8px; border-radius: 6px; }
+.ltd-env[data-away] { visibility: hidden; }
+/* What is inside, seen through the glassine on the desk as in the middle of the screen (Dvija, 21 Dec: the same envelope everywhere):
+   the folded letter and the polaroid, where LetterView puts them. */
+.ltd-letter { position: absolute; background: var(--lt-paper); border-radius: 3px; box-shadow: 0 1px 3px rgb(40 28 18 / 0.18); }
+.ltd-pol { position: absolute; left: 59%; top: 10%; width: 36%; height: auto; transform: rotate(6deg); box-shadow: 0 2px 6px rgb(40 28 18 / 0.22); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-hint, .lsk-stuck[data-held] .lsk-lift::after { animation: none; }
+  .lt-sb-top, .lt-pad, .lsk-lift, .ltd-env .ltd-lift { transition-duration: 1ms !important; }
+}
+
+/* The letter paper's grain: a faint warm speckle over the white, under the writing. */
+/* A fine grain on the letter paper (Dvija, 21 Dec, later: "a bit of graininess"), finer than the glassine's. */
+.lt-pface, .ltd-letter { background-image: var(--lt-fine); background-size: 70px; }
+/* The glassine: soft streaky fibres and a fine grain in the frosted envelope paper. */
+/* Envelope: a fine grain only, no fibre streaks (Dvija, 21 Dec). */
+.lt-frost::after { content: ""; position: absolute; inset: 0; border-radius: inherit; clip-path: inherit; background-image: var(--lt-fine); background-size: 40px; mix-blend-mode: soft-light; opacity: 0.25; pointer-events: none; }
+
+/* Tips as chat bubbles on the stamp holder, popping up one after another while it is hovered (Dvija, 21 Dec). The tray sits at the
+   screen's left, so they open to its right, their tails toward it. */
+.lt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+.lt-stamps > .lt-bubbles, .lt-pad > .lt-bubbles { position: absolute; left: calc(100% + 10px); top: 50%; translate: 0 -50%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: max-content; max-width: 220px; pointer-events: none; z-index: 2; }
+.lt-bubble {
+  padding: 6px 10px;
+  border-radius: 12px 12px 12px 4px;
+  background: var(--lt-chalk);
+  color: var(--lt-ink);
+  font: 500 11px/1.35 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.02em;
+  box-shadow: 0 1px 2px rgb(40 28 18 / 0.2), 0 6px 14px rgb(40 28 18 / 0.22);
+  transform-origin: 0 100%;
+  /* Not left up (Dvija, 21 Dec): each pops in, stays a moment, then fades away by itself; hovering again or a new tip brings it back. */
+  animation: lt-bubble-pop 340ms cubic-bezier(0.34, 1.56, 0.64, 1) both, lt-bubble-out 450ms ease-in forwards;
+  animation-delay: var(--d, 0ms), calc(var(--d, 0ms) + 2600ms);
+}
+@keyframes lt-bubble-out { to { opacity: 0; transform: scale(0.92); } }
+@keyframes lt-bubble-pop { from { opacity: 0; transform: scale(0.6) translateX(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lt-bubble { animation: lt-bubble-fade 1ms both, lt-bubble-out 1ms forwards; animation-delay: 0ms, 2600ms; } @keyframes lt-bubble-fade { from { opacity: 0; } } }
+.lt-pad > .lt-bubbles { rotate: -5deg; } /* level, though the pad is turned */

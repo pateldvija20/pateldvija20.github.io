@@ -11,6 +11,10 @@ import { useNarrow } from "./useNarrow.ts"
 import "./aboutSpread.css"
 import Crease from "./Crease.tsx"
 import { useViewReady } from "../viewReady.ts"
+import { LETTER_IN_BOOK } from "../letter/placement.ts"
+import Envelope, { ENV_ASPECT } from "../letter/Envelope.tsx"
+import { letterHand } from "../letter/letterHand.ts"
+import "../letter/letter.css"
 
 /**
  * The About book, open (Dvija, 16 Dec): on the left, the Figma "about thumbnail" (287:47732) as Figma renders it (orange refraction pattern, the
@@ -127,6 +131,50 @@ function Page({ side, w, h, children, onShut }: { side: "left" | "right"; w: num
   )
 }
 
+/**
+ * Placement "book" (Dvija, 21 Dec): the open letter's envelope lies on the About spread's right page, in place of the paragraph.
+ * Clicking it lifts it off the page into the middle of the desk (letter/LetterView).
+ */
+/** The on-screen scale of an element (its page is scaled to the desk). */
+const frameScaleOf = (el: HTMLElement) => {
+  const inner = el.closest<HTMLElement>(".ab-inner")
+  const m = inner ? /scale\(([\d.]+)\)/.exec(inner.style.transform) : null
+  return m ? Number(m[1]) : 1
+}
+
+function BookEnvelope({ pw, ph, rot, dispatch }: { pw: number; ph: number; rot: number; dispatch: Go }) {
+  const w = pw * 0.72
+  const h = w * ENV_ASPECT
+  const tilt = -4
+  const open = (el: HTMLElement) => {
+    letterHand.from = el.getBoundingClientRect()
+    letterHand.rot = rot + tilt
+    letterHand.w = w * frameScaleOf(el)
+    letterHand.tucked = false
+    dispatch({ type: "openLetter" })
+  }
+  return (
+    <div
+      className="ltd-env ltb-env"
+      role="button"
+      tabIndex={0}
+      aria-label="Open the letter"
+      data-cursor-keep
+      style={{ width: w, height: h, transform: `translate(${pw + (pw - w) / 2}px, ${(ph - h) / 2}px) rotate(${tilt}deg)`, ["--ew" as string]: `${w}px` }}
+      onClick={(e) => open(e.currentTarget)}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" && e.key !== " ") return
+        e.preventDefault()
+        open(e.currentTarget)
+      }}
+    >
+      <div className="ltd-lift">
+        <Envelope />
+      </div>
+    </div>
+  )
+}
+
 export default function AboutSpread({ frame, dispatch }: ViewProps) {
   const readyRef = useViewReady<HTMLDivElement>("about")
   const narrow = useNarrow()
@@ -175,8 +223,9 @@ export default function AboutSpread({ frame, dispatch }: ViewProps) {
             dispatch({ type: "back" });
           }}>
             <h2 className="t-sr">About</h2>
-            <Text dispatch={dispatch} />
+            {LETTER_IN_BOOK ? null : <Text dispatch={dispatch} />}
           </Page>
+          {LETTER_IN_BOOK ? <BookEnvelope pw={pw} ph={box.d.h} rot={box.r.rotDeg} dispatch={dispatch} /> : null}
         </div>
       </div>
       <Crease frame={frame} pageKey="section:about" className="ab-crease" />

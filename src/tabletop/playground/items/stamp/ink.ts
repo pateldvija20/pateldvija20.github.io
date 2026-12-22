@@ -179,10 +179,15 @@ export const blotchField = () => (blotches ??= valueNoise(NOISE_N, [[8, 0.5], [3
  * Deep pits drop the ink altogether; elsewhere it thins a little, so a print reads mottled, like ink pressed into paper fibre.
  */
 export let grainCache: { n: number; bite: HTMLCanvasElement } | null = null
-export function grain(dpr: number) {
+const fineGrains = new Map<string, { n: number; bite: HTMLCanvasElement }>()
+/** `fine` above 1 makes the specks smaller (more noise cells in the same tile); the Playground stamp uses 1. */
+export function grain(dpr: number, fine = 1) {
   const n = Math.round(GRAIN * dpr)
-  if (grainCache?.n === n) return grainCache
-  const f = valueNoise(n, [[Math.round(GRAIN / 2.5), 0.5], [Math.round(GRAIN / 10), 0.32], [5, 0.18]])
+  if (fine === 1 && grainCache?.n === n) return grainCache
+  const fk = `${n}@${fine}`
+  const hitFine = fine !== 1 ? fineGrains.get(fk) : undefined
+  if (hitFine) return hitFine
+  const f = valueNoise(n, [[Math.round((GRAIN / 2.5) * fine), 0.5], [Math.round((GRAIN / 10) * fine), 0.32], [Math.round(5 * fine), 0.18]])
   const bite = document.createElement("canvas")
   bite.width = bite.height = n
   const bg = bite.getContext("2d")!
@@ -194,12 +199,17 @@ export function grain(dpr: number) {
     B.data[i * 4 + 3] = Math.round(Math.max(pit * 0.85, mottle) * 255)
   }
   bg.putImageData(B, 0, 0)
+  if (fine !== 1) {
+    const made = { n, bite }
+    fineGrains.set(fk, made)
+    return made
+  }
   grainCache = { n, bite }
   return grainCache
 }
 
 /** One print, tinted and broken up by pressure and ink left, on its own canvas (not yet turned or grained). */
-export function printCanvas(m: HTMLCanvasElement, pr: Print): HTMLCanvasElement {
+export function printCanvas(m: HTMLCanvasElement, pr: Print, soft = 0, fine = 1): HTMLCanvasElement {
   const px = m.width
   const c = document.createElement("canvas")
   c.width = c.height = px
@@ -210,12 +220,12 @@ export function printCanvas(m: HTMLCanvasElement, pr: Print): HTMLCanvasElement 
   g.fillRect(0, 0, px, px)
   // Patchiness: where the blotches are below the cut, the ink thins out. A light tap or a dry stamp cuts deep.
   const n = blotchField()
-  const cut = 0.62 - 0.5 * pr.p + 0.32 * (1 - pr.level)
+  const cut = (0.62 - 0.5 * pr.p + 0.32 * (1 - pr.level)) * (1 - soft) - 0.2 * soft
   const ox = Math.floor(pr.seed * 9973) % NOISE_N
   const oy = Math.floor(pr.seed * 7919) % NOISE_N
   const d = g.getImageData(0, 0, px, px)
   const a = d.data
-  const k = 256 / px
+  const k = (256 / px) * fine
   const strength = (0.62 + 0.38 * pr.p) * (0.4 + 0.6 * pr.level)
   for (let y = 0; y < px; y++)
     for (let x = 0; x < px; x++) {
@@ -229,9 +239,10 @@ export function printCanvas(m: HTMLCanvasElement, pr: Print): HTMLCanvasElement 
   return c
 }
 
-/** Draws one print onto `g`, on a surface `w` by `h` CSS px at `dpr`: turned into place, then bitten by the ink's grain where it lands. */
-export function drawPrint(g: CanvasRenderingContext2D, pr: Print, m: HTMLCanvasElement, w: number, h: number, dpr: number) {
-  const c = printCanvas(m, pr)
+/** Draws one print onto `g`, on a surface `w` by `h` CSS px at `dpr`: turned into place, then bitten by the ink's grain where it lands.
+ *  `soft` (0 to 1) smooths it: fewer blotches and a lighter grain; `fine` makes its specks smaller (the letter's envelope uses both). */
+export function drawPrint(g: CanvasRenderingContext2D, pr: Print, m: HTMLCanvasElement, w: number, h: number, dpr: number, soft = 0, fine = 1) {
+  const c = printCanvas(m, pr, soft, fine)
   const px = c.width
   const D = Math.ceil(px * 1.42)
   const cx = pr.x * w * dpr, cy = pr.y * h * dpr
@@ -243,8 +254,9 @@ export function drawPrint(g: CanvasRenderingContext2D, pr: Print, m: HTMLCanvasE
   tg.rotate((pr.r * Math.PI) / 180)
   tg.drawImage(c, -px / 2, -px / 2)
   tg.setTransform(1, 0, 0, 1, 0, 0)
-  const gr = grain(dpr)
+  const gr = grain(dpr, fine)
   tg.globalCompositeOperation = "destination-out"
+  tg.globalAlpha = 1 - soft
   const sx = -(((bx % gr.n) + gr.n) % gr.n), sy = -(((by % gr.n) + gr.n) % gr.n)
   for (let y = sy; y < D; y += gr.n) for (let x = sx; x < D; x += gr.n) tg.drawImage(gr.bite, x, y)
   g.drawImage(t, bx, by)

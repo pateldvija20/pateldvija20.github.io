@@ -30,3 +30,17 @@ export function overScene(x: number, y: number): boolean {
   const hh = (BOOK_SIZE.h * BOOK_POSE.scale) / 2;
   return Math.abs(u) <= hw && Math.abs(v) <= hh;
 }
+
+/** The closed book's four corners in desk px (its footprint from above), for whatever must look tucked under it. */
+export function bookCorners(): { x: number; y: number }[] {
+  const BOOK_POSE = restPoseFor(deskLayout());
+  const t = (BOOK_POSE.rotDeg * Math.PI) / 180;
+  const hw = ((BOOK_SIZE.w * BOOK_POSE.scale) / 2) * DP_PER_UNIT;
+  const hh = ((BOOK_SIZE.h * BOOK_POSE.scale) / 2) * DP_PER_UNIT;
+  return [
+    [-hw, -hh],
+    [hw, -hh],
+    [hw, hh],
+    [-hw, hh],
+  ].map(([u, v]) => ({ x: BOOK_POSE.x + u * Math.cos(t) - v * Math.sin(t), y: BOOK_POSE.y + u * Math.sin(t) + v * Math.cos(t) }));
+}

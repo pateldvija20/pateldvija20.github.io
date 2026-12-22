@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BOOK_BOARD, BOOK_POSE, BOOK_SIZE, SPREAD_PAGE, spreadDesk } from "../bookPose.ts";
 import { DP_PER_UNIT, spreadRect } from "../deskSpace.ts";
 import type { ViewProps } from "../views.ts";
@@ -40,6 +40,8 @@ function Art() {
 }
 
 function Row({ entry }: { entry: WritingEntry }) {
+  // Not written yet (Dvija, 21 Dec): the row still takes a click, and says so in a small bubble that pops up and fades by itself.
+  const [soon, setSoon] = useState(0);
   const inner = (
     <>
       <span className="wr-kind">{entry.kind}</span>
@@ -53,7 +55,14 @@ function Row({ entry }: { entry: WritingEntry }) {
           {inner}
         </a>
       ) : (
-        <div className="wr-link">{inner}</div>
+        <button type="button" className="wr-link wr-soon" aria-label={`${entry.title}: coming soon`} onClick={() => setSoon((n) => n + 1)}>
+          {inner}
+          {soon ? (
+            <span key={soon} className="wr-bubble" role="status">
+              Coming soon
+            </span>
+          ) : null}
+        </button>
       )}
     </li>
   );
@@ -68,7 +77,8 @@ const List = () => (
 );
 
 /** One page: the Figma frame, scaled to cover the page and centred, the overflow cropped. */
-function Page({ side, w, h, children }: { side: "left" | "right"; w: number; h: number; children: ReactNode }) {
+function Page({ side, w, h, children, onShut }: { side: "left" | "right"; w: number; h: number; children: ReactNode; onShut?: () => void }) {
+  const downAt = useRef<{ x: number; y: number } | null>(null);
   const bw = w + BLEED_X;
   const bh = h + 2 * BLEED_Y;
   const k = Math.max(bw / FIG_W, bh / FIG_H);
@@ -79,7 +89,20 @@ function Page({ side, w, h, children }: { side: "left" | "right"; w: number; h: 
     transform: `translate(${(bw - FIG_W * k) / 2}px, ${(bh - FIG_H * k) / 2}px) scale(${k})`,
   };
   return (
-    <div className={`wr-page wr-${side}`} style={page}>
+    <div
+      className={`wr-page wr-${side}`}
+      style={page}
+      // Off the pieces, a click closes the book, and the cursor shows the close cross there (Dvija, 21 Dec). A drag (a page turn) is not
+      // a click; the pieces keep their own pointer.
+      data-cursor-close={onShut ? "" : undefined}
+      onPointerDown={onShut ? (e) => { downAt.current = { x: e.clientX, y: e.clientY }; } : undefined}
+      onClick={onShut ? (e) => {
+        const d = downAt.current;
+        if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return;
+        if ((e.target as Element).closest(".wr-link, a, button")) return;
+        onShut();
+      } : undefined}
+    >
       <div className="wr-fig" style={fig}>
         {children}
       </div>
@@ -120,10 +143,10 @@ export default function WritingSpread({ frame, dispatch }: ViewProps) {
     <>
       <div ref={readyRef} className="wr-box" data-blocks-scene style={boxStyle} role="region" aria-label="Writing">
         <div className="wr-inner" style={innerStyle}>
-          <Page side="left" w={pw} h={box.d.h}>
+          <Page side="left" w={pw} h={box.d.h} onShut={() => dispatch({ type: "back" })}>
             <Art />
           </Page>
-          <Page side="right" w={pw} h={box.d.h}>
+          <Page side="right" w={pw} h={box.d.h} onShut={() => dispatch({ type: "back" })}>
             <h2 className="wr-sr">Writing</h2>
             <List />
           </Page>

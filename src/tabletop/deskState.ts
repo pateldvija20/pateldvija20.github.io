@@ -1,6 +1,7 @@
 /** Which view the desk is showing, and how URLs and actions move between views. Pure: no React, no three. */
 import { rowBySlug } from "./workIndex.ts";
 import { externalCaseOf } from "./caseStudy/externalCases.ts";
+import { LETTER_IN_BOOK } from "./letter/placement.ts";
 
 export type Section = "work" | "playground" | "writing" | "about";
 
@@ -16,7 +17,9 @@ export const PAGE_STOPS: readonly Stop[] = [
   { section: "playground" },
   // Writing comes before About, which is the last spread (Dvija, 16 Dec; it was after About).
   { section: "writing" },
-  { section: "about" },
+  // The open letter replaces the About spread (Dvija, 21 Dec). With the envelope on the desk (letter/placement.ts) the book has no About
+  // spread; with it in the book, About is the spread the envelope lies on.
+  ...(LETTER_IN_BOOK ? [{ section: "about" as const }] : []),
 ];
 
 export const sameStop = (a: Stop, b: Stop) => a.section === b.section && (a.slug ?? "") === (b.slug ?? "");
@@ -61,7 +64,9 @@ export type DeskView =
   | { kind: "case"; slug: string }
   | { kind: "canvas"; pieceId: string | null }
   | { kind: "resume" }
-  | { kind: "chat" };
+  | { kind: "chat" }
+  /** The open letter in hand (letter/LetterView.tsx): the envelope brought to the middle of the desk. */
+  | { kind: "letter" };
 
 export type DeskAction =
   | { type: "openSection"; section: Section }
@@ -78,6 +83,7 @@ export type DeskAction =
   | { type: "openCanvas"; pieceId: string | null }
   | { type: "openResume" }
   | { type: "openChat" }
+  | { type: "openLetter" }
   | { type: "back" };
 
 const DESK_VIEW: DeskView = { kind: "desk" };
@@ -87,6 +93,8 @@ const available = (slug: string) => rowBySlug(slug)?.available === true;
 export function reduce(view: DeskView, a: DeskAction): DeskView {
   switch (a.type) {
     case "openSection":
+      // With the envelope on the desk, About is the letter (Dvija, 21 Dec: the nav keeps "About").
+      if (a.section === "about" && !LETTER_IN_BOOK) return { kind: "letter" };
       return { kind: "book", section: a.section, page: 0 };
     case "clickBook":
       if (view.kind === "focus") return { kind: "book", section: view.section, page: 0 };
@@ -118,6 +126,8 @@ export function reduce(view: DeskView, a: DeskAction): DeskView {
       return { kind: "resume" };
     case "openChat":
       return { kind: "chat" };
+    case "openLetter":
+      return { kind: "letter" };
     case "back":
       switch (view.kind) {
         case "case":
@@ -125,6 +135,9 @@ export function reduce(view: DeskView, a: DeskAction): DeskView {
           return available(view.slug) ? bookAt({ section: "work", slug: view.slug }) : bookWork(0);
         case "canvas":
           return { kind: "book", section: "playground", page: 0 };
+        case "letter":
+          // Put away, the envelope goes back where it came from: the About page, or the desk.
+          return LETTER_IN_BOOK ? { kind: "book", section: "about", page: 0 } : DESK_VIEW;
         default:
           return DESK_VIEW;
       }
@@ -146,6 +159,8 @@ export function viewToPath(v: DeskView): string {
       return "/resume";
     case "chat":
       return "/contact";
+    case "letter":
+      return LETTER_IN_BOOK ? "/about/letter" : "/about";
   }
 }
 
@@ -183,7 +198,9 @@ export function pathToView(path: string): DeskView {
     case "writing":
       return { kind: "book", section: "writing", page: 0 };
     case "about":
-      return { kind: "book", section: "about", page: 0 };
+    case "letter":
+      if (!LETTER_IN_BOOK) return { kind: "letter" };
+      return second?.toLowerCase() === "letter" || rawHead?.toLowerCase() === "letter" ? { kind: "letter" } : { kind: "book", section: "about", page: 0 };
     case "resume":
     case "cv":
     case "work-experience":

@@ -25,6 +25,9 @@ import "./flip.css";
 import CloseX from "./CloseX.tsx";
 import { liveSheet } from "./scene/phoneRide.ts";
 import { bookGlow } from "./scene/hit.tsx";
+import DeskEnvelope from "./letter/DeskEnvelope.tsx";
+import StickerLayer from "./letter/StickerLayer.tsx";
+import { LETTER_IN_BOOK } from "./letter/placement.ts";
 
 type Action = DeskAction | { type: "set"; view: DeskView };
 
@@ -54,6 +57,7 @@ const LAZY: Record<keyof typeof VIEWS, ComponentType<ViewProps>> = {
   about: lazyView("about"),
   resume: lazyView("resume"),
   chat: lazyView("chat"),
+  letter: lazyView("letter"),
 };
 
 /** Which HTML view a desk view shows, if any. */
@@ -70,6 +74,8 @@ function viewKey(v: DeskView): keyof typeof VIEWS | null {
       return "resume";
     case "chat":
       return "chat";
+    case "letter":
+      return "letter";
     default:
       return null;
   }
@@ -78,15 +84,15 @@ function viewKey(v: DeskView): keyof typeof VIEWS | null {
 /** The nav item a desk view belongs to (a case study is under Projects, the old canvas under Play). */
 function navKey(v: DeskView): NavKey | null {
   const k = viewKey(v);
-  // Writing is the Essay item (Dvija, 18 Dec).
-  return k === "case" ? "work" : k;
+  // Writing is the Essay item (Dvija, 18 Dec). The open letter is About (Dvija, 21 Dec).
+  return k === "case" ? "work" : k === "letter" ? "about" : k;
 }
 
 const SECTION_LINKS: { label: string; href: string; action: DeskAction }[] = [
   { label: "Work", href: "/work", action: { type: "openSection", section: "work" } },
   { label: "Playground", href: "/playground", action: { type: "openSection", section: "playground" } },
   { label: "Writing", href: "/writing", action: { type: "openSection", section: "writing" } },
-  { label: "About", href: "/about", action: { type: "openSection", section: "about" } },
+  { label: "About", href: "/about", action: LETTER_IN_BOOK ? { type: "openSection", section: "about" } : { type: "openLetter" } },
   { label: "Résumé", href: "/resume", action: { type: "openResume" } },
   { label: "Contact", href: "/contact", action: { type: "openChat" } },
 ];
@@ -324,6 +330,8 @@ export default function TabletopApp() {
         // Esc leaves a case the way its Back button does: scroll up, fade out, then the book.
         if (viewRef.current.kind === "case" && caseExit.leave) caseExit.leave();
         else if (viewRef.current.kind === "book") closeBook();
+        // The letter puts itself away (folds, slides back in, shuts the flap) on its own Esc.
+        else if (viewRef.current.kind === "letter") return;
         else dispatch({ type: "back" });
         return;
       }
@@ -397,7 +405,8 @@ export default function TabletopApp() {
   // desk from the first frame of the close, while the cover still swings shut (Dvija, 19 Dec: the phone was out before the flap closed).
   const [coverDown, setCoverDown] = useState(true);
   useEffect(() => {
-    if (view.kind !== "desk") {
+    // The letter on the desk leaves the book shut, so the phone stays (Dvija, 21 Dec).
+    if (view.kind !== "desk" && !(view.kind === "letter" && !LETTER_IN_BOOK)) {
       setCoverDown(false);
       return;
     }
@@ -454,6 +463,7 @@ export default function TabletopApp() {
       <EyeCursor />
       <div ref={lean} className="desk-lean" data-opening-wait={revealed || Full ? undefined : ""}>
         <FlatDesk frame={frame} view={view} dispatch={dispatch} />
+        {LETTER_IN_BOOK ? null : <DeskEnvelope frame={frame} view={view} dispatch={dispatch} shown={revealed} />}
         {/* The dark behind the book stays while it is open too (Dvija, 11 Dec): only the book, not the desk behind it. */}
         <div className="desk-dark" data-on={view.kind === "focus" || view.kind === "book" || backDark || undefined} data-slow={backDark || backFading || undefined} />
         {view.kind === "focus" ? (
@@ -479,6 +489,8 @@ export default function TabletopApp() {
             <DeskScene frame={frame} view={view} dispatch={dispatch} />
           </Suspense>
         </SceneBoundary>
+        {/* The stickers from the open letter, lying on the desk (and on the closed book) where they landed (Dvija, 21 Dec). */}
+        <StickerLayer frame={frame} shown={revealed && (view.kind === "desk" || view.kind === "letter")} />
         {Work || Spread ? (
           <div className="tt-views" data-turned={flip.turned || undefined} data-hidden={(!narrow && flip.hidden) || undefined} data-leaf={(!narrow && !reducedMotion()) || undefined} data-busy={flip.busy || undefined} data-ghost={cur.ghost || undefined}>
             {Work ? (
@@ -504,6 +516,7 @@ export default function TabletopApp() {
         <DeskChrome
           shown={revealed && (view.kind === "desk" || view.kind === "focus" || view.kind === "book")}
           onDesk={revealed && view.kind === "desk" && coverDown}
+          phone={revealed && (view.kind === "desk" || (view.kind === "letter" && !LETTER_IN_BOOK)) && coverDown}
           open={view.kind === "book" ? view.section : null}
           active={navKey(view)}
           frame={frame}

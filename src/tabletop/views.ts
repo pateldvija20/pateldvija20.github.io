@@ -11,7 +11,7 @@ export type ViewProps = {
 
 type Loader = () => Promise<{ default: ComponentType<ViewProps> }>;
 
-type Key = "work" | "case" | "playground" | "writing" | "about" | "resume" | "chat";
+type Key = "work" | "case" | "playground" | "writing" | "about" | "resume" | "chat" | "letter";
 
 /** Each view's component once its module has loaded (by the idle preload or a first visit), so it can render at once. */
 const loaded: Partial<Record<Key, ComponentType<ViewProps>>> = {};
@@ -33,4 +33,5 @@ export const VIEWS: Record<Key, Loader> = {
   about: track("about", () => import("./views/AboutSpread.tsx")),
   resume: track("resume", () => import("./views/ResumeViewer.tsx")),
   chat: track("chat", () => import("./views/ChatPanel.tsx")),
+  letter: track("letter", () => import("./letter/LetterView.tsx")),
 };

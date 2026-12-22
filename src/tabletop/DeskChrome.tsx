@@ -7,6 +7,7 @@ import "./deskChrome.css";
 import CloseX from "./CloseX.tsx";
 import NavIcon from "./NavIcons.tsx";
 import { deskLayout } from "./deskLayout.ts";
+import { LETTER_IN_BOOK } from "./letter/placement.ts";
 
 /**
  * The desk's own UI around the objects: the pill nav at the bottom (Projects, Play, About, CV, Contact and a light/dark switch; Dvija,
@@ -140,7 +141,7 @@ export const NAV: { key: NavKey; label: string; href: string; action: DeskAction
   { key: "playground", label: "Play", href: "/playground", action: { type: "openSection", section: "playground" } },
   // Essay: the writing spread (Dvija, 18 Dec), between Play and About as in the book.
   { key: "writing", label: "Essay", href: "/writing", action: { type: "openSection", section: "writing" } },
-  { key: "about", label: "About", href: "/about", action: { type: "openSection", section: "about" } },
+  { key: "about", label: "About", href: "/about", action: LETTER_IN_BOOK ? { type: "openSection", section: "about" } : { type: "openLetter" } },
   { key: "resume", label: "CV", href: "/resume", action: { type: "openResume" } },
   { key: "chat", label: "Contact", href: "/contact", action: { type: "openChat" } },
 ];
@@ -296,6 +297,7 @@ function Nav({ active, dispatch, tab, theme, toggle, busy, steps }: { active: Na
 export default function DeskChrome({
   shown,
   onDesk,
+  phone = onDesk,
   open,
   active,
   frame,
@@ -304,6 +306,8 @@ export default function DeskChrome({
 }: {
   shown: boolean;
   onDesk: boolean;
+  /** The phone shows: on the desk, and behind the open letter too, dimmed with the desk (Dvija, 21 Dec). */
+  phone?: boolean;
   /** The open book's section, if a book is open: it shows the close cross at the window's top left. */
   open: string | null;
   /** The section the visitor is in, marked in the nav. */
@@ -317,10 +321,10 @@ export default function DeskChrome({
   return (
     // data-blocks-scene: a click on the menu, the theme switch or the close cross must not also reach the 3D desk under it
     // (the theme switch sits over the cup, which opened the chat too; Dvija, 15 Dec). Only the controls take pointers here.
-    <div className="dc" data-blocks-scene data-shown={shown || undefined} aria-hidden={shown ? undefined : true}>
+    <div className="dc" data-blocks-scene data-shown={shown || undefined} data-phone-only={(!shown && phone) || undefined} aria-hidden={shown ? undefined : true}>
       <Nav active={active} dispatch={dispatch} tab={shown ? 0 : -1} theme={theme} toggle={toggle} busy={onDesk} steps={steps} />
       {/* The phone lies on the cutting mat, part of the desk: it hides with the desk when a book is selected (Dvija's mockup, 11 Dec). */}
-      <StandbyPhone active={onDesk} frame={frame} />
+      <StandbyPhone active={phone} frame={frame} />
       {/* The open book's way out (Dvija, 18 Dec): the glass cross, top left; clear, since the plain background is behind it. */}
       {shown && open ? <CloseX label="Close the book" glass="clear" onClick={() => dispatch({ type: "back" })} /> : null}
     </div>

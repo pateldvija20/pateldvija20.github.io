@@ -82,18 +82,22 @@
 .wr-row + .wr-row {
   border-top: 1px solid var(--wr-rule);
 }
-/* Title 32, label 20 (Dvija, 16 Dec; were 22 and 15): rows 120 high, the label column 220. */
+/* Title 32, label 20 (Dvija, 16 Dec; were 22 and 15). With the year gone (21 Dec) the label column is just wide enough for "Essay" and a
+   steady gap, and each row has the same room inside at both ends. */
 .wr-link {
   display: flex;
   align-items: center;
-  height: 120px;
-  padding-left: 25px;
+  gap: 48px;
+  min-height: 116px;
+  box-sizing: border-box;
+  padding: 24px 32px;
   color: var(--wr-ink);
   text-decoration: none;
   transition: background-color 0.18s ease;
 }
 .wr-kind {
-  flex: 0 0 220px;
+  flex: 0 0 auto;
+  min-width: 64px;
   font: 400 20px/1 "DM Sans", system-ui, sans-serif;
   color: var(--wr-dim);
 }
@@ -101,11 +105,41 @@
   font: 500 32px/1.2 "DM Sans", system-ui, sans-serif;
   letter-spacing: -0.01em;
 }
+/* A piece not written yet is still a button (Dvija, 21 Dec): the hand cursor, the hover, and a "Coming soon" bubble on click. */
+button.wr-link {
+  position: relative;
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wr-bubble {
+  position: absolute;
+  right: 25px;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 10px 18px;
+  border-radius: 22px 22px 22px 8px;
+  background: var(--wr-ink);
+  color: var(--wr-page);
+  font: 500 20px/1.2 "DM Mono", ui-monospace, monospace;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  transform-origin: 0 100%;
+  animation: wr-bubble-pop 340ms cubic-bezier(0.34, 1.56, 0.64, 1) both, wr-bubble-out 450ms ease-in 2000ms forwards;
+}
+@keyframes wr-bubble-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes wr-bubble-out { to { opacity: 0; transform: scale(0.92); } }
+@media (prefers-reduced-motion: reduce) { .wr-bubble { animation: wr-bubble-out 1ms 2000ms forwards; } }
 @media (hover: hover) {
+  button.wr-link:hover,
   a.wr-link:hover {
     background: var(--wr-hover);
   }
 }
+button.wr-link:focus-visible,
 a.wr-link:focus-visible {
   outline: 2px solid var(--wr-ink);
   outline-offset: -2px;
@@ -154,9 +188,11 @@ a.wr-link:focus-visible {
   height: auto;
   min-height: 46px;
   padding: 10px 0;
+  gap: 20px;
 }
 .wr-col .wr-kind {
-  flex: 0 0 96px;
+  flex: 0 0 auto;
+  min-width: 44px;
   font-size: var(--type-body-s);
 }
 /* Body L (type/type.css) at the list's 500, the kind Body S (Dvija, 21 Dec: H3 read too big). */
