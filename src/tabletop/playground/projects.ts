@@ -125,7 +125,7 @@ const FT = "/assets/playground/footer";
 
 const FOOTER: PlayProject = {
   slug: "footer",
-  title: "Contact footer",
+  title: "The Desk Footer",
   tag: "Exploration",
   chips: ["Interaction"],
   date: "Dec ‘26",
@@ -153,7 +153,7 @@ const FOOTER: PlayProject = {
 
 const METAL_CARD: PlayProject = {
   slug: "metal-card",
-  title: "Metal card",
+  title: "My Ramp Card",
   tag: "Exploration",
   chips: ["3D", "Interaction"],
   date: "Dec ‘26",
@@ -182,7 +182,7 @@ const soon = (slug: string, title: string, tag: PlayTag, chips: PlayChip[]): Pla
 
 const FOLDER: PlayProject = {
   slug: "folder",
-  title: "Folder",
+  title: "Interactive Folder",
   tag: "Exploration",
   label: "UI component",
   chips: ["Interaction"],
@@ -212,7 +212,7 @@ const stickerCard = (pick: (m: typeof import("./items/stickers/Stickers.tsx")) =
 
 const STICKERS: PlayProject = {
   slug: "stickers",
-  title: "Stickers",
+  title: "Sticker Pack Design",
   tag: "Exploration",
   label: "Sticker exploration",
   chips: ["Illustration", "Motion"],
@@ -254,7 +254,7 @@ const sceneCard = (pick: (m: typeof import("./items/icons/Scenes.tsx")) => Compo
  */
 const ICONS_PROJECT: PlayProject = {
   slug: "icons",
-  title: "Icons",
+  title: "Animated Icon Design",
   tag: "Exploration",
   label: "Icon exploration",
   chips: ["Illustration", "Motion"],
@@ -296,7 +296,7 @@ const OB = "/assets/playground/onboarding";
 /** The onboarding (Dvija, 20–21 Dec; Figma 195:39239): the welcome screens rebuilt as a working onboarding for a made-up learning app. */
 const ONBOARDING: PlayProject = {
   slug: "onboarding",
-  title: "Onboarding",
+  title: "Onboarding Design",
   tag: "Exploration",
   label: "Onboarding animation",
   chips: ["Motion", "App concepts"],
@@ -318,18 +318,18 @@ const ONBOARDING: PlayProject = {
 
 const STAMP: PlayProject = {
   slug: "stamp",
-  title: "Stamp tool",
+  title: "Interactive Stamp Tool",
   tag: "Tool",
   chips: [],
   date: "Dec ‘26",
   // The card filled with prints, every stamp in a mix of inks (Dvija, 19 Dec), drawn live with the tool's own ink.
   thumb: "stamp",
-  body: "Ten small rubber stamps and an inkpad. Hold the stamp on the inkpad to soak up ink (longer for more), then click anywhere on the card to stamp; hold the press longer for a fuller, darker print. The ink runs low as you go. Hover the circle on the pad to change its colour, and add your own picture as a stamp.",
+  body: "Four small rubber stamps in a steel holder, and an inkpad. Pick one up, hold it on the inkpad to soak up ink (longer for more), then click anywhere on the card to stamp; hold the press longer for a fuller, darker print. It starts dry and runs dry again as you go. Hover the circle on the pad to change its colour, add your own picture as a stamp, and put the stamp back in its holder (or press Esc) when you’re done.",
   cards: [
     {
       kind: "tool",
       load: () => import("./items/stamp/Stamp.tsx"),
-      label: "The stamp tool, live: hold the stamp on the inkpad, click the card to stamp, hold for a darker print",
+      label: "The stamp tool, live: pick a stamp from the holder, hold it on the inkpad, click the card to stamp, hold for a darker print",
     },
   ],
 };
@@ -341,7 +341,6 @@ export const PLAY_PROJECTS: PlayProject[] = [
   // Chips from Dvija's list (16 Dec); the Puzzle tool was dropped.
   FOLDER,
   STICKERS,
-  soon("letter", "Letter", "Exploration", ["Interaction"]),
   STAMP,
   ICONS_PROJECT,
   ONBOARDING,

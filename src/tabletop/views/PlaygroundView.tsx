@@ -621,6 +621,8 @@ export default function PlaygroundView({ dispatch, frame }: ViewProps) {
         if (e.target instanceof Element && e.target.closest(".pg-copy-manual")) return;
         // With the live footer's note open, Esc closes the note (its own handler), not the sheet, so a draft is not lost (QA, 15 Dec).
         if (document.querySelector('.cf-note[aria-hidden="false"]')) return;
+        // With a stamp in hand in the live Stamp tool, Esc puts the stamp back in its holder (its own handler), not the sheet.
+        if (document.querySelector(".stp-holder[data-holding]")) return;
         e.stopImmediatePropagation();
         keys.current.back();
       } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {

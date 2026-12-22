@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
 import { BUILT_IN, PALETTE, colorOf, drawPrint, mask, type Print } from "./ink"
+import { playgroundStamps } from "../../../letter/handStamps"
 
 /**
  * The stamp tool's cover on the Playground grid (Dvija, 19 Dec): the card filled with prints, every stamp in a mix of inks, each
@@ -38,7 +39,8 @@ export default function StampCover({ active: _active }: { active?: boolean }) {
       // Big prints, about two and a half across the cover, so it reads bold at grid size (Dvija, 21 Dec: more dramatic).
       const size = Math.max(90, w * 0.42)
       const px = Math.round(size * dpr)
-      const ms = await Promise.all(BUILT_IN.map((a) => mask(a, px)))
+      const all = [...(await playgroundStamps()), ...BUILT_IN]
+      const ms = await Promise.all(all.map((a) => mask(a, px)))
       if (id !== run) return
       cv.width = Math.round(w * dpr)
       cv.height = Math.round(h * dpr)
@@ -61,14 +63,14 @@ export default function StampCover({ active: _active }: { active?: boolean }) {
         arts.push([])
         inks.push([])
         for (let c = 0; c < cols; c++) {
-          const art = pick(BUILT_IN.length, [arts[r][c - 1], arts[r - 1]?.[c], arts[r - 1]?.[c + 1]])
+          const art = pick(all.length, [arts[r][c - 1], arts[r - 1]?.[c], arts[r - 1]?.[c + 1]])
           const ink = pick(PALETTE.length, [inks[r][c - 1], inks[r - 1]?.[c], inks[r - 1]?.[c + 1]])
           arts[r][c] = art
           inks[r][c] = ink
           const x = ox + c * step + (rand() - 0.5) * step * 0.45 + (r % 2 ? step * 0.35 : 0)
           const y = oy + r * step + (rand() - 0.5) * step * 0.45
           const pr: Print = {
-            art: BUILT_IN[art].id,
+            art: all[art].id,
             ink: colorOf(PALETTE[ink], "light"),
             x: x / w,
             y: y / h,
@@ -78,7 +80,7 @@ export default function StampCover({ active: _active }: { active?: boolean }) {
             level: 0.92 + rand() * 0.08,
             seed: rand(),
           }
-          drawPrint(g, pr, ms[art], w, h, dpr)
+          drawPrint(g, pr, ms[art], w, h, dpr, 0.6, 2.5)
         }
       }
     }

@@ -1,5 +1,5 @@
 /**
- * The envelope's rubber stamp (Dvija, 21 Dec). It becomes an ink mask the Stamp tool's print code understands (ink.ts: an `img` art,
+ * The letter's rubber stamps (Dvija, 21 Dec): the star and the rock-on hand. It becomes an ink mask the Stamp tool's print code understands (ink.ts: an `img` art,
  * its ink as alpha), drawn once.
  */
 import type { Art } from "../playground/items/stamp/ink.ts";
@@ -54,6 +54,63 @@ async function build(): Promise<Art> {
   return { id: "star", name: "Star", kind: "img", src: c, url: c.toDataURL("image/png") };
 }
 
+/**
+ * The rock-on hand (Dvija, 21 Dec: it joins the star), from her drawing (public/assets/letter/stamps/rock-on.png, black lines on clear).
+ * Like the star it is a filled shape: its face is yellow inside with the drawn lines dark, and it prints the inside as ink with the
+ * lines left bare, so the fingers read.
+ */
+async function buildRock(): Promise<Art> {
+  const img = new Image();
+  img.src = "/assets/letter/stamps/rock-on.png";
+  await img.decode();
+  const c = document.createElement("canvas");
+  c.width = c.height = PX;
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  const k = (PX * 0.86) / Math.max(img.naturalWidth, img.naturalHeight);
+  const w = img.naturalWidth * k, h = img.naturalHeight * k;
+  g.drawImage(img, (PX - w) / 2, (PX - h) / 2, w, h);
+  const src = g.getImageData(0, 0, PX, PX);
+  const a = src.data;
+  const n = PX * PX;
+  const line = new Uint8Array(n);
+  for (let i = 0; i < n; i++) line[i] = a[i * 4 + 3] > 90 ? 1 : 0;
+  // Outside: everything reachable from the edges without crossing a line.
+  const out = new Uint8Array(n);
+  const stack: number[] = [];
+  for (let i = 0; i < PX; i++) stack.push(i, n - 1 - i, i * PX, i * PX + PX - 1);
+  while (stack.length) {
+    const i = stack.pop()!;
+    if (out[i] || line[i]) continue;
+    out[i] = 1;
+    const x = i % PX;
+    if (x > 0) stack.push(i - 1);
+    if (x < PX - 1) stack.push(i + 1);
+    if (i >= PX) stack.push(i - PX);
+    if (i < n - PX) stack.push(i + PX);
+  }
+  const mask = g.createImageData(PX, PX);
+  const face = g.createImageData(PX, PX);
+  const [yr, yg, yb] = [0xff, 0xe1, 0x68];
+  for (let i = 0; i < n; i++) {
+    const inside = !out[i] && !line[i];
+    if (inside) {
+      mask.data[i * 4 + 3] = 255;
+      face.data.set([yr, yg, yb, 255], i * 4);
+    } else if (line[i] || a[i * 4 + 3]) {
+      face.data.set([0x21, 0x21, 0x21, a[i * 4 + 3]], i * 4);
+    }
+  }
+  g.putImageData(mask, 0, 0);
+  const f = document.createElement("canvas");
+  f.width = f.height = PX;
+  f.getContext("2d")!.putImageData(face, 0, 0);
+  FACES.set("rock", f.toDataURL("image/png"));
+  return { id: "rock", name: "Rock on", kind: "img", src: c, url: c.toDataURL("image/png") };
+}
+
 let job: Promise<Art[]> | null = null;
-/** The stamp, built on first use. */
+/** The letter's stamp, built on first use: only the yellow star (Dvija, 21 Dec). The rock-on hand is the Playground Stamp tool's. */
 export const handStamps = () => (job ??= build().then((a) => [a]));
+let pgJob: Promise<Art[]> | null = null;
+/** The Playground Stamp tool's own two (Dvija, 21 Dec): the star and the rock-on hand, ahead of its two Figma stamps. */
+export const playgroundStamps = () => (pgJob ??= Promise.all([build(), buildRock()]));

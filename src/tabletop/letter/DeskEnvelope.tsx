@@ -15,7 +15,9 @@ import "./letter.css";
 // Desk px: the box Dvija drew over the desk (21 Dec), the envelope standing on end under the book, its left strip showing between the
 // résumé and the book. 553 long (it was 430), turned 76° so the label reads down the strip that shows.
 // 21 Dec, later: longer and slimmer with the envelope's new shape, its left edge kept where it showed.
-export const LETTER_BOX = { cx: 493, cy: 426, w: 450, h: Math.round(450 * ENV_ASPECT), rot: 76 };
+// 21 Dec, again: moved to the box she drew lower down, lying on its side and turned 30° anticlockwise, its left part out from
+// under the book and the résumé.
+export const LETTER_BOX = { cx: 428, cy: 641, w: 570, h: Math.round(570 * ENV_ASPECT), rot: -30 };
 
 /** Notes where the desk envelope lies (on screen) for the letter view to bring it in from there. */
 export function handFromDesk(el: HTMLElement | null, frame: Frame) {

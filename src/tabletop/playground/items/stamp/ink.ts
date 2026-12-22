@@ -27,9 +27,9 @@ export const PALETTE: Swatch[] = [
 export const colorOf = (s: Swatch, t: Theme) => (typeof s.color === "string" ? s.color : s.color[t])
 export const nameOf = (s: Swatch, t: Theme) => (s.key === "base" && t === "dark" ? "Chalk" : s.label)
 
-/** A stamp's art: one of the Figma's ten, or a picture the visitor uploaded (its ink mask, 400 square). */
+/** A stamp's art: one of the Figma's (two kept, plus Dvija's star and rock-on hand, built as pictures), or a picture the visitor uploaded (its ink mask, 400 square). */
 export type Art = { id: string; name: string } & ({ kind: "svg"; i: number } | { kind: "img"; src: HTMLCanvasElement; url: string })
-export const BUILT_IN: Art[] = STAMP_ART.map((_, i) => ({ id: `s${i}`, kind: "svg", i, name: i === 5 ? "Undo key" : `Stamp ${i + 1}` }))
+export const BUILT_IN: Art[] = STAMP_ART.map((_, i) => ({ id: `s${i}`, kind: "svg", i, name: i === 1 ? "Undo key" : "Facing the wall" }))
 
 /** A print's size: small and dainty (Dvija, 19 Dec), a tenth of the card's width within these bounds, in CSS px. */
 export const printCss = (w: number) => Math.min(76, Math.max(52, w * 0.085))
