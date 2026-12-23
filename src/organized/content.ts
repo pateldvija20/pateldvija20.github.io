@@ -38,7 +38,7 @@ export const INTRO = {
   /** The blue pill after the greeting. */
   role: "Product designer",
   description:
-    "Designing products that feel human and effortless to use. Over the past 4+ years, I\u2019ve worked across startups building for 0\u21921 products and setup systems that adapt to evolving user and business needs.",
+    "Designing products that feel human and effortless to use. I\u2019ve worked across startups building for 0\u21921 products and setup systems that adapt to evolving user and business needs.",
   /** The card is a fifth the width of the section, so it carries the claim
    *  rather than the whole paragraph. */
   cardAside: "Designing products that feel human and effortless to use.",
@@ -268,12 +268,12 @@ export const EDUCATION = [
     dates: "Aug ‘24 – Apr ‘26",
   },
   {
-    school: "Gujarati Technological University",
+    school: "Gujarat Technological University",
     logo: "/assets/logos/gtu.jpg",
     degree: "Bachelor of Engineering",
     details: "Computer Engineering",
     city: "Ahmedabad, India",
-    dates: "Jun ‘19 – May ‘23",
+    dates: "Jul ‘19 – Jun ‘23",
   },
 ];
 
