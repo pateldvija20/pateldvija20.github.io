@@ -166,7 +166,7 @@ export const PLAY: PlayItem[] = [
 export const CV = {
   name: "Dvija Patel",
   summary:
-    "Product Designer with 4+ years of experience building 0→1 products at startups, crafting thoughtful, intuitive experiences that feel human.",
+    "Product Designer building 0→1 products at startups, crafting thoughtful, intuitive experiences that feel human.",
   contact: [
     { label: "LinkedIn", value: "pateldvija", href: "https://www.linkedin.com/in/pateldvija/" },
     { label: "Github", value: "pateldvija20", href: "https://github.com/pateldvija20" },
@@ -229,7 +229,7 @@ export const EXPERIENCE: { role: string; company: string; logo?: string; city?: 
     role: "UX/UI Designer",
     company: "Hi-fi Cincy LLC",
     city: "Cincinnati, OH",
-    dates: "Mar ‘26 – Aug ‘26",
+    dates: "Jun ‘26 – Aug ‘26",
   },
   {
     role: "UX Design Researcher",
@@ -265,7 +265,7 @@ export const EDUCATION = [
     degree: "Master of Design",
     details: "Human-Centered Technology Design",
     city: "Cincinnati, OH",
-    dates: "Sep ‘24 – Apr ‘26",
+    dates: "Aug ‘24 – Apr ‘26",
   },
   {
     school: "Gujarati Technological University",
