@@ -123,7 +123,7 @@ export const PROJECTS: Project[] = [
     name: "Solace",
     thumb: "/assets/projects/greenera.jpg",
     type: "E-Commerce · Beauty",
-    year: "2025",
+    year: "2026",
     title: "Designing Solace for informed skincare shopping",
     // A loop recorded from the prototype: the camera, a scan, the score card rising and expanding.
     hero: "/assets/projects/greenera/hero/loop.jpg",

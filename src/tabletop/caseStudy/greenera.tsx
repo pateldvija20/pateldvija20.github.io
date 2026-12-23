@@ -25,7 +25,7 @@ const ART = "/assets/projects/greenera";
 const PROTOTYPE = "/greenera/index.html";
 
 const META: [string, string][] = [
-  ["Timeline", "2025"],
+  ["Timeline", "2026"],
   ["Role", "UI/UX designer"],
   ["Scope", "Application Concept"],
 ];
